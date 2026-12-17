@@ -1,0 +1,26 @@
+# Lo que no puede entrar en la imagen.
+#
+# node_modules se reinstala dentro con npm ci: copiarlo desde la maquina que
+# construye traeria binarios compilados para otro sistema.
+node_modules
+.next
+npm-debug.log*
+
+# Nada de secretos en la imagen, por el mismo criterio que el backend.
+.env
+.env.*
+!.env.example
+
+.git
+.gitignore
+README.md
+AGENTS.md
+CLAUDE.md
+tsconfig.tsbuildinfo
+
+# La prueba del kit de los sitios importa la plantilla de backend/, que no esta
+# en este contexto, y next build revisa los tipos de todo lo que hay: rompio el
+# despliegue del 28 oct. Solo ella queda fuera; las demas pruebas siguen
+# entrando y se revisan sus tipos al construir. Esta corre con npm test sobre el
+# repositorio completo.
+lib/sitios/kit-de-los-sitios.test.ts

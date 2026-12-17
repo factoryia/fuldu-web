@@ -1,0 +1,941 @@
+@import "tailwindcss";
+/*
+  Animaciones de shadcn (animate-in, fade-in, slide-in-from-*...). Solo las usa
+  Sitios; Tailwind emite una utilidad cuando alguien la escribe, asi que el
+  resto del panel no cambia.
+*/
+@import "tw-animate-css";
+/* Tema de Sitios (base Nextly, aspecto v0), solo bajo `.nextly-theme`. */
+@import "../components/sitios/nextly/nextly-theme.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Fundacion neutral y UN acento. Los grises cargan la interfaz; el color se
+  reserva para significado (accion primaria, destructivo, estado). Todo se
+  declara como token semantico: por eso el modo oscuro no necesita trabajo
+  extra, solo redefinir estas variables.
+*/
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  --card: #ffffff;
+  --card-foreground: #171717;
+
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+
+  --primary: #3988e5;
+  --primary-foreground: #ffffff;
+
+  --secondary: #fafafb;
+  --secondary-foreground: #171717;
+
+  --muted: #fafafb;
+  --muted-foreground: #696970;
+
+  --accent: #f4f4f6;
+  --accent-foreground: #171717;
+
+  --destructive: oklch(0.577 0.245 27.3);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  --success: oklch(0.62 0.17 149);
+  --warning: oklch(0.72 0.17 70);
+
+  --border: #e9e9ec;
+  --input: #e9e9ec;
+  --ring: #3988e5;
+
+  --radius: 0.75rem;
+
+  /*
+    Superficie del panel.
+
+    `--subtle` es el tercer nivel de texto: por debajo de `muted-foreground`,
+    para marcas de tiempo y contadores que deben leerse solo si se buscan.
+    `--page` es el gris de fuera del contenedor de la aplicacion, que es lo que
+    hace que la app se lea como una pieza apoyada y no como la pagina entera.
+  */
+  --subtle: #96969d;
+  --page: #f4f4f6;
+
+  /* Luminosidad del avatar. El tono sale del nombre; estos dos valores
+     hacen que el mismo circulo se lea en claro y en oscuro. */
+  --avatar-bg: 93%;
+  --avatar-fg: 38%;
+  --avatar-spot: 86%;
+
+  /* Colores con significado en la bandeja. Cada uno lleva su color de texto
+     porque un fondo pastel sin contraste comprobado es una trampa. */
+  /* La burbuja entrante necesita fondo propio: en blanco sobre panel blanco
+     solo la separaba un borde de 1 px, y se leia como una caja, no como algo
+     que alguien dijo. */
+  --chat-in: #f3f3f6;
+  --chat-in-foreground: #171717;
+  --chat-out: #d9e8fb;
+  --chat-out-foreground: #10243f;
+  /* Palomitas del hilo: enviada/entregada en gris legible; leida en el azul
+     de WhatsApp, que se lee de lejos y no se confunde con el morado. */
+  --chat-tick: #8b8b93;
+  --chat-tick-read: #34b7f1;
+  /* Seleccion de bandeja: tinte suave del acento, no un azul fijo. Un pastel
+     chillón (antes #cde3ff) competía con el color elegido y se leía gritado. */
+  --row-active: color-mix(in srgb, var(--primary) 10%, var(--background));
+  --row-active-foreground: var(--foreground);
+  --tab-active: color-mix(in srgb, var(--primary) 12%, var(--background));
+  --tab-active-foreground: var(--foreground);
+  --badge-brand: color-mix(in srgb, var(--primary) 10%, var(--background));
+  --badge-brand-foreground: var(--primary);
+
+  /*
+    Superficie de acceso (login / registro). Vive aparte de los tokens
+    semanticos del panel a proposito: la pantalla de entrada es la unica que
+    usa un fondo gris, una reticula y el coral de marca. Los valores son los
+    del design system, en hex, para poder cotejarlos de un vistazo.
+  */
+  --auth-bg: #f5f5f5;
+  --auth-card: #ffffff;
+  --auth-line: #dedede;
+  --auth-title: #111111;
+  --auth-subtle: #555555;
+  --auth-placeholder: #929292;
+  --auth-brand: #3988e5;
+  --auth-action: #3988e5;
+  --auth-action-fg: #ffffff;
+
+  /*
+    Fondos y sombras completos como token, no solo el color: asi el modo
+    oscuro se resuelve redefiniendo la variable y ningun componente necesita
+    una rama `dark:`.
+  */
+  --auth-grid: linear-gradient(to right, rgb(17 17 17 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(17 17 17 / 4%) 1px, transparent 1px);
+  --auth-glow: radial-gradient(
+    circle at 50% 50%,
+    rgb(57 136 229 / 20%) 0%,
+    rgb(57 136 229 / 7%) 42%,
+    transparent 70%
+  );
+  --auth-card-shadow: 0 0 0 1px rgb(17 17 17 / 4.5%), 0 1px 2px rgb(17 17 17 / 4%),
+    0 32px 64px -32px rgb(17 17 17 / 20%);
+  --auth-mark: linear-gradient(160deg, #6aa7ee 0%, #3988e5 52%, #2b6fc4 100%);
+  --auth-mark-shadow: 0 8px 20px -8px rgb(57 136 229 / 45%), 0 2px 6px -3px rgb(57 136 229 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -2px 4px rgb(0 0 0 / 10%);
+  --auth-action-face: linear-gradient(180deg, #4a97ee 0%, #3988e5 100%);
+  --auth-action-shadow: 0 1px 2px rgb(31 91 163 / 25%), 0 10px 24px -12px rgb(57 136 229 / 60%);
+
+  /*
+    Escala de la pantalla de acceso. Es el unico sitio donde viven estas
+    medidas: los componentes las consumen con `[var(--...)]`, asi que subir o
+    bajar el tamano de toda la pantalla es tocar estos numeros. El bloque
+    equivalente para movil esta al final del archivo.
+  */
+  --auth-card-w: 560px;
+  --auth-page-py: 24px;
+  --auth-card-px: 48px;
+  --auth-card-py: 32px;
+  --auth-r-card: 26px;
+  --auth-r-field: 12px;
+  --auth-r-action: 11px;
+  --auth-control-h: 46px;
+  --auth-action-h: 48px;
+  --auth-mark-size: 48px;
+  --auth-title-size: 26px;
+  --auth-lead-size: 15px;
+  --auth-label-size: 14px;
+  /* Fila de 'Recordarme / Olvidaste...' y pie. Token propio porque es la
+     linea mas larga de la card y la primera que envuelve al estrechar. */
+  --auth-meta-size: 14px;
+}
+
+.dark {
+  --background: #131316;
+  --foreground: #f2f2f4;
+
+  --card: #17171b;
+  --card-foreground: #f2f2f4;
+
+  --popover: #17171b;
+  --popover-foreground: #f2f2f4;
+
+  --primary: #5da2f0;
+  --primary-foreground: #0a1a2e;
+
+  --secondary: #1c1c21;
+  --secondary-foreground: #f2f2f4;
+
+  --muted: #1c1c21;
+  --muted-foreground: #a1a1a9;
+
+  --accent: #22222a;
+  --accent-foreground: #f2f2f4;
+
+  --destructive: oklch(0.63 0.21 25);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --success: oklch(0.68 0.16 149);
+  --warning: oklch(0.77 0.16 70);
+
+  --border: #27272e;
+  --input: #27272e;
+  --ring: #5da2f0;
+
+  --subtle: #74747d;
+  --page: #0b0b0d;
+
+  --avatar-bg: 18%;
+  --avatar-fg: 78%;
+  --avatar-spot: 28%;
+
+  /* Los pasteles del tema claro son ilegibles sobre un fondo oscuro: aqui se
+     invierten los papeles, el color pasa al texto y el fondo se apaga. */
+  --chat-in: #212129;
+  --chat-in-foreground: #f2f2f4;
+  --chat-out: #1f3a5c;
+  --chat-out-foreground: #dcebff;
+  --chat-tick: #a8a8b0;
+  --chat-tick-read: #53bdeb;
+  /* row/tab/badge-brand heredan color-mix de :root sobre el primary oscuro. */
+  --badge-brand: color-mix(in srgb, var(--primary) 18%, var(--background));
+  --badge-brand-foreground: color-mix(in srgb, var(--primary) 70%, white);
+
+  /* El acceso en oscuro: mismo esqueleto, superficies invertidas. El coral
+     no cambia (funciona en ambos fondos) pero el boton primario si: un
+     grafito sobre una card oscura seria invisible. */
+  --auth-bg: #0e0e10;
+  --auth-card: #161619;
+  --auth-line: #2a2a30;
+  --auth-title: #f7f7f8;
+  --auth-subtle: #a2a2aa;
+  --auth-placeholder: #6c6c75;
+  --auth-brand: #5da2f0;
+  --auth-action: #3988e5;
+  --auth-action-fg: #ffffff;
+
+  --auth-grid: linear-gradient(to right, rgb(255 255 255 / 4.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 4.5%) 1px, transparent 1px);
+  --auth-glow: radial-gradient(
+    circle at 50% 50%,
+    rgb(57 136 229 / 18%) 0%,
+    rgb(57 136 229 / 6%) 42%,
+    transparent 70%
+  );
+  --auth-card-shadow: 0 0 0 1px rgb(255 255 255 / 7%), 0 1px 2px rgb(0 0 0 / 50%),
+    0 32px 64px -32px rgb(0 0 0 / 80%);
+  --auth-mark: linear-gradient(160deg, #6aa7ee 0%, #3988e5 52%, #2b6fc4 100%);
+  --auth-mark-shadow: 0 8px 22px -8px rgb(57 136 229 / 45%), inset 0 1px 0 rgb(255 255 255 / 35%),
+    inset 0 -2px 4px rgb(0 0 0 / 18%);
+  --auth-action-face: linear-gradient(180deg, #4a97ee 0%, #3988e5 100%);
+  --auth-action-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 10px 24px -12px rgb(0 0 0 / 70%);
+}
+
+/*
+  El logo del negocio suele ser tinta oscura (pensado para fondo claro).
+  En el chrome oscuro hay que invertirlo: si no, desaparece sobre el rail.
+*/
+.dark .brand-mark-logo {
+  filter: invert(1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+
+  --color-subtle: var(--subtle);
+  --color-page: var(--page);
+  --color-chat-in: var(--chat-in);
+  --color-chat-in-foreground: var(--chat-in-foreground);
+  --color-chat-out: var(--chat-out);
+  --color-chat-out-foreground: var(--chat-out-foreground);
+  --color-chat-tick: var(--chat-tick);
+  --color-chat-tick-read: var(--chat-tick-read);
+  --color-row-active: var(--row-active);
+  --color-row-active-foreground: var(--row-active-foreground);
+  --color-tab-active: var(--tab-active);
+  --color-tab-active-foreground: var(--tab-active-foreground);
+  --color-badge-brand: var(--badge-brand);
+  --color-badge-brand-foreground: var(--badge-brand-foreground);
+
+  --color-auth-bg: var(--auth-bg);
+  --color-auth-card: var(--auth-card);
+  --color-auth-line: var(--auth-line);
+  --color-auth-title: var(--auth-title);
+  --color-auth-subtle: var(--auth-subtle);
+  --color-auth-placeholder: var(--auth-placeholder);
+  --color-auth-brand: var(--auth-brand);
+  --color-auth-action: var(--auth-action);
+  --color-auth-action-fg: var(--auth-action-fg);
+
+  /*
+    Design system del superadmin. Los componentes usan estas clases
+    (`bg-sa-sidebar`, `text-sa-nav`) y nunca hex sueltos.
+  */
+  --color-sa-sidebar: var(--sa-sidebar);
+  --color-sa-sidebar-card: var(--sa-sidebar-card);
+  --color-sa-surface: var(--sa-surface);
+  --color-sa-surface-soft: var(--sa-surface-soft);
+  --color-sa-border-soft: var(--sa-border-soft);
+  --color-sa-border-medium: var(--sa-border-medium);
+  --color-sa-nav: var(--sa-nav);
+  --color-sa-icon: var(--sa-icon);
+  --color-sa-chart-ink: var(--sa-chart-ink);
+  --color-sa-chart-gray: var(--sa-chart-gray);
+  --color-sa-chart-empty: var(--sa-chart-empty);
+  --color-sa-chart-mute: var(--sa-chart-mute);
+  --color-sa-positive: var(--sa-positive);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  /*
+    El panel vive a altura de ventana. Si un formulario es mas alto, el
+    scroll es interno: sin este corte el documento se alarga, el rail se
+    sale por arriba y abajo queda el fondo blanco de body.
+  */
+  html:has(#app-shell),
+  html:has(#app-shell) body {
+    height: 100%;
+    overflow: hidden;
+  }
+  /* El anillo de foco es visible a proposito: es navegabilidad, no adorno. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+}
+
+/*
+  Tipografia y escala que elige cada persona en Apariencia.
+  Van en html para que el rem de Tailwind (botones, texto, padding) escale junto.
+*/
+html.font-geist body,
+.font-geist {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+html.font-inter body,
+.font-inter {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+html.font-poppins body,
+.font-poppins {
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+html.font-outfit body,
+.font-outfit {
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+html.font-jakarta body,
+.font-jakarta {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+html.font-dm-sans body,
+.font-dm-sans {
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+html.font-system body,
+.font-system {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html.font-mono body,
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+}
+
+html.text-size-sm {
+  font-size: 14px;
+}
+html.text-size-base {
+  font-size: 16px;
+}
+html.text-size-lg {
+  font-size: 18px;
+}
+
+/* Escala de acceso en movil. Misma jerarquia, un escalon menos de todo. */
+@media (width < 40rem) {
+  :root {
+    --auth-card-px: 24px;
+    --auth-card-py: 26px;
+    --auth-r-card: 22px;
+    --auth-control-h: 44px;
+    --auth-action-h: 46px;
+    --auth-mark-size: 44px;
+    --auth-title-size: 23px;
+    --auth-lead-size: 14px;
+    --auth-meta-size: 13px;
+  }
+}
+
+/*
+  Ventana baja (portatiles de 720 px, moviles pequenos). La pantalla de acceso
+  no debe scrollear, asi que lo primero que cede es el aire, no el contenido.
+  Va despues del bloque de movil: si una pantalla es estrecha y baja a la vez,
+  manda la altura, que es la que provoca el scroll.
+*/
+@media (height < 46rem) {
+  :root {
+    --auth-page-py: 12px;
+    --auth-card-py: 28px;
+  }
+}
+
+/* Ultimo escalon, para moviles de 640 px de alto. */
+@media (height < 42rem) {
+  :root {
+    --auth-page-py: 8px;
+    --auth-card-py: 24px;
+  }
+}
+
+/*
+  Chrome pinta el autocompletado con su propio azul y se salta el tema por
+  completo: en oscuro el campo aparecia casi blanco. Su `background-color` no
+  se puede sobrescribir, asi que se tapa con una sombra interior solida.
+
+  La regla va SIN @layer a proposito. Dentro de `base` perdia contra la
+  utilidad `shadow-none` del propio input, porque las utilidades estan en una
+  capa posterior; el CSS sin capa gana a cualquier capa.
+
+  Las pantallas con superficie propia (el acceso) redefinen `--autofill-*` en
+  su contenedor; el resto del panel cae en los tokens generales.
+*/
+/*
+  Scroll sin barra. El panel de la bandeja y el hilo se mueven con rueda o
+  trackpad; pintar el rail nativo parte la lista y pelea con el borde del
+  panel. Quien necesita teclado sigue pudiendo Tab y PageDown.
+*/
+@utility scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/*
+  La bandeja no pinta el rail: dos barras (lista + hilo, o el iframe del
+  correo) parten el panel y distraen. El scroll sigue ahi, con rueda o
+  trackpad. La regla va sin capa para ganar al overflow nativo.
+*/
+[data-inbox],
+[data-inbox] * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+[data-inbox]::-webkit-scrollbar,
+[data-inbox] *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+select {
+  accent-color: var(--primary);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--autofill-fg, var(--foreground));
+  box-shadow: 0 0 0 1000px var(--autofill-bg, var(--background)) inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg, var(--background)) inset;
+  caret-color: var(--autofill-fg, var(--foreground));
+  /* La transicion eterna evita el parpadeo azul del primer pintado. */
+  transition: background-color 100000s ease-in-out 0s;
+}
+
+/*
+  Panel admin de catalogo y comercio. Tokens propios: fondo calido, acento
+  negro, sin morado de marca. Solo aplica dentro de .admin-shell.
+*/
+.admin-shell {
+  --page: #f7f7f5;
+  --background: #ffffff;
+  --foreground: #181817;
+  --card: #ffffff;
+  --card-foreground: #181817;
+  --muted: #f4f4f1;
+  --muted-foreground: #6f706d;
+  --subtle: #a4a4a0;
+  --accent: #f4f4f1;
+  --accent-foreground: #181817;
+  --border: #e8e8e5;
+  --input: #e6e6e2;
+  --primary: #181817;
+  --primary-foreground: #ffffff;
+  --ring: rgb(24 24 23 / 28%);
+  --destructive: #d84c4c;
+  --success: #559344;
+  --admin-success-bg: #e5f6dc;
+  --admin-warning: #d99a24;
+  --admin-sidebar-w: 252px;
+  /* Contraido: solo iconos. 60 px deja cada icono donde estaba con el menu abierto. */
+  --admin-sidebar-w-contraido: 60px;
+  --admin-row-hover: #fafaf8;
+  --admin-shadow-sm: 0 1px 2px rgb(24 24 23 / 4%), 0 0 0 1px rgb(24 24 23 / 3%);
+}
+
+.dark .admin-shell {
+  --page: #111110;
+  --background: #181817;
+  --foreground: #f4f4f1;
+  --card: #1e1e1c;
+  --card-foreground: #f4f4f1;
+  --muted: #242422;
+  --muted-foreground: #a4a4a0;
+  --subtle: #6f706d;
+  --accent: #242422;
+  --accent-foreground: #f4f4f1;
+  --border: #2e2e2b;
+  --input: #2e2e2b;
+  --primary: #f4f4f1;
+  --primary-foreground: #181817;
+  --ring: rgb(244 244 241 / 24%);
+  --admin-success-bg: rgb(85 147 68 / 16%);
+  --admin-row-hover: #1f1f1d;
+  --admin-shadow-sm: 0 1px 2px rgb(0 0 0 / 32%), 0 0 0 1px rgb(255 255 255 / 6%);
+}
+
+/*
+  Shell de superadmin (dashboard premium monocromático).
+  Se usa en `SuperadminShell` para alinear colores, bordes y estados con
+  la referencia que compartiste.
+*/
+.sa-shell {
+  /* ── Paleta analytics SaaS ───────────────────────────────────── */
+  --page: #f7f7f6;
+  --background: #ffffff;
+  --foreground: #202327;
+
+  --card: #ffffff;
+  --card-foreground: #202327;
+  --popover: #ffffff;
+  --popover-foreground: #202327;
+
+  --muted: #f5f5f4;
+  --muted-foreground: #6f7478;
+  --subtle: #999d9f;
+
+  --accent: #f2f3f3;
+  --accent-foreground: #202327;
+
+  --border: #e4e4e1;
+  --input: #e4e4e1;
+  --divider: #eeeeec;
+
+  --primary: #273446;
+  --primary-foreground: #ffffff;
+  --ring: rgba(39, 52, 70, 0.05);
+  --success: #24a984;
+  --destructive: #dd696b;
+  --warning: #d9a441;
+
+  --sa-sidebar: #f5f5f4;
+  --sa-sidebar-card: #f6f6f5;
+  --sa-surface: #f5f5f4;
+  --sa-surface-soft: #f6f6f5;
+  --sa-surface-inner: #fafaf9;
+  --sa-surface-selected: #f2f3f3;
+  --sa-module: #f5f5f4;
+  --sa-module-header: #f6f6f5;
+
+  --sa-border-soft: #ececea;
+  --sa-border-default: #e4e4e1;
+  --sa-border-interior: #e6e6e3;
+  --sa-border-active: #e4e4e1;
+  --sa-lines: #eeeeec;
+
+  --sa-ink: #273446;
+  --sa-ink-soft: #233042;
+  --sa-icon: #596064;
+  --sa-icon-primary: #273446;
+
+  --sa-text-primary: #202327;
+  --sa-text-title: #23262b;
+  --sa-text-secondary: #6f7478;
+  --sa-text-tertiary: #999d9f;
+  --sa-text-placeholder: #a0a3a5;
+  --sa-text-label: #555a5e;
+
+  --sa-chart-ink: #273446;
+  --sa-chart-bar: #e7e7e5;
+  --sa-chart-bar-alt: #efefed;
+  --sa-chart-grid: #f0f0ee;
+  --sa-chart-axis: #777c7f;
+  --sa-chart-tooltip: #253143;
+
+  --sa-positive: #24a984;
+  --sa-negative: #dd696b;
+  --sa-positive-bg: #dff4ed;
+  --sa-negative-bg: #fae7e7;
+  --sa-warning: #d9a441;
+  --sa-warning-bg: #fff4d8;
+  --sa-info: #5b8ec9;
+  --sa-info-bg: #eaf2fa;
+  --sa-violet: #9569c7;
+  --sa-violet-bg: #f1eaf8;
+
+  --sa-tag-green-bg: #dff4ed;
+  --sa-tag-green-text: #24a984;
+  --sa-tag-blue-bg: #eaf2fa;
+  --sa-tag-blue-text: #5b8ec9;
+  --sa-tag-orange-bg: #fff4d8;
+  --sa-tag-orange-text: #d9a441;
+  --sa-tag-pink-bg: #f1eaf8;
+  --sa-tag-pink-text: #9569c7;
+
+  --sa-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.02);
+  --sa-shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.025);
+  --sa-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.07);
+  --sa-shadow-input: 0 0 0 3px rgba(39, 52, 70, 0.05);
+  --sa-shadow-circle: 0 1px 2px rgba(0, 0, 0, 0.02);
+  --sa-shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.07);
+  --sa-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.07);
+
+  --radius: 10px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+  --radius-pill: 999px;
+}
+
+/* Contenedor exterior gris + interior blanco (patrón de módulos) */
+.sa-shell .ds-module {
+  border-radius: 18px;
+  border: 1px solid var(--sa-border-default);
+  background: var(--sa-module);
+  padding: 4px;
+  box-shadow: var(--sa-shadow-card);
+}
+
+.sa-shell .ds-module-header {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  color: var(--sa-text-label);
+}
+
+.sa-shell .ds-module-body {
+  border-radius: 12px;
+  border: 1px solid var(--sa-border-interior);
+  background: var(--background);
+  padding: 14px;
+}
+
+.sa-shell .ds-module-body-lg {
+  border-radius: 12px;
+  border: 1px solid var(--sa-border-interior);
+  background: var(--background);
+  padding: 16px 20px;
+}
+
+.sa-shell .ds-btn {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+  border: 1px solid var(--sa-border-default);
+  background: var(--background);
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sa-text-primary);
+  transition: background-color 150ms ease-out;
+}
+
+.sa-shell .ds-btn:hover {
+  background: #f7f7f6;
+}
+
+.sa-shell .ds-btn-primary {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+  border: 1px solid var(--sa-ink);
+  background: var(--sa-ink);
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  transition: opacity 150ms ease-out;
+}
+
+.sa-shell .ds-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.sa-shell .ds-icon-btn {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid var(--sa-border-default);
+  background: var(--background);
+  color: var(--sa-icon);
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.sa-shell .ds-icon-btn:hover {
+  background: #f7f7f6;
+  color: var(--sa-ink);
+}
+
+.dark .sa-shell {
+  --page: #111110;
+  --background: #1a1a19;
+  --foreground: #e8e8e5;
+
+  --card: #1e1e1c;
+  --card-foreground: #e8e8e5;
+  --popover: #1e1e1c;
+  --popover-foreground: #e8e8e5;
+
+  --muted: #222220;
+  --muted-foreground: #8a8a86;
+  --subtle: #6f706d;
+
+  --accent: #282826;
+  --accent-foreground: #e8e8e5;
+
+  --border: #2e2e2b;
+  --input: #2e2e2b;
+  --divider: #2a2a27;
+
+  --primary: #e8e8e5;
+  --primary-foreground: #1a1a19;
+  --ring: rgba(255, 255, 255, 0.06);
+  --success: #34d399;
+  --destructive: #f87171;
+  --warning: #fbbf24;
+
+  --sa-sidebar: #161615;
+  --sa-sidebar-card: #1e1e1c;
+  --sa-surface: #222220;
+  --sa-surface-soft: #1e1e1c;
+  --sa-surface-inner: #1e1e1c;
+  --sa-surface-selected: #282826;
+  --sa-module: #181817;
+  --sa-module-header: #1e1e1c;
+
+  --sa-border-soft: #2a2a27;
+  --sa-border-default: #2e2e2b;
+  --sa-border-interior: #2e2e2b;
+  --sa-border-active: #3a3a37;
+  --sa-lines: #2a2a27;
+
+  --sa-ink: #e8e8e5;
+  --sa-ink-soft: #cfcfcb;
+  --sa-icon: #8a8a86;
+  --sa-icon-primary: #e8e8e5;
+
+  --sa-text-primary: #e8e8e5;
+  --sa-text-title: #f0f0ed;
+  --sa-text-secondary: #8a8a86;
+  --sa-text-tertiary: #6f706d;
+  --sa-text-placeholder: #5a5a57;
+  --sa-text-label: #a0a09c;
+
+  --sa-chart-ink: #e8e8e5;
+  --sa-chart-bar: #333330;
+  --sa-chart-bar-alt: #2a2a27;
+  --sa-chart-grid: #2a2a27;
+  --sa-chart-axis: #8a8a86;
+  --sa-chart-tooltip: #2a2a27;
+
+  --sa-positive: #34d399;
+  --sa-negative: #f87171;
+  --sa-positive-bg: rgba(52, 211, 153, 0.12);
+  --sa-negative-bg: rgba(248, 113, 113, 0.12);
+  --sa-warning: #fbbf24;
+  --sa-warning-bg: rgba(251, 191, 36, 0.12);
+  --sa-info: #60a5fa;
+  --sa-info-bg: rgba(96, 165, 250, 0.12);
+  --sa-violet: #c084fc;
+  --sa-violet-bg: rgba(192, 132, 252, 0.12);
+
+  --sa-tag-green-bg: rgba(52, 211, 153, 0.12);
+  --sa-tag-green-text: #34d399;
+  --sa-tag-blue-bg: rgba(96, 165, 250, 0.12);
+  --sa-tag-blue-text: #60a5fa;
+  --sa-tag-orange-bg: rgba(251, 191, 36, 0.12);
+  --sa-tag-orange-text: #fbbf24;
+  --sa-tag-pink-bg: rgba(192, 132, 252, 0.12);
+  --sa-tag-pink-text: #c084fc;
+
+  --sa-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --sa-shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.2);
+  --sa-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --sa-shadow-input: 0 0 0 3px rgba(255, 255, 255, 0.05);
+  --sa-shadow-circle: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --sa-shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --sa-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+@utility admin-pill {
+  border-radius: 9999px;
+}
+
+@utility admin-control {
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--input);
+  background-color: var(--background);
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: border-color 150ms, box-shadow 150ms;
+  &:focus-visible {
+    outline: none;
+    border-color: var(--muted-foreground);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+}
+
+/*
+  La descripcion de un producto (lib/descripcion-producto), igual en el editor
+  y donde se lee. Tailwind les quita a las listas las vinetas y la sangria;
+  vuelven solo para lo que el editor permite. Los parrafos van pegados, como
+  los renglones del texto plano de antes.
+*/
+@utility descripcion-producto {
+  overflow-wrap: anywhere;
+  & ul,
+  & ol,
+  & blockquote {
+    margin-block: 0.25rem;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  & blockquote {
+    border-left: 2px solid var(--border);
+    padding-left: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  & a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  & strong {
+    font-weight: 600;
+  }
+}
+
+/*
+  Clases Tailwind que el dueno puede usar en bloques HTML libres.
+  Tailwind no escanea HTML dinamico; estas se incluyen a proposito.
+*/
+@source inline(
+  "flex flex-col flex-row flex-wrap items-center items-start items-end justify-center justify-between justify-start gap-1 gap-2 gap-3 gap-4 gap-6 gap-8 grid grid-cols-1 grid-cols-2 grid-cols-3 grid-cols-4 w-full w-auto max-w-xl max-w-2xl max-w-4xl mx-auto p-2 p-3 p-4 p-6 p-8 px-0 px-2 px-3 px-4 px-6 px-8 px-10 px-16 sm:px-3 sm:px-6 sm:px-10 sm:px-16 py-2 py-4 m-2 m-4 mt-2 mt-4 mb-4 text-xs text-sm text-base text-lg text-xl text-2xl text-3xl text-4xl font-normal font-medium font-semibold font-bold text-center text-left text-right leading-relaxed uppercase tracking-wide tracking-widest italic rounded rounded-md rounded-lg rounded-xl rounded-full border border-2 shadow shadow-sm shadow-md shadow-lg overflow-hidden object-cover size-8 size-10 size-12 h-8 h-10 h-12 w-8 w-10 w-12 min-h-48 aspect-video aspect-square hidden block inline inline-flex relative absolute inset-0 opacity-50 opacity-70 hover:opacity-90 transition-opacity"
+);
+
+@keyframes mezzi-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* Liquid glass del reproductor de audio en el chat. */
+@keyframes audio-glass-sheen {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.7;
+  }
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(320%);
+    opacity: 0;
+  }
+}
+
+@keyframes audio-bar-pulse {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(1.18);
+    opacity: 0.85;
+  }
+}
+
+@utility shimmer {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--muted-foreground) 55%, transparent) 0%,
+    var(--foreground) 45%,
+    color-mix(in oklab, var(--muted-foreground) 55%, transparent) 90%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: mezzi-shimmer 1.6s linear infinite;
+}

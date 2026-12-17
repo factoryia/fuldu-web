@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264.583 264.583" role="img" aria-label="Instagram">
+  <defs>
+    <linearGradient id="ig-a" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f58529"/>
+      <stop offset="50%" stop-color="#dd2a7b"/>
+      <stop offset="100%" stop-color="#8134af"/>
+    </linearGradient>
+  </defs>
+  <rect width="264.583" height="264.583" rx="66" fill="url(#ig-a)"/>
+  <circle cx="132.29" cy="132.29" r="52" fill="none" stroke="#fff" stroke-width="18"/>
+  <circle cx="195" cy="70" r="14" fill="#fff"/>
+</svg>

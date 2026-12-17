@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Tienda online">
+  <rect width="24" height="24" rx="6" fill="#7F54B3"/>
+  <path d="M5 8.5h14l-1 2.2H6L5 8.5Z" fill="#fff" opacity=".9"/>
+  <path d="M6.4 12h11.2l-.9 5.1a1 1 0 0 1-1 .8H8.3a1 1 0 0 1-1-.8L6.4 12Z" fill="#fff"/>
+  <path d="M9.2 8.2a2.8 2.8 0 0 1 5.6 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

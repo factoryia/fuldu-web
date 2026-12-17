@@ -1,0 +1,13 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Calendario de Outlook">
+  <rect x="64" y="96" width="384" height="352" rx="36" fill="#fff"/>
+  <path fill="#0364b8" d="M100 96h312a36 36 0 0 1 36 36v52H64v-52a36 36 0 0 1 36-36z"/>
+  <rect x="140" y="60" width="34" height="72" rx="17" fill="#0a2767"/>
+  <rect x="338" y="60" width="34" height="72" rx="17" fill="#0a2767"/>
+  <rect x="64" y="184" width="384" height="264" rx="0" fill="#f3f6f9"/>
+  <path fill="#0f6cbd" d="M412 448H100a36 36 0 0 1-36-36V184h384v228a36 36 0 0 1-36 36z"
+        fill-opacity=".06"/>
+  <rect x="152" y="236" width="208" height="160" rx="26" fill="#0364b8"/>
+  <ellipse cx="238" cy="316" rx="42" ry="52" fill="#fff"/>
+  <ellipse cx="238" cy="316" rx="22" ry="32" fill="#0364b8"/>
+  <path fill="#28a8ea" d="M360 262v108a26 26 0 0 1-26 26h-42V236h42a26 26 0 0 1 26 26z"/>
+</svg>

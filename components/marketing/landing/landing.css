@@ -1,0 +1,143 @@
+/*
+  Estilos propios de la portada.
+
+  Clara, con mucho aire y un solo acento: el coral de la marca. Es el idioma
+  de las herramientas de trabajo que la gente ya reconoce como serias (Notion,
+  Linear, Vercel en claro), y deja que el producto sea lo que resalte.
+  Todo vive bajo .mz-landing para no tocar nada de la aplicacion.
+*/
+
+.mz-landing {
+  --mz-bg: #fbfaf8;
+  --mz-card: #ffffff;
+  --mz-soft: #f4f2ee;
+  --mz-line: #ebe8e3;
+  --mz-line-strong: #dcd8d1;
+  --mz-text: #1b1a19;
+  --mz-muted: #5f5b56;
+  --mz-subtle: #77726b;
+  --mz-coral: #ef5155;
+  /* El coral para texto pequeno: el de la marca no llega a 4.5:1 sobre blanco. */
+  --mz-coral-ink: #cf3a40;
+  --mz-peach: #ff8a5c;
+  --mz-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --mz-shadow-sm: 0 1px 2px rgb(27 26 25 / 0.05), 0 1px 1px rgb(27 26 25 / 0.03);
+  --mz-shadow-md: 0 1px 2px rgb(27 26 25 / 0.04), 0 8px 24px -8px rgb(27 26 25 / 0.12);
+  --mz-shadow-lg: 0 2px 4px rgb(27 26 25 / 0.04), 0 30px 80px -20px rgb(27 26 25 / 0.22);
+
+  /*
+    El pie es el mismo de las paginas legales y usa los tokens de acceso, que
+    cambian con el tema del panel. La portada es clara siempre: se fijan aqui
+    en su version clara para que el pie no salga oscuro debajo de ella.
+  */
+  --auth-bg: var(--mz-bg);
+  --auth-card: #ffffff;
+  --auth-line: var(--mz-line);
+  --auth-title: var(--mz-text);
+  --auth-subtle: var(--mz-muted);
+
+  background: var(--mz-bg);
+  color: var(--mz-text);
+}
+
+.mz-gradient-text {
+  background: linear-gradient(100deg, var(--mz-peach) 0%, var(--mz-coral) 55%, #d9366f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Puntos tenues de fondo, desvanecidos hacia los bordes. */
+.mz-dots {
+  background-image: radial-gradient(rgb(27 26 25 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 30%, #000 20%, transparent 75%);
+}
+
+.mz-ring {
+  background: conic-gradient(from 0deg, transparent 0deg, var(--mz-coral) 70deg, var(--mz-peach) 120deg, transparent 180deg, transparent 360deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: mz-spin 6s linear infinite;
+}
+@keyframes mz-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.mz-typing span {
+  animation: mz-bounce 1.2s var(--mz-ease) infinite;
+}
+.mz-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.mz-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes mz-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.mz-marquee {
+  animation: mz-marquee 40s linear infinite;
+}
+@keyframes mz-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Foco que sigue al cursor en las tarjetas. --x/--y los pone el script. */
+.mz-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.mz-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(380px circle at var(--x, 50%) var(--y, 0%), rgb(239 81 85 / 0.08), transparent 50%);
+  opacity: 0;
+  transition: opacity 300ms var(--mz-ease);
+}
+.mz-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Preguntas frecuentes con <details>: el signo gira al abrir. */
+.mz-faq summary::-webkit-details-marker {
+  display: none;
+}
+.mz-faq[open] .mz-faq-icon {
+  transform: rotate(45deg);
+}
+
+/*
+  Lo que la entrada va a revelar arranca oculto SOLO si hay JavaScript y no se
+  pidio reducir el movimiento. Sin script, o con el movimiento reducido, se ve
+  todo desde el principio.
+*/
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .mz-landing [data-hero-in] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mz-ring,
+  .mz-typing span,
+  .mz-marquee {
+    animation: none;
+  }
+}

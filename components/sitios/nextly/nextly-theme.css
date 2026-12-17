@@ -1,0 +1,101 @@
+/*
+  Tema de Sitios, solo dentro de `.nextly-theme`.
+
+  Sitios parte de la interfaz de Nextly (components/sitios/nextly) con el
+  aspecto de v0: monocromo, superficies blancas en claro y casi negras en
+  oscuro, primario negro (blanco en oscuro), bordes de 1 px, radios pequenos y
+  Geist. El morado de mezzi y los radios grandes del cascaron (.sa-shell) no
+  entran aqui; el resto del panel no cambia.
+
+  La clase la lleva el envoltorio de las dos pantallas (NextlyRoot) y lo que
+  se pinta en un portal (tooltips). Sigue el modo claro/oscuro de mezzi.
+*/
+
+/*
+  Los tokens van FUERA de @layer a proposito: el .dark de mezzi esta fuera de
+  capa, y en CSS lo que no tiene capa le gana a cualquier capa sin importar la
+  especificidad. Dentro de @layer base, en oscuro se colaba el morado de mezzi
+  (--primary #8b78f8) en el boton de enviar.
+*/
+.nextly-theme {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #a3a3a3;
+  --subtle: #a3a3a3;
+  /* La superficie del panel de vista previa y del arbol de archivos. */
+  --page: #fafafa;
+
+  --radius: 0.625rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark .nextly-theme,
+.nextly-theme.dark {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #111111;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #1c1c1c;
+  --muted-foreground: #a3a3a3;
+  --accent: #232323;
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --destructive-foreground: #0a0a0a;
+  --border: #262626;
+  --input: #2e2e2e;
+  --ring: #525252;
+  --subtle: #737373;
+  --page: #0f0f0f;
+}
+
+@layer base {
+  .nextly-theme,
+  .nextly-theme *,
+  .nextly-theme ::before,
+  .nextly-theme ::after {
+    border-color: var(--border);
+  }
+
+  /* Anillo de foco discreto, como en v0 (mezzi pinta 2 px del acento). */
+  .nextly-theme :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent);
+    outline-offset: 1px;
+  }
+
+  .nextly-theme button:not([disabled]),
+  .nextly-theme [role="button"]:not([disabled]) {
+    cursor: pointer;
+  }
+}

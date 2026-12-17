@@ -1,0 +1,118 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Award,
+  AtSign,
+  Baby,
+  Bell,
+  Bookmark,
+  Briefcase,
+  Building2,
+  Calendar,
+  Camera,
+  CircleHelp,
+  Clapperboard,
+  Clock,
+  Coffee,
+  FileText,
+  Gift,
+  Globe,
+  Heart,
+  Home,
+  Image,
+  Info,
+  Leaf,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Newspaper,
+  Package,
+  PawPrint,
+  Percent,
+  Phone,
+  Play,
+  Scissors,
+  Search,
+  Settings,
+  Share2,
+  Shield,
+  Shirt,
+  ShoppingBag,
+  ShoppingCart,
+  Sparkles,
+  Star,
+  Store,
+  Tag,
+  Truck,
+  User,
+  UtensilsCrossed,
+  Wrench,
+  Zap,
+} from "lucide-react";
+
+/** Iconos disponibles en enlaces del menu. Clave = valor guardado en el bloque. */
+export const ICONOS_MENU: { valor: string; texto: string; Icono: LucideIcon }[] = [
+  { valor: "", texto: "Sin icono", Icono: Menu },
+  { valor: "home", texto: "Inicio", Icono: Home },
+  { valor: "store", texto: "Tienda", Icono: Store },
+  { valor: "shopping-bag", texto: "Bolsa", Icono: ShoppingBag },
+  { valor: "shopping-cart", texto: "Carrito", Icono: ShoppingCart },
+  { valor: "package", texto: "Productos", Icono: Package },
+  { valor: "tag", texto: "Oferta", Icono: Tag },
+  { valor: "percent", texto: "Descuento", Icono: Percent },
+  { valor: "gift", texto: "Regalo", Icono: Gift },
+  { valor: "star", texto: "Destacado", Icono: Star },
+  { valor: "heart", texto: "Favorito", Icono: Heart },
+  { valor: "sparkles", texto: "Nuevo", Icono: Sparkles },
+  { valor: "phone", texto: "Telefono", Icono: Phone },
+  { valor: "mail", texto: "Correo", Icono: Mail },
+  { valor: "message", texto: "Chat", Icono: MessageCircle },
+  { valor: "map", texto: "Ubicacion", Icono: MapPin },
+  { valor: "globe", texto: "Web", Icono: Globe },
+  { valor: "user", texto: "Cuenta", Icono: User },
+  { valor: "search", texto: "Buscar", Icono: Search },
+  { valor: "calendar", texto: "Agenda", Icono: Calendar },
+  { valor: "clock", texto: "Horario", Icono: Clock },
+  { valor: "truck", texto: "Envio", Icono: Truck },
+  { valor: "building", texto: "Empresa", Icono: Building2 },
+  { valor: "briefcase", texto: "Trabajo", Icono: Briefcase },
+  { valor: "file", texto: "Documento", Icono: FileText },
+  { valor: "newspaper", texto: "Noticias", Icono: Newspaper },
+  { valor: "camera", texto: "Foto", Icono: Camera },
+  { valor: "image", texto: "Galeria", Icono: Image },
+  { valor: "play", texto: "Video", Icono: Play },
+  { valor: "instagram", texto: "Instagram", Icono: AtSign },
+  { valor: "youtube", texto: "YouTube", Icono: Clapperboard },
+  { valor: "share", texto: "Compartir", Icono: Share2 },
+  { valor: "bell", texto: "Avisos", Icono: Bell },
+  { valor: "bookmark", texto: "Guardar", Icono: Bookmark },
+  { valor: "info", texto: "Info", Icono: Info },
+  { valor: "help", texto: "Ayuda", Icono: CircleHelp },
+  { valor: "shield", texto: "Seguridad", Icono: Shield },
+  { valor: "award", texto: "Premio", Icono: Award },
+  { valor: "zap", texto: "Rapido", Icono: Zap },
+  { valor: "settings", texto: "Ajustes", Icono: Settings },
+  { valor: "leaf", texto: "Natural", Icono: Leaf },
+  { valor: "coffee", texto: "Cafe", Icono: Coffee },
+  { valor: "utensils", texto: "Comida", Icono: UtensilsCrossed },
+  { valor: "scissors", texto: "Belleza", Icono: Scissors },
+  { valor: "shirt", texto: "Ropa", Icono: Shirt },
+  { valor: "baby", texto: "Ninos", Icono: Baby },
+  { valor: "paw", texto: "Mascotas", Icono: PawPrint },
+  { valor: "wrench", texto: "Servicio", Icono: Wrench },
+];
+
+const MAPA = Object.fromEntries(ICONOS_MENU.filter((i) => i.valor).map((i) => [i.valor, i.Icono]));
+
+export function IconoMenu({ nombre, className = "size-4" }: { nombre?: string; className?: string }) {
+  if (!nombre) return null;
+  const Icono = MAPA[nombre];
+  if (!Icono) return null;
+  return <Icono className={className} aria-hidden />;
+}
+
+export function definicionIcono(valor?: string) {
+  return ICONOS_MENU.find((i) => i.valor === (valor ?? "")) ?? ICONOS_MENU[0];
+}
+
+export const OPCIONES_ICONO_MENU = ICONOS_MENU.map(({ valor, texto }) => ({ valor, texto }));
