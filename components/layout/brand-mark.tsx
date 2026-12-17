@@ -1,5 +1,3 @@
-import { MessagesSquare } from "lucide-react";
-
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,7 +20,6 @@ export function BrandMark({
   className?: string;
 }) {
   const box = size === "md" ? "size-9 rounded-xl" : "size-7 rounded-lg";
-  const icon = size === "md" ? "size-[18px]" : "size-4";
 
   return (
     <div className={cn("flex min-w-0 items-center gap-2.5", className)}>
@@ -39,17 +36,16 @@ export function BrandMark({
         </div>
       ) : (
         <div
-          className={cn(
-            "flex shrink-0 items-center justify-center bg-primary text-primary-foreground",
-            box,
-          )}
+          className={cn("flex shrink-0 items-center justify-center bg-accent", box)}
         >
-          <MessagesSquare className={icon} aria-hidden />
+          {/* El isotipo de fuldu va en gris carbon (blanco en oscuro): el manual no admite otro color. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/isotipo.png" alt="" className="h-[42%] w-auto dark:invert" />
         </div>
       )}
       {showName && (
         <span className="truncate text-sm font-semibold tracking-tight">
-          {name ?? "Omnichannel"}
+          {name ?? "fuldu"}
         </span>
       )}
     </div>

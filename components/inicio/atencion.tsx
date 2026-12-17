@@ -35,7 +35,7 @@ export function Atencion({
 }) {
   if (avisos.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.05] px-4 py-2.5 dark:border-emerald-500/25 dark:bg-emerald-500/[0.08]">
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5">
         <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
           <CheckCircle2 className="size-4" strokeWidth={1.9} aria-hidden />
         </span>
@@ -59,9 +59,8 @@ export function Atencion({
               href={a.href}
               className={cn(
                 "group flex h-full items-start gap-3 rounded-2xl border p-4 transition-all duration-150",
-                a.nivel === "alta"
-                  ? "border-destructive/30 bg-destructive/[0.04] hover:border-destructive/45 hover:bg-destructive/[0.07]"
-                  : "border-[var(--warning)]/35 bg-[var(--warning)]/[0.06] hover:border-[var(--warning)]/55 hover:bg-[var(--warning)]/[0.1]",
+                // fuldu: tarjetas neutras; el color vive solo en el icono.
+                "border-border bg-card hover:bg-accent/60",
               )}
             >
               <Icono nivel={a.nivel} />

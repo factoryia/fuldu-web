@@ -184,7 +184,7 @@ export function resetChrome() {
 export function panelName(
   displayName: string | null | undefined,
   legalName: string | null | undefined,
-  fallback = "Omnichannel",
+  fallback = "fuldu",
 ) {
   const chosen = displayName?.trim();
   if (chosen) return chosen;

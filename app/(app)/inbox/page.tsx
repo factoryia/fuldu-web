@@ -13,7 +13,7 @@ export default function InboxPage() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
       <Image
-        src="/logos/mascota.png"
+        src="/marca/duu.png"
         alt=""
         width={200}
         height={200}

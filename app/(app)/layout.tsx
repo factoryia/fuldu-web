@@ -103,7 +103,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   */
   let modules: ProductModule[] = [];
   let logoUrl: string | null = null;
-  let brandName = "Omnichannel";
+  let brandName = "fuldu";
   let accentColor: string | null = null;
   let faltaConfigurar = false;
 
