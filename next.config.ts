@@ -10,7 +10,9 @@ const nextConfig: NextConfig = {
     lo que de verdad importa aqui, el servidor arranca con bastante menos
     memoria: la EC2 tiene 3.7 GB y Chatwoot ya se lleva la mayor parte.
   */
-  output: "standalone",
+  // En Vercel no: su propio empaquetado falla con esta salida
+  // (ENOENT next-server.js.nft.json). Docker/EC2 la sigue usando.
+  output: process.env.VERCEL ? undefined : "standalone",
 
   /*
     Las fotos de productos viven en S3 y llegan como enlaces FIRMADOS, que
