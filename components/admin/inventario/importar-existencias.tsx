@@ -360,7 +360,7 @@ export function ImportarExistencias({
             <Field
               label="Fecha y hora de la foto"
               htmlFor="imp-foto"
-              hint="Cuando se descargo el archivo de tu sistema. Lo que cambie en mezzi despues de esta fecha no se pisa."
+              hint="Cuando se descargo el archivo de tu sistema. Lo que cambie en fuldu despues de esta fecha no se pisa."
             >
               <Input id="imp-foto" type="datetime-local" value={foto} onChange={(e) => setFoto(e.target.value)} />
             </Field>
@@ -467,7 +467,7 @@ export function ImportarExistencias({
                 <tr>
                   <TableHeaderCell>Fila</TableHeaderCell>
                   <TableHeaderCell>En el archivo</TableHeaderCell>
-                  <TableHeaderCell>Producto en mezzi</TableHeaderCell>
+                  <TableHeaderCell>Producto en fuldu</TableHeaderCell>
                   <TableHeaderCell>Ubicacion: hay → archivo</TableHeaderCell>
                   <TableHeaderCell>Estado</TableHeaderCell>
                 </tr>
@@ -515,7 +515,7 @@ export function ImportarExistencias({
           <Alert variant="success" title={resultado.repetida ? "Esa importacion ya estaba registrada" : "Existencias importadas"}>
             {formatNumero(resultado.celdasQueCambian)} existencias cambiadas en {formatNumero(resultado.productos)}{" "}
             productos. {formatNumero(resultado.celdasIguales)} ya estaban asi;{" "}
-            {formatNumero(resultado.celdasOmitidas)} se dejaron como estaban (vacias en el archivo o cambiadas en mezzi
+            {formatNumero(resultado.celdasOmitidas)} se dejaron como estaban (vacias en el archivo o cambiadas en fuldu
             despues de la foto) y {formatNumero(resultado.celdasRechazadas)} tenian un error. Las filas que no entraron
             estan en el reporte.
           </Alert>

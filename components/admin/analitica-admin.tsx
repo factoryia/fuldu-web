@@ -187,7 +187,7 @@ function Bandeja({ metrics, days }: { metrics: InboxMetrics; days: number }) {
           /* Mensajes que vio el cliente, sin notas internas ni campanas. Con la
              IA van los automaticos del cierre, que hoy no se pueden separar. */
           { label: "Mensajes de IA y automaticos", value: String(metrics.aiReplies) },
-          { label: "Mensajes del equipo (mezzi + celular)", value: String(metrics.humanReplies) },
+          { label: "Mensajes del equipo (fuldu + celular)", value: String(metrics.humanReplies) },
           { label: "% de IA y automaticos", value: `${metrics.aiShare}%` },
         ].map((k) => (
           <div key={k.label} className="rounded-xl border border-border bg-background px-4 py-4">

@@ -238,7 +238,7 @@ export function HistorialDeConciliacionLucia({
                   {reversion?.union.id === x.id && (
                     <div className="space-y-2 rounded-md bg-muted p-2 text-xs" role="status">
                       <p className="font-medium">
-                        No se deshace desde mezzi.
+                        No se deshace desde fuldu.
                         {reversion.sencilla
                           ? " Nada paso despues de la union: hacerlo a mano seria de poco riesgo."
                           : " Pasaron cosas despues de la union: hacerlo a mano tiene riesgo."}

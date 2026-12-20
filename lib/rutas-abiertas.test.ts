@@ -27,13 +27,11 @@ describe("rutas abiertas", () => {
     expect(esRutaAbierta("/eliminacion-de-datos")).toBe(true);
   });
 
-  it("el sitio de Mezzi.ai abre sin sesion: sus paginas y sus assets", () => {
-    for (const p of ["/index.html", "/soluciones.html", "/contacto.html", "/casos.html"]) {
-      expect(esRutaAbierta(p)).toBe(true);
+  it("la portada abre sin sesion y el sitio antiguo ya no", () => {
+    expect(esRutaAbierta("/index.html")).toBe(true);
+    for (const p of ["/soluciones.html", "/contacto.html", "/assets/app.js", "/otra.html"]) {
+      expect(esRutaAbierta(p)).toBe(false);
     }
-    expect(esRutaAbierta("/assets/styles.css")).toBe(true);
-    expect(esRutaAbierta("/assets/app.js")).toBe(true);
-    expect(esRutaAbierta("/otra.html")).toBe(false);
   });
 
   it("el panel no", () => {

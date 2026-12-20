@@ -188,7 +188,7 @@ export function ModeloDeIaForm({
               </span>
             </>
           ) : (
-            <span>El modelo de mezzi</span>
+            <span>El modelo de fuldu</span>
           )}
         </p>
         {actual && !actual.activo && (
@@ -257,14 +257,14 @@ export function ModeloDeIaForm({
                 else
                   toast.success(
                     actual.activo
-                      ? "Apagado. Este negocio vuelve al modelo de mezzi."
+                      ? "Apagado. Este negocio vuelve al modelo de fuldu."
                       : "Encendido. Este negocio ya usa tu servidor.",
                   );
               })
             }
           >
             <Power className="size-3.5" aria-hidden />
-            {actual.activo ? "Apagar y usar el de mezzi" : "Encender"}
+            {actual.activo ? "Apagar y usar el de fuldu" : "Encender"}
           </Button>
 
           <Button

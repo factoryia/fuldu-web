@@ -51,7 +51,7 @@ function Comparacion({ fila, candidato }: { fila: FilaLucia; candidato: Candidat
         <tr className="text-left text-muted-foreground">
           <th className="py-1 pr-2 font-medium">Dato</th>
           <th className="py-1 pr-2 font-medium">Lucia</th>
-          <th className="py-1 pr-2 font-medium">mezzi</th>
+          <th className="py-1 pr-2 font-medium">fuldu</th>
           <th className="py-1 font-medium sr-only">Coincide</th>
         </tr>
       </thead>
@@ -120,7 +120,7 @@ export function FilaDeLucia({
 
       {fila.clase === "YA_VINCULADA" && fila.propuesto && (
         <p className="text-xs">
-          Producto de mezzi:{" "}
+          Producto de fuldu:{" "}
           <Link className="underline" href={`/admin/productos/${fila.propuesto}`}>
             ver producto
           </Link>
@@ -157,7 +157,7 @@ export function FilaDeLucia({
       {fila.cambios.length > 0 && (
         <div>
           <p className="mb-1 text-xs font-medium">
-            {fila.clase === "SIN_COINCIDENCIA" ? "Se crearia con" : "Cambios en mezzi"}
+            {fila.clase === "SIN_COINCIDENCIA" ? "Se crearia con" : "Cambios en fuldu"}
           </p>
           <ul className="space-y-0.5 text-xs">
             {fila.cambios.map((c) => (

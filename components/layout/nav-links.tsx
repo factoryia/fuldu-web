@@ -403,7 +403,7 @@ export function NavLinks({
             />
           </>
         )}
-        {puede("GET_ANALITICA") && (
+        {hasModule(modules, "ANALYTICS") && puede("GET_ANALITICA") && (
           <Fila
             href="/analitica"
             label="Analítica"

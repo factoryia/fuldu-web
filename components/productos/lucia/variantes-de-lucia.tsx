@@ -79,7 +79,7 @@ export function VariantesDeLucia({
           Genericos por separar en variantes
         </CardTitle>
         <CardDescription>
-          {pendientes.length.toLocaleString("es-CO")} productos de mezzi parecen el generico de{" "}
+          {pendientes.length.toLocaleString("es-CO")} productos de fuldu parecen el generico de{" "}
           {referencias.toLocaleString("es-CO")} referencias de Lucia mas especificas (tono, talla, tamano o
           presentacion). Un generico no se vincula con un tono: vincularlo venderia el tono equivocado. Separalo en
           variantes, cada una con su referencia de Lucia y su inventario.

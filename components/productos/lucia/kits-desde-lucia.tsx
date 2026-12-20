@@ -191,7 +191,7 @@ export function KitsDesdeLucia({
                   Descartar
                 </Button>
                 <span className="text-xs text-muted-foreground">
-                  {elegidos > 0 ? `${elegidos} eleccion(es) a mano. ` : ""}Los kits que no existen en Mezzi o quedan
+                  {elegidos > 0 ? `${elegidos} eleccion(es) a mano. ` : ""}Los kits que no existen en fuldu o quedan
                   ambiguos no se aplican; los incompletos quedan sin vender hasta resolverlos.
                 </span>
               </div>
@@ -266,7 +266,7 @@ function FilaDeKit({
           </p>
           <p className="text-xs text-muted-foreground">
             {kit.kit.resuelta
-              ? `En Mezzi: ${nombreDe(kit.kit)} · ${METODO_KIT[kit.kit.metodo] ?? kit.kit.metodo}`
+              ? `En fuldu: ${nombreDe(kit.kit)} · ${METODO_KIT[kit.kit.metodo] ?? kit.kit.metodo}`
               : kit.kit.detalle}
           </p>
         </div>
@@ -304,7 +304,7 @@ function FilaDeKit({
             <tr>
               <th className="py-1 pr-2 font-normal">Cant.</th>
               <th className="py-1 pr-2 font-normal">En el reporte</th>
-              <th className="py-1 font-normal">En Mezzi</th>
+              <th className="py-1 font-normal">En fuldu</th>
             </tr>
           </thead>
           <tbody>

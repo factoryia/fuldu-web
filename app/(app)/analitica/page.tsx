@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
 import { BarChart3, Clock, Inbox, MessageSquare, MessageSquarePlus } from "lucide-react";
 
 import { getAttentionAnalytics, getMetrics } from "@/lib/api";
 import { requirePage } from "@/lib/access";
+import { businessHasModule } from "@/lib/require-module";
 import { opcional } from "@/lib/consulta-opcional";
 import { getUser } from "@/lib/session";
 import { withValidSession } from "@/lib/session-guard";
@@ -33,6 +35,8 @@ export default async function AnaliticaPage({
   searchParams: Promise<{ dias?: string }>;
 }) {
   const user = await getUser();
+  // Analitica es un modulo: sin el, ni se pide nada al servidor.
+  if (user?.businessId && !(await businessHasModule(user.businessId, "ANALYTICS"))) notFound();
   await requirePage("GET_ANALITICA");
 
   if (!user?.businessId) {

@@ -32,7 +32,7 @@ export default async function DemostracionDeAbastecimientoPage() {
         <EmptyState
           icon={ClipboardList}
           title="Abastecimiento no está activo"
-          description="Lo activa el equipo de mezzi."
+          description="Lo activa el equipo de fuldu."
         />
       </PageContainer>
     );

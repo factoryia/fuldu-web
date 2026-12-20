@@ -66,7 +66,7 @@ const PRINCIPALES = [
   { href: "/equipo", label: "Equipo", icon: Users, permission: ["GET_EQUIPO"] as const },
   { href: "/agenda", label: "Agenda", icon: CalendarDays, module: "AGENDA" as const, permission: ["GET_AGENDA"] as const },
   { href: "/conocimiento", label: "Conocimiento", icon: BookOpen, permission: ["GET_CONOCIMIENTO"] as const },
-  { href: "/analitica", label: "Analítica", icon: BarChart3, permission: ["GET_ANALITICA"] as const },
+  { href: "/analitica", label: "Analítica", icon: BarChart3, module: "ANALYTICS" as const, permission: ["GET_ANALITICA"] as const },
   { href: "/ajustes/complementos", label: "Complementos", icon: Blocks },
 ] as const;
 

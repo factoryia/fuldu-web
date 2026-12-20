@@ -164,7 +164,7 @@ export function FilaParaDecidir({
 
           <div role="status" aria-live="polite" className="text-sm">
             {calculo?.estado === "calculando" && (
-              <p className="text-muted-foreground">Calculando con las reglas de mezzi…</p>
+              <p className="text-muted-foreground">Calculando con las reglas de fuldu…</p>
             )}
             {calculo?.estado === "listo" && calculo.fila.status === "ACTUALIZADA" && (
               <p>

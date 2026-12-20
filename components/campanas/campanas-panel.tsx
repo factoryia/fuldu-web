@@ -304,7 +304,7 @@ function CampanaForm({
         hint="El chat empieza con este agente. Si el cliente pide claramente otra cosa, puede pasar a otro."
       >
         <SelectNative name="agentId" defaultValue={regla?.agentId ?? ""}>
-          <option value="">El que elija mezzi, como siempre</option>
+          <option value="">El que elija fuldu, como siempre</option>
           {agentes.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}

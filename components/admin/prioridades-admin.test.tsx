@@ -330,7 +330,7 @@ describe("Tienda > Prioridades: permisos y avisos", () => {
 
     expect(
       screen.getByText(
-        "Tu agente consulta tu tienda tienda.com. Estas prioridades solo aplican al catalogo de mezzi, asi que hoy no cambian lo que recomienda.",
+        "Tu agente consulta tu tienda tienda.com. Estas prioridades solo aplican al catalogo de fuldu, asi que hoy no cambian lo que recomienda.",
       ),
     ).toBeTruthy();
     expect(casilla("Anyeluz").disabled).toBe(false);

@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { CajaModal } from "@/components/ui/caja-modal";
 
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +82,7 @@ export function PanelDeAutomatizacion({
         </p>
 
         {!estado.platformSendsEnabled && (
-          <Alert variant="info" title="Envios desactivados en Mezzi">
+          <Alert variant="info" title="Envios desactivados en fuldu">
             Mientras esten desactivados no se envia la pregunta de permiso ni ningun mensaje, y el seguimiento no
             se puede encender aunque este todo configurado. Se activan cuando se aprueben los textos, la base legal
             del permiso y las pruebas.
@@ -122,8 +123,8 @@ export function PanelDeAutomatizacion({
               Configuracion
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Completa los tres pasos en orden. Cada uno muestra si ya esta listo; abrelo solo si necesitas
-              revisarlo o cambiarlo.
+              Completa los tres pasos en orden. Cada uno muestra si ya esta listo; toca cada uno
+              para cambiarlo.
             </p>
           </div>
 
@@ -136,7 +137,6 @@ export function PanelDeAutomatizacion({
                 : "Elige la plantilla, las horas de envio, el agente y las etiquetas."
             }
             estado={a ? { variante: "success", texto: "Guardada" } : { variante: "warning", texto: "Pendiente" }}
-            abierto={!a}
           >
             {sinCargar.length > 0 && (
               <Alert variant="error" className="mb-4">
@@ -200,24 +200,17 @@ function enumerar(partes: string[]) {
 }
 
 /**
- * Un paso de la configuracion, plegable con el mismo <details> de /seguimiento:
- * abre sin JavaScript y con teclado, y el formulario sigue montado al plegarlo,
- * asi que no se pierde lo escrito ni el mensaje de "Guardado".
+ * Un paso de la configuracion: una casilla que abre su formulario en un modal.
+ * El formulario sigue montado al cerrarlo, asi que no se pierde lo escrito.
  *
  * Bloqueado mientras no exista el paso 1: se ensena igual, para que se vea el
  * camino completo, pero sin nada que abrir.
- *
- * `abierto` solo cambia cuando cambia el dato: el paso 1 viene abierto sin
- * configuracion y se pliega solo al guardarlo la primera vez, que es cuando su
- * resumen pasa a "Guardada" y se habilitan los otros dos. Lo que la persona
- * abre o cierra a mano no lo toca un nuevo render.
  */
 function Paso({
   numero,
   titulo,
   resumen,
   estado,
-  abierto = false,
   bloqueado = false,
   children,
 }: {
@@ -225,7 +218,6 @@ function Paso({
   titulo: string;
   resumen: string;
   estado: { variante: "success" | "warning"; texto: string };
-  abierto?: boolean;
   bloqueado?: boolean;
   children: React.ReactNode;
 }) {
@@ -263,15 +255,8 @@ function Paso({
   }
 
   return (
-    <details open={abierto} className="group rounded-xl border border-border bg-card [&_summary]:list-none">
-      <summary className="flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-accent/50">
-        {cabecera}
-        <ChevronRight
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-          aria-hidden
-        />
-      </summary>
-      <div className="border-t border-border px-4 py-4">{children}</div>
-    </details>
+    <CajaModal titulo={titulo} cabecera={cabecera}>
+      {children}
+    </CajaModal>
   );
 }

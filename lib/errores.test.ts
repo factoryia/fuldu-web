@@ -13,7 +13,7 @@ describe("Pagina de un despliegue anterior (QA Al Carbon, 10 nov 2026)", () => {
       'Server Action "60e97a38125d8a3674f0b7bd18145dbaf58af10158f" was not found on the server. Read more: https://nextjs.org/docs/messages/failed-to-find-server-action',
     );
     expect(esVersionVieja(e)).toBe(true);
-    expect(textoDeError(e)).toMatch(/mezzi se actualizó/);
+    expect(textoDeError(e)).toMatch(/fuldu se actualizó/);
     expect(esVersionVieja(new Error("El servidor respondio 500"))).toBe(false);
   });
 

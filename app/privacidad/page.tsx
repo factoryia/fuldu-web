@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/marketing/legal-page";
 export const metadata = {
   title: "Politica de privacidad",
   description:
-    "Que datos trata mezzi, con que finalidad, durante cuanto tiempo y como ejercer tus derechos.",
+    "Que datos trata fuldu, con que finalidad, durante cuanto tiempo y como ejercer tus derechos.",
 };
 
 export default function PrivacidadPage() {
@@ -11,33 +11,33 @@ export default function PrivacidadPage() {
     <LegalPage
       title="Politica de privacidad"
       updated="23 de agosto de 2026"
-      intro="Esta politica explica que datos personales trata mezzi, con que finalidad, con quien se comparten y como puedes ejercer tus derechos sobre ellos."
+      intro="Esta politica explica que datos personales trata fuldu, con que finalidad, con quien se comparten y como puedes ejercer tus derechos sobre ellos."
     >
       <h2>1. Quien es el responsable</h2>
       <p>
         El responsable del tratamiento es <strong>Factory AI S.A.S.</strong>, sociedad constituida
-        en Colombia con domicilio en Villavicencio, Meta. mezzi es un producto operado por Factory
+        en Colombia con domicilio en Villavicencio, Meta. fuldu es un producto operado por Factory
         AI S.A.S.
       </p>
       <p>
         Para cualquier asunto relacionado con esta politica o con tus datos, escribe a{" "}
-        <a href="mailto:privacidad@mezzi.app">privacidad@mezzi.app</a>.
+        <a href="mailto:privacidad@fuldu.com">privacidad@fuldu.com</a>.
       </p>
 
       <h2>2. Dos tipos de datos, dos papeles distintos</h2>
       <p>
-        mezzi es una herramienta que usan empresas para atender a sus propios clientes. Eso hace
+        fuldu es una herramienta que usan empresas para atender a sus propios clientes. Eso hace
         necesario distinguir dos situaciones:
       </p>
       <ul>
         <li>
-          <strong>Datos de nuestros clientes.</strong> Los de las empresas que contratan mezzi y de
+          <strong>Datos de nuestros clientes.</strong> Los de las empresas que contratan fuldu y de
           las personas que usan la plataforma (administradores y asesores). Sobre estos datos
           actuamos como responsables.
         </li>
         <li>
           <strong>Datos de los clientes finales.</strong> Los de las personas que escriben por
-          WhatsApp a una empresa que usa mezzi. Sobre estos datos actuamos como{" "}
+          WhatsApp a una empresa que usa fuldu. Sobre estos datos actuamos como{" "}
           <strong>encargados del tratamiento</strong>: los tratamos por cuenta y siguiendo las
           instrucciones de la empresa, que es quien decide para que se usan.
         </li>
@@ -178,19 +178,19 @@ export default function PrivacidadPage() {
       <p>
         Puedes solicitar acceso, rectificacion, actualizacion, supresion, oposicion, limitacion y
         portabilidad de tus datos, asi como revocar el consentimiento prestado. Para ejercerlos
-        escribe a <a href="mailto:privacidad@mezzi.app">privacidad@mezzi.app</a> indicando que
+        escribe a <a href="mailto:privacidad@fuldu.com">privacidad@fuldu.com</a> indicando que
         derecho quieres ejercer. Responderemos en los plazos que fija la normativa colombiana de
         proteccion de datos (Ley 1581 de 2012 y normas que la desarrollan).
       </p>
       <p>
-        Si eres un cliente final que escribio por WhatsApp a una empresa que usa mezzi, dirigete
+        Si eres un cliente final que escribio por WhatsApp a una empresa que usa fuldu, dirigete
         primero a esa empresa, que es quien decide sobre esos datos. Si nos escribes a nosotros,
         trasladaremos tu solicitud a quien corresponda.
       </p>
 
       <h2>11. Menores de edad</h2>
       <p>
-        mezzi es una herramienta profesional y no esta dirigida a menores de edad. No creamos
+        fuldu es una herramienta profesional y no esta dirigida a menores de edad. No creamos
         cuentas a nombre de menores.
       </p>
 

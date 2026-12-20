@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
 import { BarChart3 } from "lucide-react";
 
 import { getAgentExecutions, getAgentsAnalytics } from "@/lib/api";
 import { requirePage } from "@/lib/access";
+import { businessHasModule } from "@/lib/require-module";
 import { getUser } from "@/lib/session";
 import { opcional } from "@/lib/consulta-opcional";
 import { GRUPOS, nombresDeCanales } from "@/lib/analitica";
@@ -30,6 +32,8 @@ export default async function AnaliticaDeAgentesPage({
   searchParams: Promise<{ dias?: string; agente?: string; canal?: string; grupo?: string; page?: string }>;
 }) {
   const user = await getUser();
+  // Analitica es un modulo: sin el, ni se pide nada al servidor.
+  if (user?.businessId && !(await businessHasModule(user.businessId, "ANALYTICS"))) notFound();
   await requirePage("GET_ANALITICA");
 
   if (!user?.businessId) {

@@ -99,7 +99,7 @@ export function CreateTemplateForm({ businessId }: { businessId: string }) {
                 <Input
                   id="name"
                   name="name"
-                  placeholder="mezzi_bienvenida"
+                  placeholder="fuldu_bienvenida"
                   defaultValue={state.values?.name}
                   required
                   autoFocus

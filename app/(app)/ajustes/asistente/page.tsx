@@ -289,7 +289,7 @@ export default async function AjustesAsistentePage() {
               ticket. Es lo mismo que ya se hace con los modulos del producto.
             */}
             <p className="mt-0.5 text-xs text-subtle">
-              Solo salen las que mezzi habilito para tu negocio. Si echas en
+              Solo salen las que fuldu habilito para tu negocio. Si echas en
               falta alguna, escribenos y la revisamos.
             </p>
           </div>

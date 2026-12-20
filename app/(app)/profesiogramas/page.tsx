@@ -27,7 +27,7 @@ export default async function ProfesiogramasPage() {
   if (!businessId || !(await businessHasModule(businessId, "PROFESIOGRAMAS"))) {
     return (
       <PageContainer>
-        <EmptyState icon={Stethoscope} title="Profesiogramas no está activo" description="Lo activa el equipo de mezzi." />
+        <EmptyState icon={Stethoscope} title="Profesiogramas no está activo" description="Lo activa el equipo de fuldu." />
       </PageContainer>
     );
   }

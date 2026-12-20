@@ -495,7 +495,7 @@ function SinConfirmar({
           <p key={a}>{a}</p>
         ))}
         <p className="text-xs">
-          Mezzi no lo vuelve a intentar para no escribirle dos veces. Miralo en{" "}
+          fuldu no lo vuelve a intentar para no escribirle dos veces. Miralo en{" "}
           {c.provider === "INSTAGRAM" ? "Instagram" : "Facebook"}.
         </p>
         {c.needsReview ? (

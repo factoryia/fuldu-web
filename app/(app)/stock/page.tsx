@@ -53,7 +53,7 @@ export default async function StockPage() {
         <EmptyState
           icon={Boxes}
           title="Stock no está activo"
-          description="Conecta el sistema POS de tu restaurante para calcular el pedido de cada sede. Lo activa el equipo de mezzi."
+          description="Conecta el sistema POS de tu restaurante para calcular el pedido de cada sede. Lo activa el equipo de fuldu."
         />
       </PageContainer>
     );
@@ -78,7 +78,7 @@ export default async function StockPage() {
     );
     if (!configurado) {
       error =
-        "Este negocio todavía no tiene su sistema POS conectado a Abastecimiento. Lo conecta el equipo de mezzi.";
+        "Este negocio todavía no tiene su sistema POS conectado a Abastecimiento. Lo conecta el equipo de fuldu.";
     } else {
       sedes = await withValidSession(() =>
         consultarAbastecimiento<SedePos[]>(businessId, "sedes"),

@@ -75,9 +75,8 @@ describe("las respuestas automaticas de cada red", () => {
     expect(screen.getByText(/^Desactivadas/)).toBeTruthy();
     expect(screen.getByText("Activadas")).toBeTruthy();
     expect(
-      screen.getByText(/Los comentarios nuevos de Instagram se registran, pero no se responden/),
+      screen.getByText("No se responde nada solo."),
     ).toBeTruthy();
-    expect(screen.getByText(/Se responden solos los comentarios nuevos de Facebook/)).toBeTruthy();
   });
 
   it("activadas sin nada que conteste: lo dice, para no prometer respuestas", () => {
@@ -85,7 +84,7 @@ describe("las respuestas automaticas de cada red", () => {
 
     expect(interruptor("Instagram").getAttribute("aria-checked")).toBe("true");
     expect(
-      screen.getByText(/No hay respuesta automatica ni agente de Instagram que conteste solo/),
+      screen.getByText("Ningun agente contesta solo aqui."),
     ).toBeTruthy();
   });
 
@@ -173,14 +172,13 @@ describe("las respuestas automaticas de cada red", () => {
 });
 
 describe("el mensaje privado desde comentarios (V287)", () => {
-  it("ensena el interruptor del DM de cada red, con la aclaracion del agente", () => {
+  it("ensena el interruptor del DM de cada red, con lo que pasa hoy", () => {
     pintar([{ ...INSTAGRAM, dmEnabled: false, enviaDm: false }, FACEBOOK]);
 
     expect(interruptorDm("Instagram").getAttribute("aria-checked")).toBe("false");
     expect(interruptorDm("Facebook").getAttribute("aria-checked")).toBe("true");
-    expect(screen.getAllByText(/Es independiente del agente de mensajes privados/)).toHaveLength(2);
-    expect(screen.getByText(/Desactivado: los comentarios se contestan solo en publico/)).toBeTruthy();
-    expect(screen.getByText(/Activado: un mensaje por persona y publicacion/)).toBeTruthy();
+    expect(screen.getByText("Solo se contesta en publico.")).toBeTruthy();
+    expect(screen.getByText("Uno por persona y publicacion.")).toBeTruthy();
   });
 
   it("al apagarlo en Instagram manda solo el DM de Instagram y no toca la red ni Facebook", async () => {
@@ -205,7 +203,7 @@ describe("el mensaje privado desde comentarios (V287)", () => {
 
     expect(interruptorDm("Instagram").getAttribute("aria-checked")).toBe("true");
     expect(
-      screen.getByText(/con las respuestas automaticas de Instagram desactivadas tampoco se envia/),
+      screen.getByText("No se envia: Instagram esta apagado."),
     ).toBeTruthy();
   });
 

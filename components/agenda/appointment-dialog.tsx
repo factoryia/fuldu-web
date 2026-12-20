@@ -32,11 +32,14 @@ const DURACIONES = [15, 30, 45, 60, 90, 120];
 export function AppointmentDialog({
   businessId,
   cita,
+  dia,
   onClose,
 }: {
   businessId: string;
   /** Sin cita = crear. Con cita = editar. */
   cita?: Appointment | null;
+  /** Al crear desde un dia del calendario, la fecha ya viene puesta. */
+  dia?: Date;
   onClose: () => void;
 }) {
   const editando = Boolean(cita);
@@ -61,7 +64,7 @@ export function AppointmentDialog({
   }, [state.savedAt, onClose]);
 
   const v = state.values;
-  const fechaDefecto = v?.fecha ?? (cita ? fechaLocal(cita.startsAt) : "");
+  const fechaDefecto = v?.fecha ?? (cita ? fechaLocal(cita.startsAt) : dia ? fechaLocal(dia.toISOString()) : "");
   const horaDefecto = v?.hora ?? (cita ? horaLocal(cita.startsAt) : "");
   const duracionDefecto =
     v?.durationMin ?? (cita ? String(cita.durationMin) : "30");
@@ -69,11 +72,6 @@ export function AppointmentDialog({
   return (
     <Dialog
       title={editando ? "Cita" : "Nueva cita"}
-      description={
-        editando
-          ? "Hora, involucrado, motivo y color. La hora es la tuya."
-          : "La hora es la tuya: se guarda tal como la ves aqui."
-      }
       onClose={onClose}
       size="lg"
     >
@@ -202,7 +200,7 @@ export function AppointmentDialog({
           // Una cita que no llego al calendario es la que el dueno no ve en su
           // Outlook o Google: MVL, 16 de octubre de 2026.
           <p className="text-xs text-muted-foreground">
-            Solo en la agenda de mezzi: no esta en Google Calendar ni en Outlook. Si tienes uno conectado en
+            Solo en la agenda de fuldu: no esta en Google Calendar ni en Outlook. Si tienes uno conectado en
             Ajustes &gt; Complementos y deberia estar ahi, revisa que siga conectado.
           </p>
         )}

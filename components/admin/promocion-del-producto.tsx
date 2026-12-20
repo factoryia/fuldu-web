@@ -136,7 +136,7 @@ export function PromocionDelProducto({
   return (
     <AdminSection
       title="Promocion"
-      description="Un descuento por porcentaje o por unidad para este producto (cada variante tiene la suya). Los precios los calcula mezzi, y lo que cambies aqui se guarda con el producto."
+      description="Un descuento por porcentaje o por unidad para este producto (cada variante tiene la suya). Los precios los calcula fuldu, y lo que cambies aqui se guarda con el producto."
     >
       {pendiente && <input type="hidden" name="promotionAction" value={pendiente.accion} />}
       {promocion && typeof promocion !== "string" && (
@@ -252,7 +252,7 @@ export function PromocionDelProducto({
 
       <div role="status" aria-live="polite" className="text-sm">
         {pendiente && calculo?.para === vigente && calculo.estado === "calculando" && (
-          <p className="text-muted-foreground">Calculando con las reglas de mezzi…</p>
+          <p className="text-muted-foreground">Calculando con las reglas de fuldu…</p>
         )}
         {listo && (
           <div className="rounded-lg border border-border px-4 py-3">

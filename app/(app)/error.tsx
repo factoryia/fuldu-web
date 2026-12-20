@@ -49,7 +49,7 @@ export default function AppError({
       </div>
 
       <div className="space-y-1">
-        <h2 className="font-medium">{vieja ? "Hay una versión nueva de mezzi" : "Algo salio mal"}</h2>
+        <h2 className="font-medium">{vieja ? "Hay una versión nueva de fuldu" : "Algo salio mal"}</h2>
         <p className="text-sm text-muted-foreground">{textoDeError(error)}</p>
         {referenciaDeError(error) && (
           <p className="text-xs text-muted-foreground/70">

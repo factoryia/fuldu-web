@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, CalendarDays, ClipboardList, Briefcase, Gift, Globe, MapPin, Megaphone, PartyPopper, Route, ShoppingBag, Sparkles, Stethoscope, UtensilsCrossed } from "lucide-react";
+import { BarChart3, Boxes, CalendarDays, ClipboardList, Briefcase, Gift, Globe, MapPin, Megaphone, PartyPopper, Route, ShoppingBag, Sparkles, Stethoscope, UtensilsCrossed } from "lucide-react";
 
 import { esSoloPlataforma, PRODUCT_MODULES, seControlaAparte, type ProductModule } from "@/lib/modulos";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ const ICONS = {
   DISPATCH: Route,
   KITS: Gift,
   PERSONAL_ASSISTANTS: Sparkles,
+  ANALYTICS: BarChart3,
 } as const;
 
 /**
@@ -78,7 +79,7 @@ export function ModulePicker({
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {ficha?.label ?? id}
                   <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                    Lo activa mezzi
+                    Lo activa fuldu
                   </span>
                 </span>
                 <span className="block text-xs text-muted-foreground">

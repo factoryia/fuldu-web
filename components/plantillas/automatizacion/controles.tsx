@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { CajaModal } from "@/components/ui/caja-modal";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 
 import {
   apagarAction,
@@ -163,7 +163,7 @@ export function ConfiguracionForm({
       </div>
 
       <Field label="Etiqueta de simulacion completada" htmlFor="reservedTag" error={err.reservedTag}
-             hint="Mezzi la pone sola cuando el cliente termina una simulacion. Si alguien la pone a mano, no cuenta para enviar">
+             hint="fuldu la pone sola cuando el cliente termina una simulacion. Si alguien la pone a mano, no cuenta para enviar">
         <SelectNative name="reservedTag" defaultValue={v?.reservedTag ?? actual?.reservedTag ?? ""}>
           <option value="">Elige la etiqueta</option>
           {etiquetas.map((t) => (
@@ -366,18 +366,10 @@ export function RegistrarExclusion({ businessId }: { businessId: string }) {
   const [pending, startTransition] = useTransition();
   const [r, setR] = useState<ResultadoDeAccion | null>(null);
 
-  // Plegado: en la pestana de bajas lo primero es la lista que se viene a
-  // consultar. Sigue montado al plegarlo, asi que no se pierde lo escrito.
+  // En una casilla: en la pestana de bajas lo primero es la lista que se viene a consultar.
   return (
-    <details className="group rounded-xl border border-border bg-card [&_summary]:list-none">
-      <summary className="flex cursor-pointer items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition-colors hover:bg-accent/50">
-        <ChevronRight
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-          aria-hidden
-        />
-        Registrar que un contacto no quiere recibir mensajes
-      </summary>
-      <div className="space-y-3 border-t border-border px-4 py-4">
+    <CajaModal titulo="Registrar que un contacto no quiere recibir mensajes">
+      <div className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Telefono del contacto" htmlFor="excl-contacto" error={r?.fieldErrors?.contactRef}>
             <Input value={contacto} onChange={(e) => setContacto(e.target.value)} />
@@ -409,7 +401,7 @@ export function RegistrarExclusion({ businessId }: { businessId: string }) {
           Registrar baja
         </Button>
       </div>
-    </details>
+    </CajaModal>
   );
 }
 

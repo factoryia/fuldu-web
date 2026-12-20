@@ -296,7 +296,7 @@ export const CLASES: Record<ClaseLucia, { titulo: string; corto: string; tono: "
   },
   REVISION: { titulo: "Para revisar a mano", corto: "Revisar", tono: "warning" },
   SIN_COINCIDENCIA: { titulo: "Sin coincidencia", corto: "Sin coincidencia", tono: "neutral" },
-  VINCULO_SIN_PRODUCTO: { titulo: "Vinculo sin producto", corto: "Borrado en mezzi", tono: "danger" },
+  VINCULO_SIN_PRODUCTO: { titulo: "Vinculo sin producto", corto: "Borrado en fuldu", tono: "danger" },
   ERROR: { titulo: "Con errores", corto: "Error", tono: "danger" },
 };
 

@@ -214,7 +214,7 @@ export function CatalogoDesdeLucia({
                 <li key={a.id} className="space-y-2 p-3 text-sm">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-medium break-words">{a.titulo ?? a.luciaNombre ?? "(producto borrado en mezzi)"}</p>
+                      <p className="font-medium break-words">{a.titulo ?? a.luciaNombre ?? "(producto borrado en fuldu)"}</p>
                       <p className="text-xs text-muted-foreground">
                         Id de Lucia {a.luciaId} · SKU {a.sku ?? "-"} · no vino {a.veces}{" "}
                         {a.veces === 1 ? "vez" : "veces"} · desde {fecha(a.primeraVez)} · ultima {fecha(a.ultimaVez)}

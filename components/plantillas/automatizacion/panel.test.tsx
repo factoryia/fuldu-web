@@ -73,9 +73,12 @@ function pintar(props: Partial<Parameters<typeof PanelDeAutomatizacion>[0]> = {}
   );
 }
 
-/** El <details> de un paso, buscado por su titulo. */
+/** La casilla de un paso (o la caja bloqueada), buscada por su titulo. */
 function paso(titulo: string) {
-  return screen.getByRole("heading", { name: new RegExp(titulo) }).closest("details, div")!;
+  const h = screen
+    .getAllByRole("heading", { hidden: true, level: 3 })
+    .find((x) => x.textContent?.includes(titulo))!;
+  return h.closest("button, div")!;
 }
 
 describe("PanelDeAutomatizacion", () => {
@@ -88,7 +91,7 @@ describe("PanelDeAutomatizacion", () => {
   it("dice que esta apagada, por que no se puede encender y que decisiones faltan", () => {
     pintar();
     expect(screen.getByText("Apagado")).toBeTruthy();
-    expect(screen.getByText("Envios desactivados en Mezzi")).toBeTruthy();
+    expect(screen.getByText("Envios desactivados en fuldu")).toBeTruthy();
     expect(screen.getByText("Los envios automaticos estan apagados en la plataforma.")).toBeTruthy();
     expect(screen.getByText("D-20: base legal del permiso")).toBeTruthy();
   });
@@ -108,20 +111,20 @@ describe("PanelDeAutomatizacion", () => {
     expect(screen.getByText(/Solo las personas con permiso para gestionar plantillas/)).toBeTruthy();
   });
 
-  it("cada paso dice su estado sin abrirlo, y con todo configurado empiezan plegados", () => {
+  it("cada paso dice su estado sin abrirlo, y los modales empiezan cerrados", () => {
     pintar();
     const uno = paso("Mensaje, horarios y a quien se envia");
-    expect(uno.tagName).toBe("DETAILS");
-    expect((uno as HTMLDetailsElement).open).toBe(false);
+    expect(uno.tagName).toBe("BUTTON");
+    document.querySelectorAll("dialog").forEach((d) => expect(d.open).toBe(false));
     expect(uno.textContent).toContain("seguimiento_cp (es_CO): primer mensaje a las 19:30, segundo a las 08:00");
     expect(uno.textContent).toContain("Guardada");
     expect(paso("Confirmar el texto de la plantilla").textContent).toContain("Confirmada");
     expect(paso("Pregunta de permiso").textContent).toContain("Pendiente");
   });
 
-  it("sin configuracion, el paso 1 viene abierto y los otros dos esperan a que se guarde", () => {
+  it("sin configuracion, el paso 1 dice Pendiente y los otros dos esperan a que se guarde", () => {
     pintar({ estado: estado({ automation: null }) });
-    expect((paso("Mensaje, horarios y a quien se envia") as HTMLDetailsElement).open).toBe(true);
+    expect(paso("Mensaje, horarios y a quien se envia").textContent).toContain("Pendiente");
     for (const titulo of ["Confirmar el texto de la plantilla", "Pregunta de permiso"]) {
       const p = paso(titulo);
       expect(p.tagName).toBe("DIV");
@@ -139,6 +142,7 @@ describe("PanelDeAutomatizacion", () => {
 
   it("sin plantillas de marketing, dice donde crearlas", () => {
     pintar({ plantillas: [] });
+    fireEvent.click(paso("Mensaje, horarios y a quien se envia"));
     expect(screen.getByText(/No hay plantillas de marketing para elegir/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Plantillas" }).getAttribute("href")).toBe("/plantillas");
   });
@@ -148,6 +152,7 @@ describe("PanelDeAutomatizacion", () => {
       estado: estado({ automation: null }),
       plantillas: [{ name: "nueva", language: "es", category: "MARKETING", status: "PENDING" } as MessageTemplate],
     });
+    fireEvent.click(paso("Mensaje, horarios y a quien se envia"));
     expect(screen.getByRole("option", { name: "nueva (es) - en revision en Meta" })).toBeTruthy();
   });
 });

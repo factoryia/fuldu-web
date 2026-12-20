@@ -55,7 +55,7 @@ export function ConexionMcp({ tieneLlave }: { tieneLlave: boolean }) {
 
       <p className="text-xs text-muted-foreground">
         No hay nada que instalar ni que dejar corriendo. El servidor lo aloja
-        mezzi; tu llave es lo que le dice de que negocio hablar.
+        fuldu; tu llave es lo que le dice de que negocio hablar.
       </p>
     </div>
   );

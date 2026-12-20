@@ -95,7 +95,7 @@ export default async function WhatsAppCuentasPage() {
 
   return (
     <PageContainer>
-      {uso && <UsoDeWhatsappPanel uso={uso} />}
+      <div className="mx-auto w-full max-w-5xl">
       <WhatsAppAccounts
         businessId={businessId}
         businessName={setup.name}
@@ -114,6 +114,12 @@ export default async function WhatsAppCuentasPage() {
           quitar: can(acceso, "DELETE_CANALES"),
         }}
       />
+      {uso && (
+        <div className="mt-8">
+          <UsoDeWhatsappPanel uso={uso} />
+        </div>
+      )}
+      </div>
     </PageContainer>
   );
 }

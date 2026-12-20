@@ -200,7 +200,7 @@ export function DetalleDeSugerencia({
 
       {pendiente && !s.obsolete && s.requiresVerification && (
         <Alert variant="warning" title="Requiere verificacion comercial">
-          Este tipo exige una autorizacion (o la sugerencia se apoya en lo que la persona dice de si misma). Mezzi no
+          Este tipo exige una autorizacion (o la sugerencia se apoya en lo que la persona dice de si misma). fuldu no
           puede verificarla leyendo el chat.
           {permisos.decidir && (
             <label className="mt-2 flex cursor-pointer items-start gap-2 text-foreground">

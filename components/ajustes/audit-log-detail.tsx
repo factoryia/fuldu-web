@@ -102,7 +102,7 @@ export function AuditLogDetail({
             <p className="mt-1 text-[12px] text-subtle">{tipoDeActor(evento)}</p>
             {esSoporte(evento) && (
               <p className="mt-1.5 rounded-lg bg-amber-500/10 px-2 py-1.5 text-[12px] text-amber-700">
-                Alguien del equipo de Mezzi entro a tu negocio para dar soporte.
+                Alguien del equipo de fuldu entro a tu negocio para dar soporte.
               </p>
             )}
           </Dato>
@@ -160,7 +160,7 @@ export function AuditLogDetail({
 
         <footer className="border-t border-border p-4 text-[12px] leading-relaxed text-muted-foreground sm:p-5">
           Los eventos del registro no se pueden editar ni borrar, ni desde aqui ni desde
-          ninguna otra parte de Mezzi. Es lo que hace que sirvan como prueba.
+          ninguna otra parte de fuldu. Es lo que hace que sirvan como prueba.
         </footer>
       </div>
     </div>

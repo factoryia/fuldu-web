@@ -180,7 +180,7 @@ function ComoSacarLaClave() {
   const pasos = [
     "Entra a tu cuenta de Google y activa la verificacion en dos pasos, si no la tienes.",
     "Abre myaccount.google.com/apppasswords",
-    "Crea una clave nueva, ponle de nombre mezzi.",
+    "Crea una clave nueva, ponle de nombre fuldu.",
     "Copia las 16 letras que te muestra y pegalas arriba.",
   ];
 

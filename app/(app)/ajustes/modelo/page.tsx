@@ -71,7 +71,7 @@ export default async function AjustesModeloPage({
         {consumo && <BarraDeCupo consumo={consumo} />}
 
         <Alert variant="info">
-          Sin nada aqui, este negocio usa el modelo de mezzi y no hay que hacer
+          Sin nada aqui, este negocio usa el modelo de fuldu y no hay que hacer
           nada. Configura el tuyo si prefieres que{" "}
           <strong>las conversaciones no salgan de tu servidor</strong>. Se usa
           para todo lo de este negocio: contestar chats, los agentes y las
@@ -87,16 +87,16 @@ export default async function AjustesModeloPage({
             {/*
               Se avisa antes de encenderlo, no cuando falle. Es la unica
               diferencia de comportamiento que trae usar tu propio servidor, y
-              es la que sorprende: con el modelo de mezzi, un fallo deja el
+              es la que sorprende: con el modelo de fuldu, un fallo deja el
               mensaje para un humano y nadie se entera. Aqui no.
             */}
             <Alert variant="warning">
               Mientras tu servidor este encendido, si deja de responder{" "}
               <strong>la IA de este negocio deja de funcionar</strong> y se
-              avisa. No se contesta con el modelo de mezzi por detras: si lo
+              avisa. No se contesta con el modelo de fuldu por detras: si lo
               hiciera, tus conversaciones saldrian a un tercero justo lo que
               querias evitar, y sin que nadie lo notara. Para volver al de
-              mezzi, apagalo aqui.
+              fuldu, apagalo aqui.
             </Alert>
           </>
         )}

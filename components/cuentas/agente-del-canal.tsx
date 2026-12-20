@@ -24,7 +24,10 @@ export function AgenteDelCanal({
   channelId,
   encendido: inicial,
   agentes,
+  interruptor = false,
 }: {
+  /** Como en la app de Mac: un interruptor en vez del boton con nombre. */
+  interruptor?: boolean;
   businessId: string;
   channelId: string;
   encendido: boolean;
@@ -60,6 +63,25 @@ export function AgenteDelCanal({
   // nadie. Decir "Agente" ahi es prometer algo que el negocio no ha escrito, y
   // es exactamente la duda que aparecio: "¿quien configuro ese agente?".
   const sinAgente = encendido && agentes !== undefined && agentes.length === 0;
+
+  if (interruptor) {
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={encendido}
+        aria-label="El agente contesta por este número"
+        onClick={cambiar}
+        disabled={pending}
+        className={cn(
+          "flex h-6 w-11 items-center rounded-full p-0.5 transition-colors disabled:opacity-60",
+          encendido ? "justify-end bg-[#3988e5]" : "justify-start bg-muted-foreground/30",
+        )}
+      >
+        <span className="size-5 rounded-full bg-white shadow" />
+      </button>
+    );
+  }
 
   return (
     <button

@@ -92,7 +92,7 @@ export const CLASE_KIT: Record<string, { label: string; ayuda: string }> = {
   INCOMPLETO: { label: "Incompleto", ayuda: "Tiene componentes sin vincular: no se vende hasta resolverlos." },
   SIN_COMPONENTES: { label: "Sin componentes", ayuda: "Lucia no le da componentes: queda como kit no vendible." },
   KIT_NO_EXISTE: {
-    label: "No existe en Mezzi",
+    label: "No existe en fuldu",
     ayuda: "Ningun producto vinculado es este kit: sincroniza antes el catalogo general de Lucia.",
   },
   KIT_AMBIGUO: { label: "Elegir el kit", ayuda: "No se sabe con seguridad que producto es: eligelo a mano." },

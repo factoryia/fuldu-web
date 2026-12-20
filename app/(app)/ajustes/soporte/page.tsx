@@ -33,7 +33,7 @@ export default async function SoportePage() {
           <EmptyState
             icon={ShieldCheck}
             title="Solo el dueno pide soporte tecnico"
-            description="Desde aqui se abre una solicitud a nombre del negocio y alguien de Mezzi entra a revisarlo. Por eso no esta abierto a todo el equipo."
+            description="Desde aqui se abre una solicitud a nombre del negocio y alguien de fuldu entra a revisarlo. Por eso no esta abierto a todo el equipo."
           />
         </div>
       </PageContainer>

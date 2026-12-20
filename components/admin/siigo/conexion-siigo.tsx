@@ -226,7 +226,7 @@ export function ConexionSiigoForm({
         <section className="space-y-3 rounded-xl border border-border bg-background p-5">
           <h2 className="text-sm font-semibold">3. Productos y encendido</h2>
           <p className="text-xs text-muted-foreground">
-            Cada producto se reconoce por su codigo: el SKU en mezzi tiene que ser el codigo en Siigo. Un cliente sin
+            Cada producto se reconoce por su codigo: el SKU en fuldu tiene que ser el codigo en Siigo. Un cliente sin
             cedula ni NIT va como consumidor final. Las facturas quedan en borrador: no se envian a la DIAN.
           </p>
           {traidos && (

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, List } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, List, Plus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import type { Appointment } from "@/types";
 import { AppointmentDialog } from "./appointment-dialog";
 import { AppointmentList } from "./appointment-list";
@@ -39,6 +40,8 @@ export function AgendaView({
   const [referencia, setReferencia] = useState(() => new Date());
   const [diaAbierto, setDiaAbierto] = useState<Date | null>(null);
   const [citaAbierta, setCitaAbierta] = useState<Appointment | null>(null);
+  /** El dia para el que se esta creando una cita desde su modal. */
+  const [nuevaEn, setNuevaEn] = useState<Date | null>(null);
 
   function mover(pasos: number) {
     const d = new Date(referencia);
@@ -117,12 +120,15 @@ export function AgendaView({
       </div>
 
       {vista === "mes" && (
-        <VistaMes
-          referencia={referencia}
-          citas={appointments}
-          onDia={setDiaAbierto}
-          onCita={setCitaAbierta}
-        />
+        // La llave repite la entrada al cambiar de mes.
+        <div key={titulo} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
+          <VistaMes
+            referencia={referencia}
+            citas={appointments}
+            onDia={setDiaAbierto}
+            onCita={setCitaAbierta}
+          />
+        </div>
       )}
 
       {vista === "semana" && (
@@ -141,37 +147,28 @@ export function AgendaView({
         />
       )}
 
-      {/*
-        Al pulsar un dia del mes se despliega su detalle debajo, en vez de
-        abrir un dialogo. Un dialogo tapa el calendario justo cuando lo que se
-        quiere es comparar ese dia con los de al lado. El clic en una cita
-        abre el dialogo de edicion.
-      */}
+      {/* Tocar un dia abre sus citas en un modal. */}
       {vista === "mes" && diaAbierto && (
-        <section className="rounded-xl border border-border p-4">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="text-sm font-medium capitalize">
-              {diaAbierto.toLocaleDateString("es-CO", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })}
-            </h3>
-            <Button variant="ghost" size="sm" onClick={() => setDiaAbierto(null)}>
-              Cerrar
+        <Dialog title={diaEnPalabras(diaAbierto)} onClose={() => setDiaAbierto(null)} size="lg">
+          <div className="space-y-4">
+            {delDiaAbierto.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 py-4 text-muted-foreground">
+                <CalendarDays className="size-8" aria-hidden />
+                <p className="text-sm">Dia libre</p>
+              </div>
+            ) : (
+              <AppointmentList appointments={delDiaAbierto} businessId={businessId} onCita={setCitaAbierta} />
+            )}
+            <Button className="w-full" onClick={() => setNuevaEn(diaAbierto)}>
+              <Plus aria-hidden />
+              Nueva cita
             </Button>
           </div>
+        </Dialog>
+      )}
 
-          {delDiaAbierto.length === 0 ? (
-            <p className="py-2 text-sm text-muted-foreground">Sin citas este dia.</p>
-          ) : (
-            <AppointmentList
-              appointments={delDiaAbierto}
-              businessId={businessId}
-              onCita={setCitaAbierta}
-            />
-          )}
-        </section>
+      {nuevaEn && (
+        <AppointmentDialog businessId={businessId} dia={nuevaEn} onClose={() => setNuevaEn(null)} />
       )}
 
       {citaAbierta && (
@@ -183,6 +180,11 @@ export function AgendaView({
       )}
     </div>
   );
+}
+
+function diaEnPalabras(d: Date): string {
+  const texto = d.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function rangoSemana(referencia: Date): string {

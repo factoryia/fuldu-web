@@ -15,9 +15,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-auth-line/70 bg-auth-bg/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="mezzi, ir al inicio">
-          <BrandMark className="mx-0 size-8" />
-          <span className="text-[17px] font-semibold tracking-[-0.02em] text-auth-title">mezzi</span>
+        <Link href="/" className="flex items-center gap-2.5" aria-label="fuldu, ir al inicio">
+          <BrandMark className="mx-0 h-6 gap-2" />
         </Link>
 
         <nav aria-label="Secciones" className="hidden items-center gap-7 md:flex">

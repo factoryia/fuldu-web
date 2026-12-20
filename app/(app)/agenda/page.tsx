@@ -57,20 +57,11 @@ export default async function AgendaPage() {
     listAppointments(businessId, desde.toISOString(), hasta.toISOString()),
   );
 
-  const enPie = citas.filter((c) => c.active).length;
-
   return (
     <PageContainer>
       <PageHeader
         title="Agenda"
-        description="Las citas de tu negocio. Tus agentes tambien pueden agendarlas desde WhatsApp."
       />
-
-      {citas.length > 0 && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          {enPie} {enPie === 1 ? "cita en pie" : "citas en pie"} en el periodo cargado
-        </p>
-      )}
 
       <div className="mt-4">
         <NewAppointment businessId={businessId} />

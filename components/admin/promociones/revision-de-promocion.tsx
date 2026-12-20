@@ -104,7 +104,7 @@ export function RevisionDePromocion({
               promocion para las mismas fechas y clientes
             </h3>
             <p className="text-muted-foreground">
-              Mezzi nunca suma dos descuentos ni elige uno por su cuenta.
+              fuldu nunca suma dos descuentos ni elige uno por su cuenta.
               {activa ? " Elige que hacer:" : " Como la guardas desactivada, puedes decidirlo al activarla."}
             </p>
             <ListaDeProductos filas={cruzadas} soloCruces />

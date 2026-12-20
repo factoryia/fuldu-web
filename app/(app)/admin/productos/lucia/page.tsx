@@ -93,7 +93,7 @@ export default async function CatalogoDesdeLuciaPage({
 
   let contenido: ReactNode;
   let descripcion =
-    "Vincula cada producto de mezzi con su id en Lucia y actualiza nombre, precio, costo, categoria y marca desde la exportacion oficial. Fotos, descripciones y promociones de mezzi no se tocan.";
+    "Vincula cada producto de fuldu con su id en Lucia y actualiza nombre, precio, costo, categoria y marca desde la exportacion oficial. Fotos, descripciones y promociones de fuldu no se tocan.";
   switch (activa) {
     case "identificacion":
       descripcion =

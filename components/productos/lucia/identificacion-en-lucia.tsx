@@ -206,7 +206,7 @@ export function IdentificacionEnLucia({
           <CardTitle>Diagnostico por producto</CardTitle>
           <CardDescription>
             El estado sale del vinculo oficial con Lucia y de la ultima exportacion aplicada, en el momento. El SKU de
-            mezzi no cuenta como codigo de Lucia.
+            fuldu no cuenta como codigo de Lucia.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

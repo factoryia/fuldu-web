@@ -38,7 +38,7 @@ export function WhatsAppWindowBanner({ conversation }: { conversation: Conversat
             WhatsApp se cierra en menos de {horas === 1 ? "1 hora" : `${horas} horas`}
           </p>
           <p className="mt-0.5 text-amber-900/80 dark:text-amber-200/80">
-            Pasadas las 24 horas ya no podras escribir texto libre desde Mezzi.
+            Pasadas las 24 horas ya no podras escribir texto libre desde fuldu.
             Contesta ahora, o despues usa una plantilla aqui o escribele desde el
             celular de WhatsApp Business.
           </p>
@@ -58,7 +58,7 @@ export function WhatsAppWindowBanner({ conversation }: { conversation: Conversat
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-700 dark:text-red-400" strokeWidth={1.8} aria-hidden />
       <div className="min-w-0 text-[13px] leading-snug">
         <p className="font-semibold text-red-950 dark:text-red-100">
-          Ya no puedes contestar con un mensaje libre desde Mezzi
+          Ya no puedes contestar con un mensaje libre desde fuldu
         </p>
         <p className="mt-1.5 text-red-900/80 dark:text-red-200/80">
           Pasaron las 24 horas. Tienes dos formas de escribirle:
@@ -67,7 +67,7 @@ export function WhatsAppWindowBanner({ conversation }: { conversation: Conversat
           <li className="flex items-start gap-1.5">
             <FileText className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.8} aria-hidden />
             <span>
-              Una <span className="font-medium">plantilla</span> desde Mezzi
+              Una <span className="font-medium">plantilla</span> desde fuldu
             </span>
           </li>
           <li className="flex items-start gap-1.5">
