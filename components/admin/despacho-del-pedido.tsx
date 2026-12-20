@@ -316,7 +316,7 @@ export function DespachoDelPedidoSeccion({
           {d.lucia.error && <p className="mt-1 text-xs text-[var(--warning,#b45309)]">{d.lucia.error}</p>}
           {d.lucia.anulacionPendiente && (
             <p className="mt-1 text-xs text-[var(--warning,#b45309)]">
-              El pedido se cancelo despues de registrarse en Lucia: anula el documento alla. Mezzi no lo anula.
+              El pedido se cancelo despues de registrarse en Lucia: anula el documento alla. fuldu no lo anula.
             </p>
           )}
         </div>

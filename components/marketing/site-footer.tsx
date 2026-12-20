@@ -45,10 +45,7 @@ export function SiteFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="max-w-xs">
             <div className="flex items-center gap-2.5">
-              <BrandMark className="mx-0 size-8" />
-              <span className="text-[17px] font-semibold tracking-[-0.02em] text-auth-title">
-                mezzi
-              </span>
+              <BrandMark className="mx-0 h-6 gap-2" />
             </div>
             <p className="mt-4 text-sm leading-relaxed text-auth-subtle">
               Atencion al cliente con IA por WhatsApp, Instagram, Facebook y correo, para pequenas y medianas empresas.
@@ -67,10 +64,10 @@ export function SiteFooter() {
                 <dt className="sr-only">Correo</dt>
                 <dd>
                   <a
-                    href="mailto:hola@mezzi.app"
+                    href="mailto:hola@fuldu.com"
                     className="underline-offset-4 transition-colors duration-150 hover:text-auth-title hover:underline"
                   >
-                    hola@mezzi.app
+                    hola@fuldu.com
                   </a>
                 </dd>
               </div>
@@ -124,8 +121,8 @@ export function SiteFooter() {
             &copy; {new Date().getFullYear()} Factory AI S.A.S. Todos los derechos reservados.
           </p>
           <p className="max-w-xl text-xs leading-relaxed text-auth-subtle">
-            mezzi es un producto de Factory AI S.A.S. WhatsApp es una marca registrada de Meta
-            Platforms, Inc. mezzi no esta afiliado ni patrocinado por Meta.
+            fuldu es un producto de Factory AI S.A.S. WhatsApp es una marca registrada de Meta
+            Platforms, Inc. fuldu no esta afiliado ni patrocinado por Meta.
           </p>
         </div>
       </div>

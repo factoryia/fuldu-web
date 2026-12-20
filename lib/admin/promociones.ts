@@ -489,7 +489,7 @@ export function estadoEnElProducto(s: PromotionProduct["state"]): string {
         case "TIENDA_EXTERNA":
           return "Suspendida: hay una tienda externa";
         case "SITIO_CON_IA":
-          return "Suspendida: el sitio no cotiza con mezzi";
+          return "Suspendida: el sitio no cotiza con fuldu";
         default:
           return "Suspendida: el modulo Tienda esta apagado";
       }

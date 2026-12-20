@@ -71,8 +71,8 @@ export function StockDesdeLucia({ businessId, inicial }: { businessId: string; i
       <div>
         <h2 id="stock-desde-lucia" className="text-base font-semibold">Stock desde Lucia</h2>
         <p className="text-sm text-muted-foreground">
-          Lucia avisa a mezzi cada vez que cambia el stock de un producto en una sede. El producto se busca por su
-          codigo de Lucia o por el SKU de mezzi.
+          Lucia avisa a fuldu cada vez que cambia el stock de un producto en una sede. El producto se busca por su
+          codigo de Lucia o por el SKU de fuldu.
         </p>
       </div>
 

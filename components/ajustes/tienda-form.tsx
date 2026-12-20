@@ -245,14 +245,14 @@ export function TiendaForm({
           <li>2. WooCommerce → Ajustes → Avanzado → API REST.</li>
           <li>
             3. <span className="text-foreground">Anadir clave</span>, ponle un nombre como
-            &ldquo;mezzi&rdquo; y elige permiso de <strong>Lectura</strong>.
+            &ldquo;fuldu&rdquo; y elige permiso de <strong>Lectura</strong>.
           </li>
           <li>4. Copia la clave de cliente y el secreto: el secreto solo se ve una vez.</li>
         </ol>
         <p className="mt-3 flex items-start gap-1.5 text-xs text-subtle">
           <ExternalLink className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           Solo lectura: con eso basta para consultar productos y existencias, y es lo unico
-          que le damos a mezzi. Una clave de escritura podria cambiar tu catalogo.
+          que le damos a fuldu. Una clave de escritura podria cambiar tu catalogo.
         </p>
       </section>
     </div>

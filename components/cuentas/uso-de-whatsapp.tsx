@@ -41,7 +41,7 @@ export function UsoDeWhatsappPanel({ uso }: { uso: UsoDeWhatsapp }) {
         <p className="text-xs text-muted-foreground">
           Las respuestas a tus clientes son gratis hasta {miles(uso.gratisPorMes)} al mes por
           numero. Las plantillas (recordatorios, confirmaciones, campanas) Meta las cobra todas.
-          Meta te las cobra directo a la tarjeta de tu cuenta de WhatsApp; mezzi no cobra nada de
+          Meta te las cobra directo a la tarjeta de tu cuenta de WhatsApp; fuldu no cobra nada de
           esto.
         </p>
       </div>

@@ -76,7 +76,7 @@ export const MOTIVO_DE_SUSPENSION: Record<string, string> = {
   SIN_MODULO_TIENDA: "El negocio no tiene el modulo Tienda encendido.",
   TIENDA_EXTERNA: "Hay una tienda externa conectada: el agente le pregunta a ella y no veria la promocion.",
   SITIO_CON_IA:
-    "Hay un sitio con IA publicado o de prueba de antes de las promociones, que mostraria el precio sin la promocion. Publicalo de nuevo para que cotice con mezzi.",
+    "Hay un sitio con IA publicado o de prueba de antes de las promociones, que mostraria el precio sin la promocion. Publicalo de nuevo para que cotice con fuldu.",
   SIN_CONFIRMACION: "El texto o las reglas cambiaron despues de aceptarlas: hay que aceptarlas de nuevo.",
   OFERTA_FIJA: "El producto tiene precio de oferta, y no se acumulan: manda la oferta.",
 };

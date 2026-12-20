@@ -110,7 +110,7 @@ export function AprendizajeAutomaticoForm({
 
           <Alert variant="info">
             Solo aprende de los chats en los que <strong>el dueno</strong> hablo con un cliente:
-            mas de 3 mensajes suyos, sin contar el saludo. Cuentan los que escribe desde mezzi y
+            mas de 3 mensajes suyos, sin contar el saludo. Cuentan los que escribe desde fuldu y
             desde el WhatsApp del negocio; los de un asesor o los de la IA no. Un chat que dejes de
             aprender u olvides en Conocimiento, Como hablas, no se vuelve a leer solo.
           </Alert>

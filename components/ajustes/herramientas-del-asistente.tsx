@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, Loader2, Wrench } from "lucide-react";
+import { Loader2, Wrench } from "lucide-react";
+import { CajaModal } from "@/components/ui/caja-modal";
 
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -76,37 +77,18 @@ export function HerramientasDelAsistente({
     <div className="space-y-3">
       {error && <Alert variant="error">{error}</Alert>}
 
-      {/*
-        Cada herramienta se pliega, con el mismo <details> de /seguimiento:
-        con todas abiertas la seccion era la mas larga de la pagina, y lo que
-        se busca de un vistazo es el nombre y si esta activa. Empiezan
-        cerradas y cada una guarda su estado por separado, sin JavaScript. El
-        contenido sigue montado al plegarla, asi que no se pierde nada.
-      */}
+      {/* Una casilla por herramienta: de un vistazo, el nombre y si esta activa. */}
       <ul className="space-y-3">
         {herramientas.map((h) => (
           <li key={h.key}>
-            <details className="group [&_summary]:list-none">
-              <summary className="-mx-2 cursor-pointer rounded-lg px-2 py-1.5 transition-colors hover:bg-accent/50">
-                <h3 className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                  <ChevronRight
-                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-                    aria-hidden
-                  />
-                  <span className={cn("min-w-0", !h.enabled && "text-muted-foreground")}>
-                    {h.label}
-                  </span>
-                  {/* El estado se lee sin abrirla, como el contador de /seguimiento. */}
-                  <span
-                    className={cn(
-                      "text-xs font-normal",
-                      h.enabled ? "text-primary" : "text-muted-foreground",
-                    )}
-                  >
-                    {h.enabled ? "Activa" : "Apagada"}
-                  </span>
-                </h3>
-              </summary>
+            <CajaModal
+              titulo={h.label}
+              resumen={
+                <span className={cn("text-xs", h.enabled ? "text-primary" : "text-muted-foreground")}>
+                  {h.enabled ? "Activa" : "Apagada"}
+                </span>
+              }
+            >
 
               <div className="mt-2 flex items-start gap-3 rounded-xl border border-border px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -173,7 +155,7 @@ export function HerramientasDelAsistente({
                   </span>
                 </button>
               </div>
-            </details>
+            </CajaModal>
           </li>
         ))}
       </ul>

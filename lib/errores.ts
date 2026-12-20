@@ -18,7 +18,7 @@
  */
 export function textoDeError(error: Error & { digest?: string }): string {
     if (esVersionVieja(error)) {
-        return "mezzi se actualizó mientras tenías esta página abierta. Recarga la página "
+        return "fuldu se actualizó mientras tenías esta página abierta. Recarga la página "
             + "y vuelve a hacer el cambio.";
     }
     if (error.digest) {

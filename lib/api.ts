@@ -7406,3 +7406,26 @@ export function setDispatchRouting(businessId: string, enabled: boolean) {
     { method: "PUT", body: JSON.stringify({ enabled }) },
   );
 }
+
+// ---------- Enlace para conectar WhatsApp sin entrar al panel ----------
+
+export function crearEnlaceDeConexion(businessId: string) {
+  return request<{ token: string; expiresAt: string }>(`/api/businesses/${businessId}/channels/meta/link`, {
+    method: "POST",
+  });
+}
+
+export function verEnlaceDeConexion(token: string) {
+  return request<MetaSetup & { negocio: string }>(`/api/conexion/${encodeURIComponent(token)}`, { auth: false });
+}
+
+export function conectarConEnlace(
+  token: string,
+  datos: { code: string; wabaId: string | null; phoneNumberId: string | null; coexistence: boolean },
+) {
+  return request<{ displayNumber: string | null }>(`/api/conexion/${encodeURIComponent(token)}`, {
+    auth: false,
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}

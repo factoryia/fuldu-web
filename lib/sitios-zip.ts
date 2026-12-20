@@ -40,7 +40,7 @@ export function seDejaFuera(ruta: string): string | null {
   if (nombre === "package-lock.json" || nombre === "next-env.d.ts" || nombre.endsWith(".tsbuildinfo")) {
     return "lo genera la plantilla";
   }
-  if (ruta === "lib/mezzi.ts" || ruta === "src/lib/mezzi.ts") return "el kit lo pone mezzi";
+  if (ruta === "lib/mezzi.ts" || ruta === "src/lib/mezzi.ts") return "el kit lo pone fuldu";
   return null;
 }
 

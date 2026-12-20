@@ -147,10 +147,10 @@ describe("VariantesDesdeExcel (The Body Shop, 26-oct-2026)", () => {
     render(<VariantesDesdeExcel businessId="b" onClose={vi.fn()} />);
 
     fireEvent.change(screen.getByLabelText("Excel de productos"), { target: { files: [new File(["x"], "p.xlsx")] } });
-    fireEvent.click(screen.getByLabelText(/Crear también los productos que aún no están en mezzi/));
+    fireEvent.click(screen.getByLabelText(/Crear también los productos que aún no están en fuldu/));
     fireEvent.click(screen.getByRole("button", { name: "Ver el plan" }));
 
-    await waitFor(() => expect(screen.getByText("Nuevo en mezzi · sin foto")).toBeTruthy(), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByText("Nuevo en fuldu · sin foto")).toBeTruthy(), { timeout: 5000 });
     expect((accion.mock.calls[0]![1] as FormData).get("nuevos")).toBe("true");
 
     // Con la maquina cargada el boton tarda en habilitarse tras el plan: un

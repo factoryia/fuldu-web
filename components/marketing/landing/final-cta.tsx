@@ -46,7 +46,7 @@ export function FinalCta() {
               <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <a
-              href="mailto:hola@mezzi.app"
+              href="mailto:hola@fuldu.com"
               className="inline-flex h-12 w-full items-center justify-center rounded-full border border-white/20 px-7 text-[15px] font-medium transition-colors duration-200 hover:bg-white/10 sm:w-auto"
             >
               Hablar con nosotros
@@ -56,7 +56,7 @@ export function FinalCta() {
       </div>
 
       <p className="mx-auto mt-10 max-w-2xl px-5 text-center text-[13px] leading-relaxed text-[var(--mz-subtle)]">
-        mezzi es desarrollado y operado por{" "}
+        fuldu es desarrollado y operado por{" "}
         <strong className="font-medium text-[var(--mz-muted)]">Factory AI S.A.S.</strong>, empresa de
         desarrollo de software con sede en Villavicencio, Meta, Colombia. Construimos e integramos
         soluciones de atención al cliente y automatización para pequeñas y medianas empresas.

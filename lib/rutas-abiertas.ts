@@ -14,6 +14,8 @@
  * con todas las rutas del sitio.
  */
 
+// /conectar/<llave> lo abre quien recibio el enlace, sin cuenta.
+//
 // /meta/callback es la ventana emergente donde aterriza el dialogo de Meta.
 // Va abierta porque Meta redirige el navegador ahi sin nuestras cookies de
 // sesion en algunos casos, y lo unico que hace es reenviar el codigo a la
@@ -48,34 +50,20 @@ const OPEN_PATHS = [
   "/terminos",
   "/eliminacion-de-datos",
   "/meta/callback",
+  // El enlace para conectar WhatsApp sin cuenta; autoriza su llave.
+  "/conectar/",
   "/.well-known",
   "/api/auth/oauth",
   "/t/",
 ];
 
-/**
- * El sitio de Mezzi.ai (v4, 22 oct 2026): nueve paginas HTML y sus assets en
- * public/, tal cual las entrego el equipo. Se sirven en la raiz porque sus
- * enlaces son relativos ("soluciones.html", "assets/styles.css"). Sin esto,
- * el proxy mandaba a /login a quien abria cualquiera de ellas.
- */
-export const PAGINAS_DEL_SITIO = [
-  "/index.html",
-  "/soluciones.html",
-  "/industrias.html",
-  "/nosotros.html",
-  "/casos.html",
-  "/contacto.html",
-  "/restaurantes.html",
-  "/retail.html",
-  "/ecommerce.html",
-];
-
 export function esRutaAbierta(pathname: string, env: string | undefined = process.env.NODE_ENV) {
   return (
     pathname === "/" ||
-    PAGINAS_DEL_SITIO.includes(pathname) ||
-    pathname.startsWith("/assets/") ||
+    // La portada de fuldu sin sesion (public/index.html).
+    pathname === "/index.html" ||
+    // La imagen al compartir: la piden las redes, sin sesion.
+    pathname === "/opengraph-image" ||
     // Los estilos de la portada de fuldu (public/fuldu/).
     pathname.startsWith("/fuldu/") ||
     OPEN_PATHS.some((p) => pathname.startsWith(p)) ||

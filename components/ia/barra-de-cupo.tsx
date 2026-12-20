@@ -29,7 +29,7 @@ export function BarraDeCupo({
           {cupo.llavePropia
             ? paraLaPlataforma
               ? "Usa su propia llave: lo paga el directamente a su proveedor y no se descuenta de ningun cupo."
-              : "Usas tu propia llave: lo pagas directamente a tu proveedor y no hay tope de mezzi."
+              : "Usas tu propia llave: lo pagas directamente a tu proveedor y no hay tope de fuldu."
             : paraLaPlataforma
               ? "Su plan no tiene cupo de IA: consume sin tope. Ponle uno en la ficha del plan."
               : "Tu plan no tiene tope de IA."}

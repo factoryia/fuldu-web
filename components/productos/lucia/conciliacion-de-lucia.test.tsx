@@ -181,7 +181,7 @@ describe("ConciliacionDeLucia", () => {
     expect(screen.getByText("Codigo / SKU")).toBeTruthy();
     expect(screen.getAllByText("Razon de Crema Corporal Karite 200ml").length).toBeGreaterThan(0);
     expect(screen.getByText(/1 fila de la ultima carga de stock se rechazo/)).toBeTruthy();
-    expect(screen.getByText("Se resuelve en mezzi")).toBeTruthy();
+    expect(screen.getByText("Se resuelve en fuldu")).toBeTruthy();
   });
 
   it("vincular pide la vista previa, confirma con su huella y tras un 409 vuelve a revisar con otra clave", async () => {

@@ -33,7 +33,7 @@ export default async function AjustesFacturacionPage() {
       />
       <div className="mt-8 space-y-6">
         <Alert variant="info">
-          El codigo (SKU) de cada producto en mezzi tiene que ser el mismo del catalogo de Lucia. Un cliente sin
+          El codigo (SKU) de cada producto en fuldu tiene que ser el mismo del catalogo de Lucia. Un cliente sin
           cedula ni NIT entra como consumidor final (222222222222) y su nombre y telefono van en las notas. Si
           Lucia crea un pedido o una venta se elige en Lucia, en Configuraciones de negocio, Ecommerce.
         </Alert>

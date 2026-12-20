@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
+import { ANCHO_DE_LA_GUIA, GuiaDeConexion } from "@/components/cuentas/guia-de-conexion";
 import { Button } from "@/components/ui/button";
+import { conectarConEnlaceAction } from "@/lib/actions/conexion";
 import { connectMetaAction, soltarCuentaDeWhatsappAction } from "@/lib/actions/meta";
 import {
   abrirDialogoDeMeta,
@@ -53,7 +55,10 @@ export function MetaSignupButton({
   etiqueta,
   conFlecha = false,
   compacto = false,
+  conEnlace,
 }: {
+  /** En la pagina publica del enlace: conecta sin sesion y sin lo que la pide. */
+  conEnlace?: string;
   businessId: string;
   setup: MetaSetup;
   onConnected?: () => void;
@@ -71,6 +76,9 @@ export function MetaSignupButton({
   compacto?: boolean;
 }) {
   const [conectando, setConectando] = useState(false);
+  /** La ventana de Meta esta abierta y la guia a su lado. */
+  const [guiando, setGuiando] = useState(false);
+  const ventanaDeMeta = useRef<Window | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** El numero era de otra cuenta: se ofrece soltar la guardada. */
   const [otraCuenta, setOtraCuenta] = useState(false);
@@ -179,6 +187,11 @@ export function MetaSignupButton({
           ? { featureType: "whatsapp_business_app_onboarding" }
           : {}),
       },
+      dejarALaDerecha: ANCHO_DE_LA_GUIA,
+      alAbrir: (v) => {
+        ventanaDeMeta.current = v;
+        setGuiando(true);
+      },
     });
 
     void (async () => {
@@ -197,6 +210,8 @@ export function MetaSignupButton({
           setError(e instanceof Error ? e.message : "No se pudo abrir el dialogo de Meta.");
         }
         return;
+      } finally {
+        setGuiando(false);
       }
 
       // Lo que llego por postMessage mientras el dueno recorria el dialogo.
@@ -225,14 +240,17 @@ export function MetaSignupButton({
       try {
         // Server action, no fetch: el backend no es visible desde el
         // navegador y el token de la sesion vive en la cookie del servidor.
-        const r = await connectMetaAction(businessId, { code, ...datos });
+        const r = conEnlace
+          ? await conectarConEnlaceAction(conEnlace, { code, ...datos })
+          : await connectMetaAction(businessId, { code, ...datos });
         if (r.ambiguous) {
           // Varios numeros en la cuenta y ninguno elegido. No se coge el
           // primero: la pantalla los lista y el dueno dice cual.
           onAmbiguous?.();
         } else if (r.error) {
           setError(r.error);
-          setOtraCuenta(!!r.otraCuenta);
+          // Soltar la cuenta anterior pide sesion: en el enlace no se ofrece.
+          setOtraCuenta(!conEnlace && !!r.otraCuenta);
         } else {
           // El numero legible puede faltar sin que la conexion haya fallado.
           setConectado(r.displayNumber ?? "");
@@ -298,6 +316,19 @@ export function MetaSignupButton({
           Cuenta conectada{conectado ? ` con el numero ${conectado}` : ""}. Ya puedes
           recibir y contestar mensajes desde la bandeja.
         </Alert>
+      )}
+
+      {guiando && (
+        <GuiaDeConexion
+          businessId={businessId}
+          modo={modo}
+          sinPreguntas={!!conEnlace}
+          onMostrarMeta={() => ventanaDeMeta.current?.focus()}
+          onCerrar={() => {
+            ventanaDeMeta.current?.close();
+            setGuiando(false);
+          }}
+        />
       )}
 
       <Button type="button" onClick={conectar} disabled={conectando}>

@@ -57,7 +57,7 @@ export function StockRechazadoDeLucia({ informe }: { informe: InformeDeStock }) 
         <p>
           <span className="font-medium">{numero(recuperables(informe.conteo))}</span> se recuperan resolviendo aqui o con
           una nueva carga · <span className="font-medium">{numero(externas(informe.conteo))}</span> piden corregir algo en
-          Lucia o fuera de mezzi.
+          Lucia o fuera de fuldu.
         </p>
         <ul className="grid gap-2 sm:grid-cols-2">
           {situaciones.map((s) => (
@@ -101,7 +101,7 @@ function ResumenDeLaReferencia({ p }: { p: PendienteConCandidatos }) {
             {p.candidatos.length > 1 ? ` y ${p.candidatos.length - 1} mas` : ""}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground">Sin candidatos en mezzi</span>
+          <span className="text-xs text-muted-foreground">Sin candidatos en fuldu</span>
         )}
       </div>
       {p.nota && <p className="text-xs text-muted-foreground">Nota: {p.nota}</p>}
@@ -205,7 +205,7 @@ export function ConciliacionDeLucia({
           </CardTitle>
           <CardDescription>
             Referencias de Lucia que quedaron sin resolver en importaciones ya aplicadas. Compara cada una con los
-            productos de mezzi que se le parecen: vincula si es exactamente el mismo articulo, crea el producto si no
+            productos de fuldu que se le parecen: vincula si es exactamente el mismo articulo, crea el producto si no
             existe, o marca que el codigo se corrige en Lucia. Nada se vincula solo y ninguna de estas acciones mueve
             inventario.
           </CardDescription>

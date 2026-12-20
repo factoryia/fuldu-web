@@ -39,7 +39,7 @@ describe("UsoDeWhatsappPanel", () => {
     expect(screen.getByText(/de 1\.000 respuestas gratis/)).toBeTruthy();
     expect(screen.getByText(/Te quedan 880 gratis este mes/)).toBeTruthy();
     expect(screen.getByText(/plantillas enviadas · Meta cobra cada una/)).toBeTruthy();
-    expect(screen.getByText(/mezzi no cobra nada de esto/)).toBeTruthy();
+    expect(screen.getByText(/fuldu no cobra nada de esto/)).toBeTruthy();
     // Sin problema de pago, solo la nota de donde ponerla.
     expect(screen.queryByText(/Meta esta frenando tus envios/)).toBeNull();
     expect(screen.getByText(/Abrir WhatsApp Manager/)).toBeTruthy();

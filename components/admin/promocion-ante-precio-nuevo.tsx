@@ -228,7 +228,7 @@ export function PromocionAntePrecioNuevo({
 
         <div role="status" aria-live="polite" className="text-sm">
           {decision && calculo?.para === vigente && calculo.estado === "calculando" && (
-            <p className="text-muted-foreground">Calculando con las reglas de mezzi…</p>
+            <p className="text-muted-foreground">Calculando con las reglas de fuldu…</p>
           )}
           {listo && (
             <div className="rounded-lg border border-border px-4 py-3">

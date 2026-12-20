@@ -62,7 +62,7 @@ export function FormularioEnModal({
       setActual(r.formulario);
       setAviso(
         activa
-          ? "Listo: mezzi lee esta hoja cada 5 minutos. Pulsa «Leer ahora» para no esperar."
+          ? "Listo: fuldu lee esta hoja cada 5 minutos. Pulsa «Leer ahora» para no esperar."
           : "Ya no se leen reservas de esta hoja.",
       );
     });
@@ -98,7 +98,7 @@ export function FormularioEnModal({
       {abierto && (
         <Dialog
           title="Reservas del formulario de Google"
-          description="Si tus clientes reservan por un formulario de Google, pega aquí el enlace de la hoja donde caen las respuestas. mezzi la lee cada 5 minutos y cada reserva nueva aparece aquí, marcada «Formulario»."
+          description="Si tus clientes reservan por un formulario de Google, pega aquí el enlace de la hoja donde caen las respuestas. fuldu la lee cada 5 minutos y cada reserva nueva aparece aquí, marcada «Formulario»."
           onClose={() => setAbierto(false)}
           size="lg"
         >

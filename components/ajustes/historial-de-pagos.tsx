@@ -26,7 +26,7 @@ export function HistorialDePagos({ cobros }: { cobros: PlanCharge[] }) {
       <div className="px-5 pt-5">
         <h2 className="text-base font-semibold">Historial de pagos</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Cada cobro de tu plan en Mezzi y como termino.
+          Cada cobro de tu plan en fuldu y como termino.
         </p>
       </div>
       <div className="mt-4 overflow-x-auto">

@@ -40,7 +40,7 @@ export async function GET(request: Request) {
   return new NextResponse(await respuesta.arrayBuffer(), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": 'attachment; filename="clientes-mezzi.xlsx"',
+      "Content-Disposition": 'attachment; filename="clientes-fuldu.xlsx"',
       "Cache-Control": "no-store",
     },
   });

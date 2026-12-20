@@ -50,9 +50,9 @@ export function LandingHeader() {
             : "h-16 max-w-6xl border-transparent bg-transparent pl-3 pr-1",
         )}
       >
-        <Link href="/" className="flex items-center gap-2.5" aria-label="mezzi, ir al inicio">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="fuldu, ir al inicio">
           <BrandMark className="mx-0 size-8" />
-          <span className="text-[17px] font-semibold tracking-[-0.03em]">mezzi</span>
+          <span className="text-[17px] font-semibold tracking-[-0.03em]">fuldu</span>
         </Link>
 
         <nav aria-label="Secciones" className="hidden items-center gap-1 md:flex">

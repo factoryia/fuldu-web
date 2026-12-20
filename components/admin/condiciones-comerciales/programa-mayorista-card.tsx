@@ -24,7 +24,7 @@ const AVISOS: Record<string, string> = {
     "La condicion comercial enlazada esta inactiva o fuera de su vigencia: mientras siga asi, toda compra es una venta normal, a precio general.",
   SIN_TIPO: "No tiene un tipo de cliente: una compra mayorista pagada no clasificaria a nadie.",
   NUNCA_ACTIVADO:
-    "Todavia no se ha activado. La primera activacion la hace el equipo de mezzi, porque actualiza a la vez los manuales de los agentes y la base de conocimiento.",
+    "Todavia no se ha activado. La primera activacion la hace el equipo de fuldu, porque actualiza a la vez los manuales de los agentes y la base de conocimiento.",
   SIN_WHATSAPP_EN_LA_TIENDA:
     "La tienda no tiene un unico WhatsApp activo. Una compra mayorista solo se paga por QR o llave con comprobante, que se coordina por WhatsApp: sin ese numero, la tienda y los sitios no pueden cerrarla.",
 };

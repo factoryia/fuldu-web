@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { fireEvent, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Access } from "@/lib/permissions";
@@ -107,6 +107,16 @@ function publicacion(
   };
 }
 
+/** Las respuestas automaticas y los hashtags viven en un modal: se abre antes de mirar. */
+function abrir() {
+  // jsdom no trae showModal.
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  const casilla = screen.queryByRole("button", { name: /Respuestas automaticas/ });
+  if (casilla) fireEvent.click(casilla);
+}
+
 describe("la lista de publicaciones", () => {
   it("marca solo las que tienen el agente desactivado, con lo que trae la lista", async () => {
     posts = [
@@ -163,12 +173,14 @@ describe("la lista de publicaciones", () => {
     };
 
     render(await PublicacionesPage({ searchParams: Promise.resolve({}) }));
+    abrir();
     expect(screen.getByTestId("hashtags").textContent).toBe("1|edita");
     cleanup();
 
     acceso.role = "AGENT";
     acceso.permissions = ["GET_PUBLICACIONES"];
     render(await PublicacionesPage({ searchParams: Promise.resolve({}) }));
+    abrir();
     expect(screen.getByTestId("hashtags").textContent).toBe("1|solo ve");
   });
 
@@ -182,6 +194,7 @@ describe("la lista de publicaciones", () => {
 
     render(await PublicacionesPage({ searchParams: Promise.resolve({}) }));
 
+    abrir();
     // Al recargar, la pantalla pinta lo que dice el servidor: Instagram sigue apagado.
     expect(screen.getByTestId("redes").textContent).toBe("INSTAGRAM:desactivadas,FACEBOOK:activadas|edita");
     expect(leerRedes).toHaveBeenCalledTimes(1);
@@ -197,11 +210,13 @@ describe("la lista de publicaciones", () => {
     acceso.role = "AGENT";
     acceso.permissions = ["GET_PUBLICACIONES", "PUT_PUBLICACIONES"];
     render(await PublicacionesPage({ searchParams: Promise.resolve({}) }));
+    abrir();
     expect(screen.getByTestId("redes").textContent).toBe("INSTAGRAM:activadas|solo ve");
     cleanup();
 
     acceso.permissions = ["GET_PUBLICACIONES", "PUT_RESPUESTA_AUTOMATICA"];
     render(await PublicacionesPage({ searchParams: Promise.resolve({}) }));
+    abrir();
     expect(screen.getByTestId("redes").textContent).toBe("INSTAGRAM:activadas|edita");
   });
 
@@ -210,6 +225,7 @@ describe("la lista de publicaciones", () => {
     redes = null;
 
     render(await PublicacionesPage({ searchParams: Promise.resolve({}) }));
+    abrir();
     expect(screen.getByText("Una")).toBeTruthy();
     expect(screen.queryByTestId("redes")).toBeNull();
   });
@@ -219,6 +235,7 @@ describe("la lista de publicaciones", () => {
     hashtags = null;
 
     render(await PublicacionesPage({ searchParams: Promise.resolve({}) }));
+    abrir();
     expect(screen.getByText("Una")).toBeTruthy();
     expect(screen.getByTestId("hashtags").textContent).toBe("sin leer|edita");
   });

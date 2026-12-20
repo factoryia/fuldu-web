@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArchiveX, ChevronRight, CornerUpRight, Filter, Sparkles } from "lucide-react";
+import { ArchiveX, CornerUpRight, Filter, Sparkles } from "lucide-react";
 
 import { listTags } from "@/lib/api";
 import { conversationsOf } from "@/lib/inbox-data";
@@ -10,6 +10,7 @@ import { withValidSession } from "@/lib/session-guard";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
+import { CajaModal } from "@/components/ui/caja-modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CreateTagForm, TagManager } from "@/components/seguimiento/tag-manager";
 import { relativeTime } from "@/lib/format";
@@ -81,18 +82,13 @@ export default async function SeguimientoPage() {
             {tags.map((t) => {
               const suyas = porEtiqueta.get(t.id) ?? [];
               return (
-                // Plegada por defecto: con muchas etiquetas y muchos chats
-                // debajo, abrirlas todas convierte la pagina en un scroll
-                // interminable. El contador del titulo dice lo que hay dentro
-                // sin necesidad de abrirla. El <details> nativo guarda el
-                // estado de cada una por separado, sin JavaScript.
-                <details key={t.id} className="group [&_summary]:list-none">
-                  <summary className="-mx-2 cursor-pointer rounded-lg px-2 py-1.5 transition-colors hover:bg-accent/50">
-                    <h2 className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                      <ChevronRight
-                        className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-                        aria-hidden
-                      />
+                // Una casilla por etiqueta: con todas abiertas la pagina era un
+                // scroll interminable. El contador dice lo que hay dentro.
+                <CajaModal
+                  key={t.id}
+                  titulo={t.name}
+                  cabecera={
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm font-medium">
                       <span
                         className="size-2.5 shrink-0 rounded-full"
                         style={{ backgroundColor: t.color }}
@@ -125,8 +121,9 @@ export default async function SeguimientoPage() {
                       <span className="text-xs font-normal text-muted-foreground tabular-nums">
                         {suyas.length} {suyas.length === 1 ? "abierta" : "abiertas"}
                       </span>
-                    </h2>
-                  </summary>
+                    </span>
+                  }
+                >
 
                   {suyas.length === 0 ? (
                     <p className="mt-2 rounded-lg border border-dashed border-border px-4 py-3 text-xs text-muted-foreground">
@@ -170,7 +167,7 @@ export default async function SeguimientoPage() {
                       ))}
                     </ul>
                   )}
-                </details>
+                </CajaModal>
               );
             })}
 

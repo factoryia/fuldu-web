@@ -30,7 +30,7 @@ export default function RetornoDeMeta() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
       <p className="text-sm text-muted-foreground">
-        Ya puedes cerrar esta ventana y volver a mezzi.
+        Ya puedes cerrar esta ventana y volver a fuldu.
       </p>
     </main>
   );

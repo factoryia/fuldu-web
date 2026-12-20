@@ -170,7 +170,7 @@ export const FICHAS_CORREO = {
     ],
     aplicacion: "Gmail",
     aviso:
-      "Al conectar Gmail, Mezzi lee y envia correos para mostrarlos en Chats. Se abre la pantalla de Google y eliges la cuenta: tu contrasena no pasa por aqui. Puedes desconectar cuando quieras.",
+      "Al conectar Gmail, fuldu lee y envia correos para mostrarlos en Chats. Se abre la pantalla de Google y eliges la cuenta: tu contrasena no pasa por aqui. Puedes desconectar cuando quieras.",
   },
   outlook: {
     nombre: "Outlook",
@@ -184,14 +184,14 @@ export const FICHAS_CORREO = {
     ],
     aplicacion: "Outlook",
     aviso:
-      "Al conectar Outlook, Mezzi lee y envia correos para mostrarlos en Chats. Se abre la pantalla de Microsoft y eliges la cuenta: tu contrasena no pasa por aqui. Puedes desconectar cuando quieras.",
+      "Al conectar Outlook, fuldu lee y envia correos para mostrarlos en Chats. Se abre la pantalla de Microsoft y eliges la cuenta: tu contrasena no pasa por aqui. Puedes desconectar cuando quieras.",
   },
 } as const;
 
 export const INFO_CORREO = {
   funcionalidades: "Lectura, escritura",
   categoria: "Comunicacion",
-  desarrollador: "Mezzi",
+  desarrollador: "fuldu",
   version: "0.1",
 } as const;
 
@@ -219,6 +219,6 @@ export const INFO_MEET = {
   funcionalidades: "Videollamada en citas",
   depende: "Google Calendar",
   categoria: "Agenda",
-  desarrollador: "Mezzi",
+  desarrollador: "fuldu",
   version: "0.1",
 } as const;

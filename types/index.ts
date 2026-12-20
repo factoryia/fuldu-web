@@ -33,7 +33,9 @@ export type ProductModule =
   | "DISPATCH"
   /** Venta de kits y combos (V307): solo la enciende la plataforma. */
   | "KITS"
-  | "PERSONAL_ASSISTANTS";
+  | "PERSONAL_ASSISTANTS"
+  /** La pantalla de Analitica (V329): solo la enciende la plataforma. */
+  | "ANALYTICS";
 
 /** Un evento que organiza el negocio. La foto llega como URL firmada, ya lista. */
 export type EventAttendanceCondition =
@@ -4275,6 +4277,8 @@ export interface WhatsAppNumber {
   displayNumber: string | null;
   /** El nombre verificado de la empresa en WhatsApp. */
   verifiedName: string | null;
+  /** La foto del perfil de WhatsApp Business. Falta si no tiene o el servidor es anterior. */
+  profilePictureUrl?: string | null;
 }
 
 /**

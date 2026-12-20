@@ -344,7 +344,7 @@ export function AgregarVariante({
                 {c.referencia.codigo ?? "(sin codigo)"} · {c.referencia.luciaId}
               </span>
               {c.asociable && (
-                <span className="text-muted-foreground"> · ya existe en mezzi: {c.asociable.candidato.titulo}</span>
+                <span className="text-muted-foreground"> · ya existe en fuldu: {c.asociable.candidato.titulo}</span>
               )}
             </span>
           </label>

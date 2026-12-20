@@ -156,7 +156,7 @@ export function VariantesDesdeExcel({
                 onChange={(e) => setNuevos(e.target.checked)}
               />
               <span>
-                Crear también los productos que aún no están en mezzi
+                Crear también los productos que aún no están en fuldu
                 <span className="block text-xs text-muted-foreground">
                   Se crean con el precio, la marca y la categoría de Lucía, sin
                   foto. Las fotos las subes después.
@@ -187,7 +187,7 @@ export function VariantesDesdeExcel({
               tonos en ese Excel.{" "}
               {nuevos
                 ? "Tampoco hay productos nuevos con varias presentaciones y precio."
-                : "Solo se agrupan productos que ya tienes en mezzi; si quieres crear los que faltan, marca «Crear también los productos que aún no están en mezzi»."}
+                : "Solo se agrupan productos que ya tienes en fuldu; si quieres crear los que faltan, marca «Crear también los productos que aún no están en fuldu»."}
             </Alert>
             <div className="flex justify-end">
               <Button onClick={onClose}>Cerrar</Button>
@@ -201,7 +201,7 @@ export function VariantesDesdeExcel({
               se crean con el precio del Excel y la foto, marca y categoría del
               que ya tienes.
               {plan.grupos.some((g) => g.nuevo) &&
-                " Los marcados «Nuevo en mezzi» se crean completos, sin foto."}
+                " Los marcados «Nuevo en fuldu» se crean completos, sin foto."}
             </p>
             <div className="flex gap-3 text-xs">
               <button
@@ -252,7 +252,7 @@ export function VariantesDesdeExcel({
                         )}
                         {g.nuevo && (
                           <span className="rounded bg-violet-50 px-1 text-xs font-normal text-violet-700 dark:bg-violet-950 dark:text-violet-300">
-                            Nuevo en mezzi · sin foto
+                            Nuevo en fuldu · sin foto
                           </span>
                         )}
                       </span>

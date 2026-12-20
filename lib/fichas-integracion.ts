@@ -30,8 +30,8 @@ export function textosDeCalendario(
       "No se manda lo que el equipo apunta en las notas internas",
     ],
     aviso:
-      `Al conectar ${nombre}, mezzi crea y mueve los eventos de las citas que agendes aqui. ` +
-      `Se abre la pantalla de ${proveedor} y eliges la cuenta: tu contrasena no pasa por mezzi. ` +
+      `Al conectar ${nombre}, fuldu crea y mueve los eventos de las citas que agendes aqui. ` +
+      `Se abre la pantalla de ${proveedor} y eliges la cuenta: tu contrasena no pasa por fuldu. ` +
       "Puedes desconectar cuando quieras, y los eventos que ya estan se quedan.",
   };
 }
@@ -53,8 +53,8 @@ export const TEXTOS_DRIVE: TextosDeFicha = {
     "Los documentos de Google se convierten a texto para poder leerlos",
   ],
   aviso:
-    "Al conectar Google Drive, mezzi LEE los archivos de la carpeta que elijas para que el " +
+    "Al conectar Google Drive, fuldu LEE los archivos de la carpeta que elijas para que el " +
     "agente pueda contestar con ellos. No crea, no mueve y no borra nada de tu Drive. Se abre " +
-    "la pantalla de Google y eliges la cuenta: tu contrasena no pasa por mezzi. Al desconectar, " +
+    "la pantalla de Google y eliges la cuenta: tu contrasena no pasa por fuldu. Al desconectar, " +
     "los documentos que ya entraron se quedan en el conocimiento.",
 };

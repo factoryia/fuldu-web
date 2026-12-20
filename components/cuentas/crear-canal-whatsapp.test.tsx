@@ -6,6 +6,10 @@ import type { Integration, MetaSetup } from "@/types";
 vi.mock("@/lib/actions/integration", () => ({ saveIntegrationAction: vi.fn(async () => ({})) }));
 vi.mock("@/components/cuentas/meta-signup-button", () => ({ MetaSignupButton: () => <button type="button">Comience</button> }));
 
+vi.mock("@/lib/actions/asistente", () => ({ preguntarAlAsistente: vi.fn() }));
+
+vi.mock("@/lib/actions/conexion", () => ({ crearEnlaceDeConexionAction: vi.fn(), conectarConEnlaceAction: vi.fn() }));
+
 const { CrearCanalWhatsApp } = await import("./crear-canal-whatsapp");
 
 const setup: MetaSetup = { ready: true, appId: "1", configId: "2", apiVersion: "v23.0", coexistence: true };

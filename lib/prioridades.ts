@@ -15,7 +15,7 @@ export const AVISO_SIEMPRE =
   "El agente nunca ofrece por esto un producto que no coincide con lo que pidio el cliente, ni uno agotado u oculto.";
 
 export function avisoTiendaExterna(dominio: string) {
-  return `Tu agente consulta tu tienda ${dominio}. Estas prioridades solo aplican al catalogo de mezzi, asi que hoy no cambian lo que recomienda.`;
+  return `Tu agente consulta tu tienda ${dominio}. Estas prioridades solo aplican al catalogo de fuldu, asi que hoy no cambian lo que recomienda.`;
 }
 
 export const SOLO_LECTURA = "Solo quien administra la tienda puede cambiar prioridades";

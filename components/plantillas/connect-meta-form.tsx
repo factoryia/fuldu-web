@@ -45,7 +45,7 @@ export function ConnectMetaForm({
           Conecta tu cuenta de WhatsApp Business
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Las plantillas viven en tu cuenta de Meta, no aqui. Con estos datos mezzi puede
+          Las plantillas viven en tu cuenta de Meta, no aqui. Con estos datos fuldu puede
           consultarlas y crear nuevas en tu nombre.
         </p>
 
@@ -124,7 +124,7 @@ export function ConnectMetaForm({
           <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/50 p-3">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Antes de guardar nada, mezzi comprueba las credenciales contra Meta. Si el token no
+              Antes de guardar nada, fuldu comprueba las credenciales contra Meta. Si el token no
               sirve, te lo decimos aqui en vez de dejarte una conexion rota.
             </p>
           </div>

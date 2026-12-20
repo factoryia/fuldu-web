@@ -65,7 +65,7 @@ export default async function WebhooksPage() {
               <EmptyState
                 icon={AlertTriangle}
                 title="La app no tiene webhooks"
-                description="Meta no enviara ningun mensaje a mezzi hasta que se suscriba al menos un producto."
+                description="Meta no enviara ningun mensaje a fuldu hasta que se suscriba al menos un producto."
               />
             ) : (
               <div className="overflow-x-auto rounded-2xl border border-border">
@@ -103,7 +103,7 @@ export default async function WebhooksPage() {
             <div>
               <h2 className="font-medium">Cuentas de Instagram y Facebook conectadas</h2>
               <p className="text-sm text-muted-foreground">
-                Una cuenta sin campos suscritos esta conectada en mezzi pero muda: hay que volver a
+                Una cuenta sin campos suscritos esta conectada en fuldu pero muda: hay que volver a
                 conectarla desde Cuentas en la bandeja.
               </p>
             </div>

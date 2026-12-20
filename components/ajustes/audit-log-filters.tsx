@@ -77,7 +77,7 @@ export function AuditLogFilters({
               .map((a) => (
                 <option key={a.userId} value={`user:${a.userId}`}>
                   {a.name ?? a.email ?? "Sin nombre"}
-                  {esSoporte(a) ? " (soporte de Mezzi)" : ""}
+                  {esSoporte(a) ? " (soporte de fuldu)" : ""}
                 </option>
               ))}
           </optgroup>

@@ -275,7 +275,7 @@ const TARJETAS = [
   {
     Icono: CalendarDays,
     titulo: "Agenda y reservas",
-    texto: "El agente agenda en Google Calendar u Outlook y tu equipo ve el día completo en mezzi.",
+    texto: "El agente agenda en Google Calendar u Outlook y tu equipo ve el día completo en fuldu.",
     Visual: VisualAgenda,
   },
   {

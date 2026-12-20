@@ -165,7 +165,7 @@ export function VistaDeImportacion({
   function confirmar() {
     const repetidos = elegidosRepetidos(seleccion);
     if (repetidos.length > 0) {
-      setError("Elegiste el mismo producto de mezzi para dos filas de Lucia. Un producto se vincula con uno solo.");
+      setError("Elegiste el mismo producto de fuldu para dos filas de Lucia. Un producto se vincula con uno solo.");
       return;
     }
     startTrabajo(async () => {
@@ -337,9 +337,9 @@ export function VistaDeImportacion({
             <ul className="divide-y divide-border rounded-lg border border-border">
               {ausentes.lista.map((a) => (
                 <li key={a.luciaId} className="p-3">
-                  <p className="font-medium">{a.titulo ?? a.nombre ?? "(producto borrado en mezzi)"}</p>
+                  <p className="font-medium">{a.titulo ?? a.nombre ?? "(producto borrado en fuldu)"}</p>
                   <p className="text-xs text-muted-foreground">
-                    Id de Lucia {a.luciaId} · ultimo codigo {a.codigo ?? "-"} · SKU en mezzi {a.sku ?? "-"}
+                    Id de Lucia {a.luciaId} · ultimo codigo {a.codigo ?? "-"} · SKU en fuldu {a.sku ?? "-"}
                   </p>
                 </li>
               ))}

@@ -325,8 +325,8 @@ export function DuplicadosDeLucia({ businessId, inicial }: { businessId: string;
           {total.toLocaleString("es-CO")} por revisar: {datos.muyParecidos.toLocaleString("es-CO")} muy parecidos y{" "}
           {datos.parecidos.toLocaleString("es-CO")} parecidos.{" "}
           <span className="text-muted-foreground">
-            Un tono, tamano o presentacion de Lucia no se une con un producto de mezzi que no lo dice: puede ser una
-            variante. Esos quedan para cuando mezzi maneje variantes.
+            Un tono, tamano o presentacion de Lucia no se une con un producto de fuldu que no lo dice: puede ser una
+            variante. Esos quedan para cuando fuldu maneje variantes.
           </span>
         </p>
         <ul className="divide-y divide-border rounded-lg border border-border">

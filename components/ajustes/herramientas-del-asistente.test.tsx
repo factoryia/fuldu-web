@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AssistantTool } from "@/types";
@@ -41,14 +41,19 @@ function pintar(herramientas: AssistantTool[]) {
 
 /** El interruptor de una herramienta, buscado como lo leeria un lector de pantalla. */
 function interruptor(nombre: RegExp): HTMLElement {
-  return screen.getByRole("switch", { name: nombre });
+  // Vive dentro del modal de su casilla, que esta cerrado hasta tocarla.
+  return screen.getByRole("switch", { name: nombre, hidden: true });
+}
+
+function casillas() {
+  return Array.from(document.querySelectorAll<HTMLButtonElement>("button[aria-haspopup=dialog]"));
 }
 
 describe("las herramientas del asistente", () => {
   it("ensena lo que manda el servidor, con su estado", () => {
     pintar([CORREO, CITA]);
 
-    expect(screen.getByText("Leer el correo del negocio")).toBeTruthy();
+    expect(casillas()[0].textContent).toContain("Leer el correo del negocio");
     expect(
       screen.getByText("Busca y lee los correos de los buzones conectados."),
     ).toBeTruthy();
@@ -103,48 +108,37 @@ describe("las herramientas del asistente", () => {
     expect(interruptor(/Deshabilitar/).getAttribute("aria-checked")).toBe("true");
   });
 
-  it("empiezan plegadas, una por herramienta, con su estado a la vista", () => {
+  it("una casilla por herramienta, con su estado a la vista y el modal cerrado", () => {
     pintar([CORREO, CITA]);
 
-    // Una fila plegable por herramienta, y ninguna abierta al llegar: es lo
-    // que acorta la pagina.
-    const filas = document.querySelectorAll("details");
-    expect(filas.length).toBe(2);
-    filas.forEach((f) => expect(f.open).toBe(false));
+    const [correo, cita] = casillas();
+    expect(casillas().length).toBe(2);
+    document.querySelectorAll("dialog").forEach((d) => expect(d.open).toBe(false));
 
-    // El estado se lee en la fila cerrada, sin tener que abrirla.
-    const [correo, cita] = Array.from(filas).map((f) => f.querySelector("summary")!);
     expect(correo.textContent).toContain("Leer el correo del negocio");
     expect(correo.textContent).toContain("Activa");
     expect(cita.textContent).toContain("Apagada");
   });
 
-  it("cada una se abre y se cierra por separado", () => {
+  it("tocar una casilla abre solo su modal y la equis lo cierra", () => {
     pintar([CORREO, CITA]);
-    const [correo, cita] = Array.from(document.querySelectorAll("details"));
+    const [correo, cita] = Array.from(document.querySelectorAll("dialog"));
 
-    // Clic en la fila: se despliega. Otro clic: se contrae.
-    fireEvent.click(correo.querySelector("summary")!);
+    fireEvent.click(casillas()[0]);
     expect(correo.open).toBe(true);
-    fireEvent.click(cita.querySelector("summary")!);
-    // Abrir la segunda no cierra la primera: no es un acordeon exclusivo.
-    expect(correo.open).toBe(true);
-    expect(cita.open).toBe(true);
+    expect(cita.open).toBe(false);
 
-    fireEvent.click(correo.querySelector("summary")!);
+    fireEvent.click(within(correo).getByRole("button", { name: "Cerrar" }));
     expect(correo.open).toBe(false);
-    expect(cita.open).toBe(true);
   });
 
-  it("el estado de la fila cerrada sigue al servidor al cambiarla", async () => {
+  it("el estado de la casilla sigue al servidor al cambiarla", async () => {
     cambiar.mockResolvedValue({ herramienta: { ...CORREO, enabled: false } });
     pintar([CORREO]);
 
     fireEvent.click(interruptor(/Deshabilitar/));
 
-    await waitFor(() =>
-      expect(document.querySelector("summary")!.textContent).toContain("Apagada"),
-    );
+    await waitFor(() => expect(casillas()[0].textContent).toContain("Apagada"));
   });
 
   it("sin herramientas no ensena una lista vacia", () => {
@@ -159,7 +153,7 @@ describe("las herramientas del asistente", () => {
     // el dueno pueda apagarla.
     pintar([{ ...CITA, description: "" }]);
 
-    expect(screen.getByText("Agendar una cita")).toBeTruthy();
+    expect(casillas()[0].textContent).toContain("Agendar una cita");
     expect(interruptor(/Habilitar Agendar una cita/)).toBeTruthy();
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { CajaModal } from "@/components/ui/caja-modal";
 import { SelectConBusqueda } from "@/components/ui/select-con-busqueda";
 import { SelectNative } from "@/components/ui/select-native";
 import type { MetodoDelSugerido, SedePos } from "@/types";
@@ -55,12 +56,11 @@ export function OpcionesDelPedido({
     .filter(Boolean)
     .join(" · ");
   return (
-    <details className="group rounded-xl border border-border bg-card">
-      <summary className="flex cursor-pointer select-none flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
-        <span className="font-medium">Opciones del pedido</span>
-        <span className="text-muted-foreground">{elegido}</span>
-      </summary>
-      <div className="flex flex-wrap items-end gap-3 border-t border-border px-4 py-3">
+    <CajaModal
+      titulo="Opciones del pedido"
+      resumen={<span className="text-sm text-muted-foreground">{elegido}</span>}
+    >
+      <div className="flex flex-wrap items-end gap-3">
         {sedes.length > 1 && (
           <label className="space-y-1">
             <span className="block text-xs text-muted-foreground">Sede</span>
@@ -108,6 +108,6 @@ export function OpcionesDelPedido({
           />
         </label>
       </div>
-    </details>
+    </CajaModal>
   );
 }

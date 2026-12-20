@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/marketing/legal-page";
 export const metadata = {
   title: "Eliminacion de datos",
   description:
-    "Como solicitar la eliminacion de tus datos en mezzi, que se borra y en que plazo.",
+    "Como solicitar la eliminacion de tus datos en fuldu, que se borra y en que plazo.",
 };
 
 export default function EliminacionDeDatosPage() {
@@ -13,7 +13,7 @@ export default function EliminacionDeDatosPage() {
       updated="23 de agosto de 2026"
       intro="Puedes pedir que eliminemos tus datos en cualquier momento. Aqui esta el procedimiento, que se borra exactamente y en que plazo."
     >
-      <h2>Si tienes una cuenta en mezzi</h2>
+      <h2>Si tienes una cuenta en fuldu</h2>
       <p>Tienes dos formas de hacerlo:</p>
 
       <h3>Desde la plataforma</h3>
@@ -24,7 +24,7 @@ export default function EliminacionDeDatosPage() {
 
       <h3>Por correo</h3>
       <p>
-        Escribe a <a href="mailto:privacidad@mezzi.app">privacidad@mezzi.app</a> desde la direccion
+        Escribe a <a href="mailto:privacidad@fuldu.com">privacidad@fuldu.com</a> desde la direccion
         de correo asociada a tu cuenta, indicando:
       </p>
       <ul>
@@ -37,14 +37,14 @@ export default function EliminacionDeDatosPage() {
         completamos la eliminacion en un plazo maximo de <strong>30 dias</strong>.
       </p>
 
-      <h2>Si escribiste por WhatsApp a una empresa que usa mezzi</h2>
+      <h2>Si escribiste por WhatsApp a una empresa que usa fuldu</h2>
       <p>
         En ese caso tus datos pertenecen a esa empresa, que es quien decide sobre ellos; nosotros
         solo los guardamos por cuenta suya. Lo mas rapido es dirigirte directamente a ella.
       </p>
       <p>
         Si prefieres escribirnos a nosotros, hazlo a{" "}
-        <a href="mailto:privacidad@mezzi.app">privacidad@mezzi.app</a> indicando el numero de
+        <a href="mailto:privacidad@fuldu.com">privacidad@fuldu.com</a> indicando el numero de
         telefono desde el que escribiste y el nombre de la empresa. Trasladaremos la solicitud a esa
         empresa y te confirmaremos cuando este resuelta.
       </p>
@@ -77,15 +77,15 @@ export default function EliminacionDeDatosPage() {
       <h2>Revocar el acceso a WhatsApp</h2>
       <p>
         Con independencia de lo anterior, puedes retirar en cualquier momento el permiso que
-        concediste a mezzi sobre tu cuenta de WhatsApp Business. Se hace desde la configuracion de
+        concediste a fuldu sobre tu cuenta de WhatsApp Business. Se hace desde la configuracion de
         tu portafolio comercial en Meta Business Suite, en la seccion de aplicaciones conectadas. Al
-        retirarlo, mezzi deja de poder enviar y recibir mensajes de ese numero de inmediato.
+        retirarlo, fuldu deja de poder enviar y recibir mensajes de ese numero de inmediato.
       </p>
 
       <h2>Contacto</h2>
       <p>
         Para cualquier solicitud relacionada con tus datos:{" "}
-        <a href="mailto:privacidad@mezzi.app">privacidad@mezzi.app</a>.
+        <a href="mailto:privacidad@fuldu.com">privacidad@fuldu.com</a>.
       </p>
     </LegalPage>
   );

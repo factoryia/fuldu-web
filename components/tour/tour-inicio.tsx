@@ -108,7 +108,7 @@ export function TourInicio() {
 
       {abierto && fase === "bienvenida" && (
         <TourBienvenida
-          titulo="¡Bienvenido a mezzi!"
+          titulo="¡Bienvenido a fuldu!"
           novedades={NOVEDADES}
           invitacion="Haz este recorrido rápido para familiarizarte con tu panel."
           paso={1}

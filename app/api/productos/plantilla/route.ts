@@ -47,7 +47,7 @@ export async function GET(request: Request) {
   return new NextResponse(await respuesta.text(), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="catalogo-mezzi.csv"',
+      "Content-Disposition": 'attachment; filename="catalogo-fuldu.csv"',
       "Cache-Control": "no-store",
     },
   });

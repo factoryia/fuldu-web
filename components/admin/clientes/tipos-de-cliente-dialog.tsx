@@ -148,7 +148,7 @@ function EditorDeTipo({
           <span className="font-medium">Exige una autorizacion comercial</span>
           <span className="block text-xs text-muted-foreground">
             Por ejemplo, un registro mayorista o un contrato de distribucion. Para aprobar una sugerencia de este
-            tipo, alguien de tu equipo tendra que confirmar que la autorizacion se verifico: Mezzi no la comprueba
+            tipo, alguien de tu equipo tendra que confirmar que la autorizacion se verifico: fuldu no la comprueba
             leyendo el chat.
           </span>
         </span>

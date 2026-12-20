@@ -31,7 +31,7 @@ export default async function BodegaPage() {
         <EmptyState
           icon={Warehouse}
           title="Bodega no está activa"
-          description="Aquí se alista y se despacha lo que piden las sedes. Lo activa el equipo de mezzi."
+          description="Aquí se alista y se despacha lo que piden las sedes. Lo activa el equipo de fuldu."
         />
       </PageContainer>
     );

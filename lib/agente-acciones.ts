@@ -123,7 +123,7 @@ Como es de ${canal}, el manual tiene que decir ademas:
 `
       : "";
 
-  return `Quiero el manual de un agente de ${canal} para ${negocio}, en Mezzi.
+  return `Quiero el manual de un agente de ${canal} para ${negocio}, en fuldu.
 
 El agente SOLO puede hacer esto. Nada mas:
 ${lista}
@@ -138,5 +138,5 @@ Devuelveme en espanol de Colombia:
 4. Tono: CERCANO, PROFESIONAL, BREVE o DETALLADO
 5. El comportamiento en imperativo y concreto: que debe hacer, que NO, y cuando pasar a una persona.
 
-Luego pego tu respuesta en Mezzi → Agentes → Nuevo agente.`;
+Luego pego tu respuesta en fuldu → Agentes → Nuevo agente.`;
 }

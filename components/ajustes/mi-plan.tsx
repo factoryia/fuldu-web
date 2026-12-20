@@ -102,7 +102,7 @@ export function MiPlan({
       <Seccion
         id="tu-ia"
         titulo="Usa tu propia IA"
-        texto="Conecta tu llave de OpenAI u otro proveedor y tu agente usa tu cuenta en lugar del cupo de mezzi: sin tope y pagando directo a tu proveedor."
+        texto="Conecta tu llave de OpenAI u otro proveedor y tu agente usa tu cuenta en lugar del cupo de fuldu: sin tope y pagando directo a tu proveedor."
       >
         <TuIa modelo={modelo} />
       </Seccion>
@@ -345,7 +345,7 @@ function TuIa({ modelo }: { modelo: ModeloDeIa | null }) {
     <div className="rounded-xl border border-border bg-card p-5">
       {modelo && !modelo.activo && (
         <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-          Tienes una llave guardada pero apagada. Hoy tu agente usa el cupo de mezzi.{" "}
+          Tienes una llave guardada pero apagada. Hoy tu agente usa el cupo de fuldu.{" "}
           <Link href="/ajustes/modelo" className="font-medium text-foreground underline underline-offset-2">
             Encenderla
           </Link>
@@ -369,7 +369,7 @@ function TuIa({ modelo }: { modelo: ModeloDeIa | null }) {
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
         Tu llave se guarda cifrada y la puedes probar antes de activarla. Si algún día la apagas, tu
-        agente vuelve al cupo de mezzi.
+        agente vuelve al cupo de fuldu.
       </p>
     </div>
   );

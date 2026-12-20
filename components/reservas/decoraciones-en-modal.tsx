@@ -356,7 +356,7 @@ function Confirmacion({
           Resumen que recibe el cliente
         </h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          mezzi arma el resumen con la fecha, la hora, las personas, el motivo y la decoracion. Esto es lo que le
+          fuldu arma el resumen con la fecha, la hora, las personas, el motivo y la decoracion. Esto es lo que le
           agrega tu negocio.
         </p>
       </header>

@@ -31,7 +31,7 @@ export default async function ControlPage() {
         <EmptyState
           icon={ShieldCheck}
           title="Control no está activo"
-          description="Aquí se aprueban los pedidos de las sedes. Lo activa el equipo de mezzi."
+          description="Aquí se aprueban los pedidos de las sedes. Lo activa el equipo de fuldu."
         />
       </PageContainer>
     );

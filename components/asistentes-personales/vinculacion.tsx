@@ -50,7 +50,7 @@ export function Vinculacion({businessId, actorId, assistantId, revision, titular
       <label className="block space-y-1 text-sm">
         <span>Línea empresarial receptora</span>
         <select className={campoPersonal} name="channelId" required value={receptora?.id ?? ""} onChange={(event) => setLinea(event.target.value)}>
-          <option value="">Selecciona la línea de Mezzi</option>
+          <option value="">Selecciona la línea de fuldu</option>
           {lineas.map((row) => <option key={row.id} value={row.id}>{row.label}</option>)}
         </select>
         <span className="block text-xs text-muted-foreground">Es la línea de WhatsApp a la que el titular debe escribir.</span>

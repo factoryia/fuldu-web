@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { EnlaceDeConexion } from "@/components/cuentas/enlace-de-conexion";
 import { MetaSignupButton } from "@/components/cuentas/meta-signup-button";
 import { IntegrationPanel } from "@/components/integracion/integration-panel";
 import { Alert } from "@/components/ui/alert";
@@ -61,6 +62,7 @@ export function CrearCanalWhatsApp({
 
   return (
     <Dialog title="Crear canal" onClose={onClose} size="xl">
+      {setup.ready && <EnlaceDeConexion businessId={businessId} />}
       {integration && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
           <div className="flex items-center gap-3">

@@ -69,7 +69,7 @@ describe("leerZipDelSitio", () => {
     expect(atob(r.binaryFiles["public/logo.png"]).charCodeAt(0)).toBe(137);
     expect(r.omitidos).toEqual([
       ".next/cache (oculto)",
-      "lib/mezzi.ts (el kit lo pone mezzi)",
+      "lib/mezzi.ts (el kit lo pone fuldu)",
       "package-lock.json (lo genera la plantilla)",
     ]);
   });

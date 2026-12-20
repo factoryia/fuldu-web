@@ -287,7 +287,7 @@ export function ImportarCatalogo({
               {rechazadas.length === 1 ? "no puede entrar" : "no pueden entrar"}
             </Alert>
             <p className="text-xs text-muted-foreground">
-              Todavia no se ha guardado nada. Los precios de esta revision son un calculo previo: al confirmar, mezzi
+              Todavia no se ha guardado nada. Los precios de esta revision son un calculo previo: al confirmar, fuldu
               vuelve a validar cada fila con lo que este guardado en ese momento.
             </p>
 

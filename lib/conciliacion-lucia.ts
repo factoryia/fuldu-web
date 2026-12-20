@@ -361,7 +361,7 @@ export const SITUACIONES: Record<SituacionDeStock, { texto: string; explicacion:
   },
   VARIOS_PRODUCTOS: {
     texto: "Llega a varios productos",
-    explicacion: "El codigo llega a varios productos de mezzi: hay un conflicto que resolver primero.",
+    explicacion: "El codigo llega a varios productos de fuldu: hay un conflicto que resolver primero.",
   },
   PRODUCTO_REPETIDO: {
     texto: "Producto repetido",
@@ -369,7 +369,7 @@ export const SITUACIONES: Record<SituacionDeStock, { texto: string; explicacion:
   },
   DESCONOCIDO: {
     texto: "Codigo desconocido",
-    explicacion: "Ni mezzi ni las referencias pendientes de Lucia tienen ese codigo: se corrige fuera de mezzi.",
+    explicacion: "Ni fuldu ni las referencias pendientes de Lucia tienen ese codigo: se corrige fuera de fuldu.",
   },
 };
 

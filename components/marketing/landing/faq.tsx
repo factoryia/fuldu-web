@@ -25,7 +25,7 @@ const PREGUNTAS = [
   },
   {
     p: "¿Me ayudan a configurarlo?",
-    r: "Sí. Escríbenos a hola@mezzi.app y lo configuramos contigo: la conexión de tus canales, tu primer agente y tu equipo.",
+    r: "Sí. Escríbenos a hola@fuldu.com y lo configuramos contigo: la conexión de tus canales, tu primer agente y tu equipo.",
   },
 ] as const;
 
@@ -38,7 +38,7 @@ export function Faq() {
           alineado="izquierda"
           etiqueta="Preguntas"
           titulo="Lo que nos preguntan antes de empezar"
-          texto="¿Tienes otra duda? Escríbenos a hola@mezzi.app y te respondemos."
+          texto="¿Tienes otra duda? Escríbenos a hola@fuldu.com y te respondemos."
         />
 
         <div data-reveal-group className="divide-y divide-[var(--mz-line)] border-y border-[var(--mz-line)]">

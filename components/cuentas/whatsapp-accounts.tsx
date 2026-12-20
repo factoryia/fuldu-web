@@ -2,11 +2,10 @@
 
 import type { AgentChannel } from "@/types";
 
-import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Copy, FileText, Plus, Search } from "lucide-react";
+import { Check, Copy, FileText, MoreHorizontal, Plus, Search } from "lucide-react";
 
 import { CrearCanalWhatsApp } from "@/components/cuentas/crear-canal-whatsapp";
 import { NumerosDisponibles } from "@/components/cuentas/numeros-disponibles";
@@ -67,10 +66,6 @@ export function WhatsAppAccounts({
   const router = useRouter();
   const [q, setQ] = useState("");
   const [crear, setCrear] = useState(false);
-  // "Crear canal" abierto ya en YCloud, desde la fila de YCloud de la pagina.
-  const [crearYcloud, setCrearYcloud] = useState(false);
-  const [abierto, setAbierto] = useState(true);
-  const [ycloudAbierto, setYcloudAbierto] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [fichas, setFichas] = useState(numbers);
   // true justo despues de que el dialogo dejara la eleccion del numero
@@ -122,59 +117,45 @@ export function WhatsAppAccounts({
     });
   }, [channels, query, businessName, wabaId, fichaPorCanal]);
 
-  const deMeta = filtrados.filter((c) => c.provider === "META");
   const deYcloud = filtrados.filter((c) => c.provider === "YCLOUD");
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Cuentas de WhatsApp</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Agrega cuentas de WhatsApp Business (WABA) y configura tus numeros aqui.{" "}
-        <a
-          href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
-          target="_blank"
-          rel="noreferrer"
-          className="text-primary hover:underline"
-        >
-          Mas informacion
-        </a>
-        .
-      </p>
-
-      <div className={puede.crear ? "mt-6" : "hidden"}>
-        <Button
-          type="button"
-          disabled={libres <= 0}
-          title={
-            libres <= 0
-              ? `Ya usas los ${limit} numeros de este plan`
-              : undefined
-          }
-          onClick={() => setCrear(true)}
-        >
-          <Plus aria-hidden />
-          Crear canal
-        </Button>
-        {libres <= 0 && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Ya usas los {limit} numeros del plan {PLAN_LABEL[plan]}.
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Cuentas de WhatsApp</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Tus números, quién responde en cada uno y cómo agregar otro.
           </p>
+        </div>
+        {puede.crear && (
+          <Button
+            type="button"
+            disabled={libres <= 0}
+            title={libres <= 0 ? `Ya usas los ${limit} numeros de este plan` : undefined}
+            onClick={() => setCrear(true)}
+          >
+            <Plus aria-hidden />
+            Crear canal
+          </Button>
         )}
       </div>
 
-      <div className="relative mt-3 max-w-md">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar por nombre de la empresa / ID de WABA / numero"
-          aria-label="Buscar cuentas de WhatsApp"
-          className="h-9 pl-9"
-        />
-      </div>
+      {channels.length > 5 && (
+        <div className="relative mt-4 max-w-md">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por número o nombre"
+            aria-label="Buscar cuentas de WhatsApp"
+            className="h-9 pl-9"
+          />
+        </div>
+      )}
 
       {error && (
         <div className="mt-4">
@@ -182,93 +163,49 @@ export function WhatsAppAccounts({
         </div>
       )}
 
-      {filtrados.length === 0 && channels.length === 0 && (
-        <p className="mt-10 text-sm text-muted-foreground">
+      {channels.length === 0 && (
+        <p className="mt-8 text-sm text-muted-foreground">
           Todavia no hay un canal. Crea uno para empezar a recibir en Chats.
         </p>
       )}
-
       {filtrados.length === 0 && channels.length > 0 && (
-        <p className="mt-10 text-sm text-muted-foreground">Ninguna cuenta coincide.</p>
+        <p className="mt-8 text-sm text-muted-foreground">Ninguna cuenta coincide.</p>
       )}
 
-      <div className="mt-6 space-y-4">
-        {deMeta.length > 0 && (
-          <CuentaCard
-            titulo={businessName}
-            wabaId={wabaId}
-            metaLine={`Limite de numeros: ${limit} · plan ${PLAN_LABEL[plan]}`}
-            acciones={
-              <Link
-                href="/plantillas"
-                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:underline"
-              >
-                <FileText className="size-3.5" aria-hidden />
-                Gestionar plantillas
-              </Link>
-            }
-            abierto={abierto}
-            onToggle={() => setAbierto((v) => !v)}
-          >
-            <TablaNumeros
-              businessId={businessId}
-              canales={deMeta}
-              fichas={fichaPorCanal}
-              agentes={agentes}
-              onError={setError}
-              puede={puede}
-            />
-          </CuentaCard>
-        )}
+      {filtrados.length > 0 && (
+        <section className="mt-5 overflow-hidden rounded-2xl border border-border bg-card">
+          <TablaNumeros
+            businessId={businessId}
+            canales={filtrados}
+            fichas={fichaPorCanal}
+            agentes={agentes}
+            onError={setError}
+            puede={puede}
+          />
+        </section>
+      )}
 
-        {deYcloud.length > 0 && (
-          <CuentaCard
-            titulo="YCloud"
-            wabaId={null}
-            metaLine="Numeros conectados por API key"
-            abierto={ycloudAbierto}
-            onToggle={() => setYcloudAbierto((v) => !v)}
-          >
-            <TablaNumeros
-              businessId={businessId}
-              canales={deYcloud}
-              fichas={fichaPorCanal}
-              agentes={agentes}
-              onError={setError}
-              puede={puede}
-            />
-            <div className="border-t border-border p-4 sm:p-6">
-              <IntegrationPanel business={integration} />
-            </div>
-          </CuentaCard>
-        )}
+      {channels.length > 0 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          {channels.length} de {limit} números del plan {PLAN_LABEL[plan]}
+          {wabaId && (
+            <>
+              {" · ID de WABA "}
+              {wabaId}
+              <CopiarId valor={wabaId} />
+            </>
+          )}
+        </p>
+      )}
 
-        {deYcloud.length === 0 && puede.crear && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4">
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/ycloud.png" alt="" className="h-6 w-auto" />
-              <div>
-                <p className="text-sm font-medium">YCloud</p>
-                <p className="text-xs text-muted-foreground">
-                  ¿El numero esta en YCloud? Conectalo con tu API key; el webhook
-                  lo registramos nosotros.
-                </p>
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setCrearYcloud(true);
-                setCrear(true);
-              }}
-            >
-              Conectar con YCloud
-            </Button>
+      {deYcloud.length > 0 && (
+        <details className="mt-4 rounded-2xl border border-border bg-card">
+          <summary className="cursor-pointer px-5 py-3 text-sm font-medium">Configuración de YCloud</summary>
+          <div className="border-t border-border p-4 sm:p-6">
+            <IntegrationPanel business={integration} />
           </div>
-        )}
-      </div>
+        </details>
+      )}
 
       {puede.crear && (elegir || candidates.some((c) => c.channelId === null)) && (
         <div className="mt-4">
@@ -291,10 +228,8 @@ export function WhatsAppAccounts({
           businessId={businessId}
           setup={meta}
           integration={integration}
-          enYcloud={crearYcloud}
           onClose={() => {
             setCrear(false);
-            setCrearYcloud(false);
           }}
           onConnected={() => {
             setCrear(false);
@@ -311,59 +246,6 @@ export function WhatsAppAccounts({
         />
       )}
     </div>
-  );
-}
-
-function CuentaCard({
-  titulo,
-  wabaId,
-  metaLine,
-  acciones,
-  abierto,
-  onToggle,
-  children,
-}: {
-  titulo: string;
-  wabaId: string | null;
-  metaLine: string;
-  acciones?: ReactNode;
-  abierto: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex items-start justify-between gap-3 px-5 py-4">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">
-            {titulo}
-            {wabaId && (
-              <span className="ml-2 font-normal text-muted-foreground">
-                (ID de WABA: {wabaId}
-                <CopiarId valor={wabaId} />)
-              </span>
-            )}
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">{metaLine}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-4 pt-0.5">
-          {acciones}
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-expanded={abierto}
-            aria-label={abierto ? "Ocultar numeros" : "Mostrar numeros"}
-            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            <ChevronDown
-              className={`size-4 transition-transform duration-150 ${abierto ? "rotate-180" : ""}`}
-              aria-hidden
-            />
-          </button>
-        </div>
-      </div>
-      {abierto && <div className="border-t border-border">{children}</div>}
-    </section>
   );
 }
 
@@ -416,14 +298,17 @@ function TablaNumeros({
   onError: (mensaje: string) => void;
   puede?: PuedeEnCanales;
 }) {
+  const [menu, setMenu] = useState<string | null>(null);
+
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[36rem] text-left text-sm">
+      <table className="w-full text-left text-[15px]">
         <thead>
-          <tr className="border-b border-border text-xs text-muted-foreground">
-            <th className="px-5 py-3 font-medium">Numero de WhatsApp Business</th>
-            <th className="px-5 py-3 font-medium">Nombre verificado</th>
+          <tr className="border-b border-border bg-muted/40 text-[13px] text-muted-foreground">
+            <th className="px-5 py-3 font-medium">Número</th>
+            <th className="hidden px-5 py-3 font-medium md:table-cell">Nombre verificado</th>
             <th className="px-5 py-3 font-medium">Estado</th>
+            <th className="px-5 py-3 font-medium">Agente</th>
             <th className="px-5 py-3 font-medium">
               <span className="sr-only">Acciones</span>
             </th>
@@ -436,21 +321,29 @@ function TablaNumeros({
               ?? (canal.provider === "YCLOUD" ? canal.accountRef : null);
             const verificado = ficha?.verifiedName ?? null;
             const idMeta = canal.provider === "META" ? canal.accountRef : null;
+            const desde = new Date(canal.connectedAt).toLocaleDateString("es-CO", {
+              day: "numeric", month: "short", year: "numeric", timeZone: "America/Bogota",
+            });
 
             return (
-              <tr key={canal.id} className="border-b border-border last:border-0">
+              <Fragment key={canal.id}>
+              <tr className="border-b border-border last:border-0">
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {ficha?.profilePictureUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src="/logos/channels/whatsapp.svg"
+                        src={ficha.profilePictureUrl}
                         alt=""
-                        width={16}
-                        height={16}
-                        className="size-4"
+                        referrerPolicy="no-referrer"
+                        className="size-12 shrink-0 rounded-full object-cover"
                       />
-                    </span>
+                    ) : (
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/logos/channels/whatsapp.svg" alt="" className="size-6" />
+                      </span>
+                    )}
                     <div className="min-w-0">
                       {telefono ? (
                         <p className="flex items-center gap-1.5 truncate font-medium tabular-nums tracking-tight">
@@ -460,58 +353,71 @@ function TablaNumeros({
                       ) : (
                         <p className="truncate text-muted-foreground">Sin numero</p>
                       )}
-                      {verificado ? (
-                        <p className="mt-0.5 truncate text-sm text-foreground">
-                          {verificado}
-                        </p>
-                      ) : null}
-                      {idMeta && (
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
-                          <span className="truncate">ID {idMeta}</span>
-                          <CopiarId valor={idMeta} etiqueta="Copiar ID del numero" />
-                        </p>
-                      )}
+                      <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
+                        {canal.provider === "YCLOUD" ? "YCloud · " : ""}Desde el {desde}
+                      </p>
                     </div>
                   </div>
                 </td>
-                <td className="px-5 py-3.5">
+                <td className="hidden px-5 py-3.5 md:table-cell">
                   {verificado ? (
-                    <p className="flex items-center gap-1.5 truncate text-sm">
-                      <InsigniaWhatsApp />
-                      <span className="truncate">{verificado}</span>
-                    </p>
+                    <span className="truncate">{verificado}</span>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
                 </td>
                 <td className="px-5 py-3.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-sm">
                     <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
                     Conectado
                   </span>
                 </td>
                 <td className="px-5 py-3.5">
-                  <div className="flex items-center justify-end gap-2">
-                    {/* Quien contesta por este numero. Apagarlo no lo
-                        desconecta: los mensajes siguen llegando. */}
-                    {puede.cambiar && (
-                      <AgenteDelCanal
-                        businessId={businessId}
-                        channelId={canal.id}
-                        encendido={canal.agentEnabled ?? true}
-                        agentes={agentes}
-                      />
-                    )}
-                    {puede.quitar && (
-                      <DisconnectChannel
-                        businessId={businessId}
-                        channelId={canal.id}
-                        onError={onError}
-                      />
-                    )}
-                  </div>
+                  {/* Apagarlo no desconecta: los mensajes siguen llegando. */}
+                  {puede.cambiar && (
+                    <AgenteDelCanal
+                      interruptor
+                      businessId={businessId}
+                      channelId={canal.id}
+                      encendido={canal.agentEnabled ?? true}
+                      agentes={agentes}
+                    />
+                  )}
+                </td>
+                <td className="px-3 py-3.5 text-right">
+                  <button
+                    type="button"
+                    aria-label="Más opciones"
+                    aria-expanded={menu === canal.id}
+                    onClick={() => setMenu((v) => (v === canal.id ? null : canal.id))}
+                    className="inline-flex size-8 items-center justify-center rounded-lg text-[#3988e5] hover:bg-accent"
+                  >
+                    <MoreHorizontal className="size-4" aria-hidden />
+                  </button>
                 </td>
               </tr>
+              {menu === canal.id && (
+                <tr className="border-b border-border last:border-0">
+                  <td colSpan={5} className="px-5 py-3">
+                    <div className="flex flex-wrap items-center justify-end gap-4 text-xs text-muted-foreground">
+                      {idMeta && (
+                        <span className="mr-auto">
+                          ID del número {idMeta}
+                          <CopiarId valor={idMeta} etiqueta="Copiar ID del numero" />
+                        </span>
+                      )}
+                      <Link href="/plantillas" className="inline-flex items-center gap-1.5 hover:text-foreground">
+                        <FileText className="size-3.5" aria-hidden />
+                        Gestionar plantillas
+                      </Link>
+                      {puede.quitar && (
+                        <DisconnectChannel businessId={businessId} channelId={canal.id} onError={onError} />
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             );
           })}
         </tbody>

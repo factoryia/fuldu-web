@@ -34,7 +34,7 @@ export default async function MaestroPage() {
   if (!businessId || !(await businessHasModule(businessId, "SUPPLY"))) {
     return (
       <PageContainer>
-        <EmptyState icon={Boxes} title="Abastecimiento no está activo" description="Lo activa el equipo de mezzi." />
+        <EmptyState icon={Boxes} title="Abastecimiento no está activo" description="Lo activa el equipo de fuldu." />
       </PageContainer>
     );
   }

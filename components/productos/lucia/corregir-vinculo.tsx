@@ -140,7 +140,7 @@ export function CorregirVinculo({
                   <span className="font-mono text-muted-foreground">SKU {datos.origen.sku}</span>
                 </p>
               ) : (
-                <p className="text-muted-foreground">Ningun producto (se borro en mezzi)</p>
+                <p className="text-muted-foreground">Ningun producto (se borro en fuldu)</p>
               )}
             </div>
             <div>

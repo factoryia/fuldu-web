@@ -25,7 +25,7 @@ export function CatalogoDeMetaForm({ businessId, catalogId }: { businessId: stri
     <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
       <h2 className="text-sm font-medium">Catálogo de Meta para WhatsApp</h2>
       <p className="mt-1.5 max-w-prose text-sm text-muted-foreground">
-        Si tu catálogo de Meta Commerce Manager se cargó con la hoja de productos de mezzi y está conectado a tu
+        Si tu catálogo de Meta Commerce Manager se cargó con la hoja de productos de fuldu y está conectado a tu
         número de WhatsApp, pega aquí su ID. El agente mandará los productos como productos del catálogo de
         WhatsApp, con «Ver» y «Añadir al carrito». Sin ID, los manda como foto con su ficha.
       </p>

@@ -83,7 +83,7 @@ function Comparacion({ detalle, candidatos }: { detalle: DetalleDePendiente; can
     { etiqueta: "Categoria", lucia: r.categoria ?? "-", mezzi: (c) => c.categoria ?? "-" },
     { etiqueta: "Precio", lucia: precio(r.precioCentavos), mezzi: (c) => formatCop(c.precioCentavos) },
     {
-      etiqueta: "En mezzi",
+      etiqueta: "En fuldu",
       lucia: r.codigoDeBarras ? `Codigo de barras ${r.codigoDeBarras}` : "-",
       mezzi: (c) => `${c.publicado ? "Publicado" : "Sin publicar"} · ${c.disponible ? "disponible" : "no disponible"}`,
     },
@@ -98,7 +98,7 @@ function Comparacion({ detalle, candidatos }: { detalle: DetalleDePendiente; can
             {candidatos.map((c) => (
               <th key={c.candidato.productId} className="py-1 pr-2 align-top font-medium">
                 <Link href={`/admin/productos/${c.candidato.productId}`} target="_blank" className="underline">
-                  Mezzi
+                  fuldu
                 </Link>{" "}
                 <InsigniaDeCoincidencia coincidencia={c.coincidencia} />
               </th>
@@ -248,7 +248,7 @@ export function DetalleDeReferencia({
     <div className="space-y-4 rounded-md border border-border bg-background p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Badge variant={seCorrigeEnLucia ? "danger" : "neutral"}>
-          {seCorrigeEnLucia ? "El codigo se corrige en Lucia" : "Se resuelve en mezzi"}
+          {seCorrigeEnLucia ? "El codigo se corrige en Lucia" : "Se resuelve en fuldu"}
         </Badge>
         {detalle.estado === "CONFLICTO_LUCIA" && detalle.conflicto && (
           <Badge variant="danger">{CONFLICTOS[detalle.conflicto]}</Badge>
@@ -287,7 +287,7 @@ export function DetalleDeReferencia({
                 <span className="font-mono text-muted-foreground">SKU {detalle.productoVinculado.sku}</span>
               </>
             ) : (
-              " con un producto que ya no esta en mezzi"
+              " con un producto que ya no esta en fuldu"
             )}
             .
           </p>
@@ -313,7 +313,7 @@ export function DetalleDeReferencia({
         <>
           {enTabla.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              Ningun producto de mezzi se parece a esta referencia: si de verdad no existe, puedes crearlo.
+              Ningun producto de fuldu se parece a esta referencia: si de verdad no existe, puedes crearlo.
             </p>
           ) : (
             <Comparacion detalle={detalle} candidatos={enTabla} />
@@ -481,7 +481,7 @@ export function DetalleDeReferencia({
                   {accion.operacion === "CONFLICTO_LUCIA" && (
                     <>
                       <p>
-                        El codigo o los datos de esta referencia estan mal en Lucia: mezzi no inventa ni elige codigos.
+                        El codigo o los datos de esta referencia estan mal en Lucia: fuldu no inventa ni elige codigos.
                         Queda marcada hasta que Lucia la corrija y llegue en una nueva exportacion.
                       </p>
                       <label className="block space-y-1">

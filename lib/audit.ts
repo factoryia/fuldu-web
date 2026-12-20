@@ -492,7 +492,7 @@ const ACCION: Record<string, Accion> = {
     poder leerse sola.
   */
   ASSISTANT_TOOLS_ALLOWED_CHANGED: {
-    etiqueta: "Herramientas habilitadas por mezzi",
+    etiqueta: "Herramientas habilitadas por fuldu",
     frase: (r) =>
       `cambio que herramientas tiene habilitadas el asistente:${sobre(
         r,
@@ -507,7 +507,7 @@ const ACCION: Record<string, Accion> = {
     cambio es la herramienta.
   */
   AGENT_TOOLS_BUSINESS_CHANGED: {
-    etiqueta: "Herramientas de agentes cambiadas por mezzi",
+    etiqueta: "Herramientas de agentes cambiadas por fuldu",
     frase: (r) =>
       `cambio la disponibilidad de ${r.cambios[0]?.campo ?? "una herramienta"} para los agentes de clientes${deA(r)}`,
   },
@@ -1110,14 +1110,14 @@ export function nombreDeActor(e: AuditEvent): string {
     return "El sistema";
   }
   if (esSoporte(e)) {
-    return e.actorName ? `${e.actorName} (soporte de Mezzi)` : "Soporte de Mezzi";
+    return e.actorName ? `${e.actorName} (soporte de fuldu)` : "Soporte de fuldu";
   }
   return e.actorName ?? e.actorEmail ?? "Alguien del equipo";
 }
 
 /** El tipo de actor, para el detalle. */
 export function tipoDeActor(e: AuditEvent): string {
-  if (esSoporte(e)) return "Soporte de Mezzi";
+  if (esSoporte(e)) return "Soporte de fuldu";
   return { USUARIO: "Usuario", AGENTE: "Agente de IA", SISTEMA: "Sistema" }[e.actorType];
 }
 

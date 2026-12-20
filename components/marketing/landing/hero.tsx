@@ -53,7 +53,7 @@ export function Hero() {
           >
             Tus clientes escriben por todas partes.{" "}
             <br className="hidden md:block" />
-            <span className="mz-gradient-text">mezzi responde en todas.</span>
+            <span className="mz-gradient-text">fuldu responde en todas.</span>
           </h1>
 
           <p
@@ -117,7 +117,7 @@ function Aplicacion() {
         <span className="size-3 rounded-full bg-[#febc2e]" />
         <span className="size-3 rounded-full bg-[#28c840]" />
         <span className="mx-auto hidden rounded-md bg-white px-24 py-1 text-xs text-[var(--mz-subtle)] shadow-[var(--mz-shadow-sm)] sm:block">
-          www.mezzi.app/inbox
+          www.fuldu.com/inbox
         </span>
       </div>
 

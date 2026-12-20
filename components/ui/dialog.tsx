@@ -82,7 +82,7 @@ export function Dialog({
       }}
       aria-labelledby={titleId}
       className={cn(
-        "m-auto max-h-[85vh] overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-md backdrop:bg-black/50",
+        "modal-animado m-auto max-h-[85vh] overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-md backdrop:bg-black/50",
         size === "full"
           ? "h-[min(92vh,56rem)] w-[min(96vw,72rem)] max-h-none overflow-hidden"
           : size === "xl"

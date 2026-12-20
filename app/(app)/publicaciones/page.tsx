@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   BotOff,
   CheckCircle2,
-  ChevronDown,
   Clock,
   Hash,
   Images,
@@ -27,6 +26,7 @@ import { ResponderPendientes } from "@/components/publicaciones/responder-pendie
 import { DiagnosticoMeta } from "@/components/publicaciones/diagnostico-meta";
 import { HashtagsDeExclusion } from "@/components/publicaciones/hashtags-de-exclusion";
 import { RespuestasPorRed } from "@/components/publicaciones/respuestas-por-red";
+import { CajaModal } from "@/components/ui/caja-modal";
 import { RelativeTime } from "@/components/relative-time";
 import type { SocialPost } from "@/types";
 
@@ -161,37 +161,40 @@ export default async function PublicacionesPage({
       />
 
       {haySocial && (
-        <details className="group mb-4 rounded-2xl border border-border bg-card">
-          <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">Respuestas automaticas</span>
-              <span className="block text-xs text-muted-foreground">
-                {redesConectadas.some((r) => r.enabled)
-                  ? "Cuando alguien comenta, tu agente puede contestar solo. Toca para cambiarlo."
-                  : "Que pasa cuando alguien comenta tus publicaciones."}
+        <div className="mb-4">
+          <CajaModal
+            titulo="Respuestas automaticas"
+            resumen={
+              <span className="flex items-center gap-3">
+                {redesConectadas.map((r) => (
+                  <span key={r.provider} className="relative inline-flex">
+                    <LogoCanal provider={r.provider} size={24} />
+                    <span
+                      className={`absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-card ${r.enabled ? "bg-success" : "bg-muted-foreground"}`}
+                      title={r.enabled ? "Activadas" : "Desactivadas"}
+                    />
+                  </span>
+                ))}
               </span>
-            </span>
-            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <div className="space-y-3 border-t border-border p-3">
-            {/*
-              Por red: apagar Instagram no toca Facebook. Se ve tambien sin
-              permiso de cambiarlo, en solo lectura.
-            */}
-            {redesConectadas.length > 0 && (
-              <RespuestasPorRed
-                businessId={businessId}
-                redes={redesConectadas}
-                puedeEditar={can(acceso, "PUT_RESPUESTA_AUTOMATICA")}
-              />
-            )}
-            <div className="flex flex-wrap items-center gap-2">
-              <HashtagsDeExclusion businessId={businessId} inicial={hashtags} puedeEditar={puedeConfigurar} />
-              {/* Pregunta a Meta por que una publicacion llega sin foto o sin texto. */}
-              {puedeTraer && <DiagnosticoMeta businessId={businessId} />}
+            }
+          >
+            <div className="space-y-3">
+              {/* Por red: apagar Instagram no toca Facebook. Sin permiso se ve en solo lectura. */}
+              {redesConectadas.length > 0 && (
+                <RespuestasPorRed
+                  businessId={businessId}
+                  redes={redesConectadas}
+                  puedeEditar={can(acceso, "PUT_RESPUESTA_AUTOMATICA")}
+                />
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <HashtagsDeExclusion businessId={businessId} inicial={hashtags} puedeEditar={puedeConfigurar} />
+                {/* Pregunta a Meta por que una publicacion llega sin foto o sin texto. */}
+                {puedeTraer && <DiagnosticoMeta businessId={businessId} />}
+              </div>
             </div>
-          </div>
-        </details>
+          </CajaModal>
+        </div>
       )}
 
       {haySocial && (

@@ -50,7 +50,7 @@ export function CupoIaDelPlan({
       <h2 className="text-sm font-medium">Cupo de IA</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Cuanto puede gastar en IA cada negocio de este plan al mes, con la llave
-        de mezzi. Al acabarse, su agente deja de contestar hasta que se le recargue
+        de fuldu. Al acabarse, su agente deja de contestar hasta que se le recargue
         o conecte su propia llave. Vacio es sin tope.
       </p>
 

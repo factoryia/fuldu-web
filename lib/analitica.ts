@@ -96,7 +96,7 @@ const ORIGENES_DE_MENSAJE: Record<string, string> = {
   FALLBACK_ASSISTANT: "Asistente basico",
   DATA_CONSENT: "Aviso de datos",
   CART_QUOTE: "Cotizacion del carrito",
-  HUMAN: "Equipo desde mezzi",
+  HUMAN: "Equipo desde fuldu",
   MANUAL_TEMPLATE: "Plantilla enviada a mano",
   API: "API",
   AUTO_CLOSE_FOLLOW_UP: "\"Sigues ahi\" del cierre automatico",

@@ -66,6 +66,14 @@ export function uriDeRetorno(): string {
   return `${window.location.origin}/meta/callback`;
 }
 
+/** Donde y de que tamano se abre la ventana de Meta. */
+function medidas(dejarALaDerecha?: number): string {
+  const ancho = dejarALaDerecha ? window.innerWidth - dejarALaDerecha : 0;
+  if (ancho < 500) return "popup,width=600,height=760";
+  const barras = Math.max(0, window.outerHeight - window.innerHeight);
+  return `popup,width=${ancho},height=${window.innerHeight},left=${window.screenX},top=${window.screenY + barras}`;
+}
+
 /**
  * Abre el dialogo y espera el codigo de un solo uso.
  *
@@ -78,8 +86,12 @@ export function abrirDialogoDeMeta(opciones: {
   configId: string | null;
   /** Lo que el Embedded Signup de WhatsApp necesita. Las paginas no lo usan. */
   extras?: Record<string, unknown>;
+  /** Lo que ocupa a la derecha la guia: la ventana se abre en el resto de la pagina. */
+  dejarALaDerecha?: number;
+  /** Para poder cerrarla desde la guia. */
+  alAbrir?: (ventana: Window) => void;
 }): Promise<string> {
-  const { appId, apiVersion, configId, extras } = opciones;
+  const { appId, apiVersion, configId, extras, dejarALaDerecha, alAbrir } = opciones;
 
   if (!appId || !configId) {
     return Promise.reject(
@@ -98,12 +110,10 @@ export function abrirDialogoDeMeta(opciones: {
   url.searchParams.set("redirect_uri", uriDeRetorno());
   if (extras) url.searchParams.set("extras", JSON.stringify(extras));
 
-  const ventana = window.open(
-    url.toString(),
-    "mezzi_meta",
-    "popup,width=600,height=760",
-  );
+  const ventana = window.open(url.toString(), "mezzi_meta", medidas(dejarALaDerecha));
   if (!ventana) return Promise.reject(new VentanaBloqueada());
+
+  alAbrir?.(ventana);
 
   return new Promise<string>((resolver, rechazar) => {
     let terminado = false;

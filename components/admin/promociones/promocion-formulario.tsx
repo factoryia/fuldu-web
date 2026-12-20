@@ -176,7 +176,7 @@ export function PromocionFormulario({
               <Campo etiqueta="Nombre" ayuda="Hasta 60 caracteres">
                 <Input value={b.nombre} maxLength={60} onChange={(e) => cambia({ nombre: e.target.value })} />
               </Campo>
-              <Campo etiqueta="Descripcion para el cliente" ayuda="No escribas condiciones que mezzi no aplica (medio de pago, cupones...)">
+              <Campo etiqueta="Descripcion para el cliente" ayuda="No escribas condiciones que fuldu no aplica (medio de pago, cupones...)">
                 <Input
                   value={b.descripcion}
                   maxLength={500}
@@ -228,7 +228,7 @@ export function PromocionFormulario({
 
           <Seccion
             titulo="Quienes pueden acceder a esta promocion?"
-            detalle="Se comprueba en mezzi con el registro de clientes, no con lo que diga el cliente o el agente."
+            detalle="Se comprueba en fuldu con el registro de clientes, no con lo que diga el cliente o el agente."
           >
             <div className="space-y-3 text-sm">
               <label className="flex items-start gap-2">

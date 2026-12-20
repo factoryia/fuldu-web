@@ -97,6 +97,12 @@ export const PRODUCT_MODULES = [
     label: "Eventos",
     description: "Lo que organizas: talleres, conciertos, ferias. El agente cuenta los que vienen y calla los que ya pasaron.",
   },
+  {
+    id: "ANALYTICS" as const,
+    label: "Analítica",
+    description: "Cuánto se tarda en contestar, cuánto entra y quién responde. Solo lo activa la plataforma.",
+    soloPlataforma: true,
+  },
 ] as const;
 
 /**

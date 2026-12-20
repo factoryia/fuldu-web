@@ -46,19 +46,10 @@ export function RespuestasPorRed({
 }) {
   if (redes.length === 0) return null;
   return (
-    <section
-      aria-label="Respuestas automaticas a comentarios"
-      className="flex w-full flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3"
-    >
-      <div>
-        <h2 className="text-sm font-medium">Respuestas automaticas a comentarios</h2>
-        <p className="text-xs text-muted-foreground">
-          Apagalas en una red si quieres contestar tu mismo.
-        </p>
-      </div>
-      <ul className="flex flex-col divide-y divide-border">
+    <section aria-label="Respuestas automaticas a comentarios" className="flex w-full flex-col gap-3">
+      <ul className="flex flex-col gap-3">
         {redes.map((r) => (
-          <li key={r.provider} className="py-2 first:pt-0 last:pb-0">
+          <li key={r.provider} className="rounded-2xl border border-border p-3">
             <InterruptoresDeRed businessId={businessId} inicial={r} puedeEditar={puedeEditar} />
           </li>
         ))}
@@ -171,20 +162,15 @@ function InterruptoresDeRed({
         />
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        {!activas
-          ? `Los comentarios nuevos de ${nombre} se registran, pero no se responden ni se envian mensajes privados automaticamente. Al reactivarlas no se contestan los que llegaron mientras tanto.`
-          : red.respondeSola
-            ? `Se responden solos los comentarios nuevos de ${nombre}, segun la respuesta automatica, el agente de ${nombre} y cada publicacion.`
-            : `No hay respuesta automatica ni agente de ${nombre} que conteste solo: sus comentarios quedan para una persona.`}
-      </p>
+      {(!activas || !red.respondeSola) && (
+        <p className="text-xs text-warning motion-safe:animate-in motion-safe:fade-in-0">
+          {!activas ? "No se responde nada solo." : "Ningun agente contesta solo aqui."}
+        </p>
+      )}
 
       <div className="mt-1 flex items-start gap-3 rounded-lg bg-muted/40 px-3 py-2">
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-medium">Mensaje privado al comentar</span>
-          <span className="block text-xs text-muted-foreground">
-            Ademas de responder en publico, le escribe por privado a quien comento. Es independiente del agente de mensajes privados.
-          </span>
           <span
             className={cn(
               "mt-0.5 block text-xs",
@@ -264,12 +250,12 @@ function Interruptor({
 
 /** Lo que pasa hoy con el DM al comentar, combinando los dos interruptores. */
 function estadoDelDm(r: RespuestasDeLaRed, nombre: string) {
-  if (!r.dmEnabled) return "Desactivado: los comentarios se contestan solo en publico.";
+  if (!r.dmEnabled) return "Solo se contesta en publico.";
   if (!r.enabled) {
-    return `Activado, pero con las respuestas automaticas de ${nombre} desactivadas tampoco se envia.`;
+    return `No se envia: ${nombre} esta apagado.`;
   }
-  if (!r.enviaDm) return "Activado, pero hoy no hay nada que conteste solo en esta red.";
-  return "Activado: un mensaje por persona y publicacion, ademas de la respuesta publica.";
+  if (!r.enviaDm) return "Hoy nada contesta solo aqui.";
+  return "Uno por persona y publicacion.";
 }
 
 function mensajeDeExito(r: RespuestasDeLaRed) {

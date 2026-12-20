@@ -88,7 +88,7 @@ export default async function PlataformaPage() {
           Hola, {saludo} 👋
         </h1>
         <p className="mt-1.5 text-[15px] text-[var(--sa-text-secondary)]">
-          Estado general de mezzi. Actividad de {mes}.
+          Estado general de fuldu. Actividad de {mes}.
         </p>
       </div>
 

@@ -55,13 +55,13 @@ const COMPROMISOS = [
     Icono: BadgeCheck,
     titulo: "API oficial de WhatsApp Business",
     texto:
-      "mezzi es un proveedor de tecnología que trabaja sobre la WhatsApp Business Platform de Meta. No usamos aplicaciones no oficiales ni automatizaciones sobre WhatsApp Web, que están prohibidas y ponen en riesgo tu número.",
+      "fuldu es un proveedor de tecnología que trabaja sobre la WhatsApp Business Platform de Meta. No usamos aplicaciones no oficiales ni automatizaciones sobre WhatsApp Web, que están prohibidas y ponen en riesgo tu número.",
   },
   {
     Icono: KeyRound,
     titulo: "Tu cuenta sigue siendo tuya",
     texto:
-      "La cuenta de WhatsApp Business y el número se registran a nombre de tu empresa, en tu propio portafolio comercial de Meta. mezzi actúa con el permiso que tú concedes y lo puedes retirar cuando quieras.",
+      "La cuenta de WhatsApp Business y el número se registran a nombre de tu empresa, en tu propio portafolio comercial de Meta. fuldu actúa con el permiso que tú concedes y lo puedes retirar cuando quieras.",
   },
   {
     Icono: ShieldCheck,

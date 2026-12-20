@@ -16,6 +16,7 @@ describe("el catalogo de modulos", () => {
     // Escritos a mano a proposito: si alguien anade uno al tipo y se olvida del
     // catalogo, esta prueba es la que lo dice.
     const todos: ProductModule[] = [
+      "ANALYTICS",
       "PQRS",
       "VACANCIES",
       "AGENDA",
