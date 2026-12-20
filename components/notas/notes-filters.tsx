@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { Tag } from "@/types";
 
 /**
- * Los filtros de las notas: etiquetas y rango de fechas.
+ * Los filtros de las notas: desde cuando y etiquetas.
  *
  * Escriben en la URL y dejan que la pagina se vuelva a pedir al servidor, el
  * mismo camino que los filtros del registro. No es un rodeo: filtrar aqui
@@ -55,47 +55,37 @@ export function NotesFilters({ tags }: { tags: Tag[] }) {
   }
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-3 sm:p-4",
-        pendiente && "opacity-60",
-      )}
-    >
-      <Campo etiqueta="Etiquetas">
-        <SelectorDeEtiquetas
-          tags={tags}
-          elegidas={elegidas}
-          onChange={(siguientes) => aplicar({}, siguientes)}
-        />
-      </Campo>
+    <div className={cn("flex flex-wrap items-center gap-2", pendiente && "opacity-60")}>
+      <div role="group" aria-label="Desde cuando" className="flex gap-1">
+        {PERIODOS.map((p) => {
+          const inicio = p.dias === null ? "" : haceDias(p.dias);
+          const activo = !hasta && desde === inicio;
+          return (
+            <button
+              key={p.label}
+              type="button"
+              aria-pressed={activo}
+              onClick={() => aplicar({ from: inicio, to: "" })}
+              className={cn(
+                "h-9 rounded-full px-3.5 text-[13px] transition-colors",
+                activo ? "bg-foreground/[0.08] font-medium" : "text-muted-foreground hover:bg-foreground/5",
+              )}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
 
-      <Campo etiqueta="Desde">
-        <input
-          type="date"
-          value={desde}
-          // El maximo es el otro extremo: el propio campo impide elegir un
-          // rango al reves, antes de que el servidor tenga que rechazarlo.
-          max={hasta || undefined}
-          onChange={(e) => aplicar({ from: e.target.value })}
-          className={ESTILO_CONTROL}
-        />
-      </Campo>
-
-      <Campo etiqueta="Hasta">
-        <input
-          type="date"
-          value={hasta}
-          min={desde || undefined}
-          onChange={(e) => aplicar({ to: e.target.value })}
-          className={ESTILO_CONTROL}
-        />
-      </Campo>
+      <div className="ml-auto w-48">
+        <SelectorDeEtiquetas tags={tags} elegidas={elegidas} onChange={(siguientes) => aplicar({}, siguientes)} />
+      </div>
 
       {hayFiltros && (
         <button
           type="button"
           onClick={() => aplicar({ from: "", to: "" }, [])}
-          className="mb-0.5 flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[13px] text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
         >
           <X className="size-3.5" aria-hidden />
           Quitar filtros
@@ -103,6 +93,22 @@ export function NotesFilters({ tags }: { tags: Tag[] }) {
       )}
     </div>
   );
+}
+
+/** Los atajos de fecha. "7 dias" cuenta hoy y los seis anteriores. */
+const PERIODOS = [
+  { label: "Hoy", dias: 0 },
+  { label: "7 días", dias: 6 },
+  { label: "30 días", dias: 29 },
+  { label: "Todo", dias: null },
+];
+
+/** La fecha local, en el formato que viaja en la URL (aaaa-mm-dd). */
+export function haceDias(dias: number) {
+  const f = new Date();
+  f.setDate(f.getDate() - dias);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  return `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}`;
 }
 
 /**
@@ -147,7 +153,7 @@ function SelectorDeEtiquetas({
   const puestas = new Set(elegidas);
   const resumen =
     elegidas.length === 0
-      ? "Todas"
+      ? "Etiquetas"
       : elegidas.length === 1
         ? (tags.find((t) => t.id === elegidas[0])?.name ?? "1 etiqueta")
         : `${elegidas.length} etiquetas`;
@@ -211,15 +217,4 @@ function SelectorDeEtiquetas({
 }
 
 const ESTILO_CONTROL =
-  "h-9 w-full rounded-lg border border-border bg-background px-2.5 text-[13px] text-foreground outline-none transition-colors focus-visible:border-ring disabled:opacity-50";
-
-function Campo({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
-  return (
-    <label className="min-w-0 flex-1 basis-40 space-y-1">
-      <span className="block text-[11px] uppercase tracking-[0.06em] text-subtle">
-        {etiqueta}
-      </span>
-      {children}
-    </label>
-  );
-}
+  "h-9 w-full rounded-full border border-foreground/10 bg-transparent px-3.5 text-[13px] text-foreground outline-none transition-colors focus-visible:border-ring disabled:opacity-50";

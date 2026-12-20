@@ -126,7 +126,7 @@ describe("lo que se ensena al cargar", () => {
     pintar();
 
     expect(screen.getByText(/tras 1 h sin respuesta del cliente y el cierre llega a los 24 h/)).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: /Ajustes > Conversaciones/ })[0].getAttribute("href")).toBe(
+    expect(screen.getAllByRole("link", { name: /Ajustes de la bandeja > Automático/ })[0].getAttribute("href")).toBe(
       "/ajustes/conversaciones",
     );
   });

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 
 import {
   BackendError,
-  saveCategory,
   saveIdentity,
   uploadFile,
 } from "@/lib/api";
@@ -21,7 +20,8 @@ const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 /**
- * Guarda identidad y rubro desde Ajustes, sin redirigir al asistente.
+ * Guarda la identidad desde Ajustes, sin redirigir al asistente. El rubro y los
+ * modulos no se tocan aqui aunque vengan en el formulario: son del super admin.
  *
  * El logo se manda siempre: si el campo llega vacio, el backend lo interpreta
  * como "sin logo" y pisa el que ya estaba. Por eso, si no hay archivo nuevo,
@@ -34,7 +34,6 @@ export async function saveNegocioAction(
   const legalType = String(formData.get("legalType") ?? "");
   const taxId = String(formData.get("taxId") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
-  const category = String(formData.get("category") ?? "");
   const logo = formData.get("logo");
   const existingKey = String(formData.get("logoKey") ?? "").trim();
 
@@ -44,7 +43,6 @@ export async function saveNegocioAction(
   }
   if (taxId.length < 5) fieldErrors.taxId = "Escribe el numero completo";
   if (!name) fieldErrors.name = "Obligatorio";
-  if (!category) fieldErrors.category = "Elige a que se dedica tu negocio";
 
   if (logo instanceof File && logo.size > 0) {
     if (!LOGO_TYPES.includes(logo.type)) {
@@ -62,7 +60,6 @@ export async function saveNegocioAction(
       logoKey = (await uploadFile(logo)).key;
     }
     await saveIdentity({ legalType, taxId, name, logoKey });
-    await saveCategory(category, formData.getAll("modules").map(String));
   } catch (e) {
     if (e instanceof BackendError && /archivo|tipo|file|vacio/i.test(e.message)) {
       return { fieldErrors: { logo: e.message } };

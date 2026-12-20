@@ -26,6 +26,7 @@ export function NuevoAgente({
   actions,
   herramientas = null,
   canalInicial,
+  plantilla = null,
 }: {
   businessId: string;
   businessName: string;
@@ -38,10 +39,12 @@ export function NuevoAgente({
   herramientas?: AgentTools | null;
   /** Viene de Cuentas (?canal=INSTAGRAM): el formulario arranca con el canal puesto. */
   canalInicial: AgentChannel | null;
+  /** Elegida en Agentes > Plantillas: el formulario arranca con ella. */
+  plantilla?: AgentDraft | null;
 }) {
   const router = useRouter();
   const [channel, setChannel] = useState<AgentChannel | "">(canalInicial ?? "");
-  const [borrador, setBorrador] = useState<AgentDraft | null>(null);
+  const [borrador, setBorrador] = useState<AgentDraft | null>(plantilla);
   const [pedirALaIa, setPedirALaIa] = useState(false);
   // Un estado por herramienta, aqui arriba: lo comparten el formulario (que las
   // manda al crear) y la lista de la izquierda (que dice que puede hacer).
@@ -130,8 +133,9 @@ export function NuevoAgente({
       <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
         {borrador && (
           <p className="mb-4 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs">
-            Este es el borrador que armo la IA. Revisalo -sobre todo lo que promete- y guardalo
-            cuando este a tu gusto.
+            {borrador === plantilla
+              ? "Empezaste con una plantilla. Cambia lo que quieras y guardala cuando este a tu gusto."
+              : "Este es el borrador que armo la IA. Revisalo -sobre todo lo que promete- y guardalo cuando este a tu gusto."}
           </p>
         )}
         <AgentForm

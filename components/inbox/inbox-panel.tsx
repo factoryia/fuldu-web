@@ -2,16 +2,18 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Inbox } from "lucide-react";
+import Link from "next/link";
+import { Archive, ChevronLeft, Inbox } from "lucide-react";
 
 import { ConversationRow } from "./conversation-row";
-import { InboxFilters, matchesFilter, resolverFiltro, TODAS, valorDeFiltro } from "./inbox-filters";
+import { InboxFilters, matchesFilter, resolverFiltro, valorDeFiltro } from "./inbox-filters";
 import { InboxSelectBar } from "./inbox-select-bar";
+import { INBOX_SELECCIONAR } from "./menu-de-bandeja";
 import { INBOX_LEIDO, anotarLeida, leidasEnEstaPestana } from "./mark-read";
 import { comoSeLee, NumberFilter, type NumeroDelNegocio } from "./number-filter";
 import { useInboxPage, type CargarPagina } from "./use-inbox-page";
 import { conversationCanal, INBOX_CANALES, mismoCanal, type InboxCanal } from "@/lib/cuentas";
-import { estadoDe, inboxHref } from "@/lib/inbox-nav";
+import { ARCHIVADAS, estadoDe, inboxHref, inboxListHref } from "@/lib/inbox-nav";
 import { agenteContestaEnElChat, SIN_AGENTES, type AgentesDeLaBandeja } from "@/lib/inbox-agente";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -197,7 +199,14 @@ export function InboxPanel({
             : c;
         });
 
+  // "No leídos", como en la app. El chat abierto no desaparece al leerlo.
+  const [soloNoLeidos, setSoloNoLeidos] = useState(false);
+  const [eligiendo, setEligiendo] = useState(false);
+  const rutaActual = usePathname();
+  const sinLeer = bandeja.counts?.sinLeer ?? hilos.filter(noLeido).length;
+
   const enPantalla = hilos
+    .filter((c) => !soloNoLeidos || noLeido(c) || rutaActual === `/inbox/${c.id}`)
     .filter((c) => matchesFilter(c, activo, estado))
     .filter((c) => !canal || mismoCanal(conversationCanal(c), canal))
     .filter(
@@ -252,30 +261,9 @@ export function InboxPanel({
   // version vieja, con la burbuja, al abrir el chat y al pulsar "Leido".
   // Juntar dos listas de decenas de hilos no cuesta nada en cada render.
   const visibles =
-    termino.length < 3 || delServidor.length === 0
+    soloNoLeidos || termino.length < 3 || delServidor.length === 0
       ? enPantalla
       : [...enPantalla, ...delServidor.filter((c) => !enPantalla.some((e) => e.id === c.id))];
-
-  const delCanal = hilos.filter((c) => !canal || mismoCanal(conversationCanal(c), canal));
-
-  /*
-    La insignia de "Todos" cuenta la bandeja entera y no lo ya filtrado: es lo
-    que se veria al pulsarlo. La cuenta el servidor -del negocio, o del numero
-    elegido-, que es el unico que ve mas alla de la pagina cargada.
-
-    Con un tipo de canal elegido (correo, Instagram...) ese conteo no sirve:
-    ese filtro solo existe en pantalla, asi que se cuenta aqui sobre la pagina.
-    Y si ademas hay una etiqueta puesta, la lista cargada son SOLO los hilos de
-    esa etiqueta: contar ahi daria el numero del filtro disfrazado de total, asi
-    que no se ensena numero. Mejor sin insignia que con una que cuenta otra cosa.
-  */
-  const total = canal
-    ? etiqueta
-      ? undefined
-      : delCanal.filter((c) => matchesFilter(c, TODAS, estado)).length
-    : archivadas
-      ? bandeja.counts?.archivadas
-      : bandeja.counts?.todas;
 
   const router = useRouter();
   const pathname = usePathname();
@@ -405,6 +393,18 @@ export function InboxPanel({
   const { hasMore: hayMas, cargandoMas, cargarMas } = bandeja;
 
   useEffect(() => {
+    const empezar = () => setEligiendo(true);
+    window.addEventListener(INBOX_SELECCIONAR, empezar);
+    return () => window.removeEventListener(INBOX_SELECCIONAR, empezar);
+  }, []);
+
+  // El servidor no filtra por no leidos: se piden paginas hasta tenerlos.
+  const noLeidosCargados = hilos.filter(noLeido).length;
+  useEffect(() => {
+    if (soloNoLeidos && hayMas && !cargandoMas && noLeidosCargados < sinLeer) void cargarMas();
+  }, [soloNoLeidos, hayMas, cargandoMas, noLeidosCargados, sinLeer, cargarMas]);
+
+  useEffect(() => {
     const nodo = sentinel.current;
     if (!nodo || !hayMas) return;
     const observador = new IntersectionObserver(
@@ -419,12 +419,12 @@ export function InboxPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="space-y-2 px-5 pb-3">
+      <div className="space-y-2 px-3 pb-2.5">
         <InboxFilters
           active={activo}
           estado={estado}
           etiquetas={etiquetas}
-          total={total}
+          noLeidos={{ activo: soloNoLeidos, cuantos: sinLeer, cambiar: setSoloNoLeidos }}
           query={q || undefined}
           canal={canal}
           numero={numero}
@@ -441,7 +441,27 @@ export function InboxPanel({
         />
       </div>
 
-      {visibles.length > 0 && (
+      {/* Archivados: la primera fila de la lista, y su salida cuando se esta dentro. */}
+      {(archivadas || (activo.tipo === "todas" && !q && (bandeja.counts?.archivadas ?? 0) > 0)) && (
+        <Link
+          href={inboxListHref({ estado: archivadas ? undefined : ARCHIVADAS, canal })}
+          className="mx-2 mb-0.5 flex h-9 shrink-0 items-center gap-3.5 rounded-[10px] px-2.5 text-[13px] transition-colors hover:bg-foreground/5"
+        >
+          <span className="flex w-10 justify-center">
+            {archivadas ? (
+              <ChevronLeft className="size-4" aria-hidden />
+            ) : (
+              <Archive className="size-4" strokeWidth={1.4} aria-hidden />
+            )}
+          </span>
+          <span className="flex-1">{archivadas ? "Volver a los chats" : "Archivados"}</span>
+          {!archivadas && (
+            <span className="text-[11px] tabular-nums text-muted-foreground">{bandeja.counts?.archivadas}</span>
+          )}
+        </Link>
+      )}
+
+      {(eligiendo || selected.size > 0 || error || bandeja.error) && (
         <InboxSelectBar
           selectedCount={selected.size}
           allSelected={allSelected}
@@ -455,6 +475,10 @@ export function InboxPanel({
           onMarkSelected={() => marcar(unreadSelected.map((c) => c.id))}
           onMarkAll={() => marcar(unreadVisibles.map((c) => c.id))}
           onDelete={eliminar}
+          onCancel={() => {
+            setEligiendo(false);
+            setSelected(new Set());
+          }}
         />
       )}
 
@@ -479,6 +503,8 @@ export function InboxPanel({
                   ? activo.tipo === "etiqueta"
                     ? `Sin ${activo.nombre} archivadas`
                     : "Sin conversaciones archivadas"
+                : soloNoLeidos
+                  ? "Nada por aquí"
                 : activo.tipo === "etiqueta"
                   ? `Sin ${activo.nombre}`
                   : numero
@@ -531,7 +557,7 @@ export function InboxPanel({
                 aiActive={agenteContestaEnElChat(c, agentes)}
                 selected={selected.has(c.id)}
                 onToggle={toggle}
-                modoSeleccion={selected.size > 0}
+                modoSeleccion={eligiendo || selected.size > 0}
               />
             ))}
           </ul>

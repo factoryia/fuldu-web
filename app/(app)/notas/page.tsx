@@ -95,7 +95,7 @@ export default async function NotasPage({
             <EmptyState
               icon={SearchX}
               title="No encontramos notas con estos filtros"
-              description="Prueba con un rango de fechas mas amplio, u otra etiqueta."
+              description="Prueba con Todo, u otra etiqueta."
             />
           </div>
         ) : (

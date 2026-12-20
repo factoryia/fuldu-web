@@ -2,28 +2,19 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import {
-  Briefcase,
   Building2,
-  GraduationCap,
-  HeartPulse,
-  Home,
   ImagePlus,
-  MoreHorizontal,
-  ShoppingBag,
   User,
-  UtensilsCrossed,
   X,
 } from "lucide-react";
 
 import { saveNegocioAction, type NegocioState } from "@/lib/actions/negocio";
-import { ModulePicker } from "@/components/negocio/module-picker";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { modulesForCategory, type ProductModule } from "@/lib/modulos";
 import { cn } from "@/lib/utils";
-import { PLAN_LABEL, type BusinessCategory, type LegalType, type Setup } from "@/types";
+import { PLAN_LABEL, type LegalType, type Setup } from "@/types";
 
 const initial: NegocioState = {};
 
@@ -32,28 +23,16 @@ const TITULAR = [
   { value: "COMPANY" as const, label: "Empresa", icon: Building2 },
 ];
 
-const RUBROS = [
-  { value: "RESTAURANT" as const, label: "Restaurante", icon: UtensilsCrossed },
-  { value: "RETAIL" as const, label: "Tienda o comercio", icon: ShoppingBag },
-  { value: "HEALTH" as const, label: "Salud y bienestar", icon: HeartPulse },
-  { value: "SERVICES" as const, label: "Servicios", icon: Briefcase },
-  { value: "EDUCATION" as const, label: "Educacion", icon: GraduationCap },
-  { value: "REAL_ESTATE" as const, label: "Inmobiliaria", icon: Home },
-  { value: "OTHER" as const, label: "Otro", icon: MoreHorizontal },
-];
-
 /**
- * Identidad y rubro del negocio, editables despues del asistente.
+ * Identidad del negocio, editable despues del asistente.
  *
- * El plan se muestra y no se cambia aqui: es una decision comercial, no un
+ * El rubro y los modulos se escogen al crear la cuenta; despues los habilita el
+ * super admin. El plan se muestra y no se cambia aqui: es una decision comercial, no un
  * dato de perfil. WhatsApp y el resto de canales viven en Cuentas.
  */
 export function NegocioForm({ setup }: { setup: Setup }) {
   const [state, formAction, pending] = useActionState(saveNegocioAction, initial);
   const [legalType, setLegalType] = useState<LegalType | null>(setup.legalType);
-  const [category, setCategory] = useState<BusinessCategory | null>(setup.category);
-  const [modules, setModules] = useState<ProductModule[]>(setup.modules ?? []);
-
   const esEmpresa = legalType === "COMPANY";
 
   /**
@@ -102,9 +81,9 @@ export function NegocioForm({ setup }: { setup: Setup }) {
                   <label
                     key={value}
                     className={cn(
-                      "flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors",
+                      "flex min-h-[78px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border px-3 text-[13px] transition-colors",
                       selected
-                        ? "border-primary bg-primary/10 font-medium text-foreground"
+                        ? "border-[#3988e5] bg-[#3988e5]/10 text-[#3988e5]"
                         : "border-border text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                     )}
                   >
@@ -116,7 +95,7 @@ export function NegocioForm({ setup }: { setup: Setup }) {
                       onChange={() => setLegalType(value)}
                       className="sr-only"
                     />
-                    <Icon className="size-4 shrink-0" aria-hidden />
+                    <Icon className="size-5 shrink-0" strokeWidth={1.4} aria-hidden />
                     {label}
                   </label>
                 );
@@ -152,67 +131,6 @@ export function NegocioForm({ setup }: { setup: Setup }) {
               />
             </Field>
           </div>
-        </fieldset>
-      </section>
-
-      <section className="rounded-xl border border-border bg-card">
-        <header className="border-b border-border p-4 sm:p-6">
-          <h2 className="text-sm font-medium">Rubro</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            A que se dedica el negocio. Al cambiarlo se sugieren los modulos
-            de ese oficio; abajo puedes marcar o quitar.
-          </p>
-        </header>
-
-        <fieldset disabled={pending} className="space-y-2 p-4 sm:p-6">
-          <legend className="sr-only">Rubro del negocio</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Rubro">
-            {RUBROS.map(({ value, label, icon: Icon }) => {
-              const selected = category === value;
-              return (
-                <label
-                  key={value}
-                  className={cn(
-                    "flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors",
-                    selected
-                      ? "border-primary bg-primary/10 font-medium text-foreground"
-                      : "border-border text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="category"
-                    value={value}
-                    checked={selected}
-                    onChange={() => {
-                      setCategory(value);
-                      setModules(modulesForCategory(value));
-                    }}
-                    className="sr-only"
-                  />
-                  <Icon className="size-4 shrink-0" aria-hidden />
-                  <span className="truncate">{label}</span>
-                </label>
-              );
-            })}
-          </div>
-          {state.fieldErrors?.category && (
-            <p className="text-xs text-destructive">{state.fieldErrors.category}</p>
-          )}
-        </fieldset>
-      </section>
-
-      <section className="rounded-xl border border-border bg-card">
-        <header className="border-b border-border p-4 sm:p-6">
-          <h2 className="text-sm font-medium">Modulos</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Que ves en el menu. Un restaurante suele llevar PQRS y vacantes; un
-            desarrollador, no. Chats, agentes y plantillas se quedan siempre.
-          </p>
-        </header>
-        <fieldset disabled={pending} className="p-4 sm:p-6">
-          <legend className="sr-only">Modulos del negocio</legend>
-          <ModulePicker selected={modules} onChange={setModules} disabled={pending} />
         </fieldset>
       </section>
 

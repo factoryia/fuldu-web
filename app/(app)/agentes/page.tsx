@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Bot, MessagesSquare } from "lucide-react";
+import { Bot } from "lucide-react";
 
 import {
   getAutoClose,
@@ -12,12 +11,11 @@ import { getAccess, requirePage } from "@/lib/access";
 import { can } from "@/lib/permissions";
 import { getUser } from "@/lib/session";
 import { withValidSession } from "@/lib/session-guard";
-import { PageHeader } from "@/components/layout/page-header";
 import { PageContainer } from "@/components/layout/page-container";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AgentCard } from "@/components/agentes/agent-card";
-import { NewAgent } from "@/components/agentes/new-agent";
+import { AgentesVista } from "@/components/agentes/agentes-vista";
 
 export const metadata = { title: "Agentes" };
 
@@ -63,51 +61,26 @@ export default async function AgentesPage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title="Agentes"
-        description="Asistentes que responden a tus clientes usando la informacion de tu negocio."
-        action={
-          puedeCrear || puedeEditar ? (
-            <div className="flex flex-wrap gap-2">
-              {puedeEditar && agents.length > 0 && (
-                <Link
-                  href="/agentes/chat-de-prueba"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
-                >
-                  <MessagesSquare className="size-4" aria-hidden />
-                  Chat de prueba
-                </Link>
-              )}
-              {puedeCrear && <NewAgent />}
-            </div>
+      <AgentesVista
+        puedeCrear={puedeCrear}
+        puedeProbar={puedeEditar && agents.length > 0}
+        aviso={
+          agents.length > 0 && !conConocimiento ? (
+            <Alert variant="info">
+              Todavia no tienes conocimiento cargado. Tus agentes responderan de forma generica
+              hasta que subas documentos en Conocimiento.
+            </Alert>
           ) : undefined
         }
-      />
-
-      {agents.length > 0 && !conConocimiento && (
-        <Alert variant="info" className="mb-6">
-          Todavia no tienes conocimiento cargado. Tus agentes responderan de forma generica
-          hasta que subas documentos en Conocimiento.
-        </Alert>
-      )}
-
-      {agents.length === 0 ? (
-        <div className="mx-auto max-w-md">
-          <EmptyState
-            icon={Bot}
-            title="Todavia no tienes agentes"
-            description={
-              puedeCrear
-                ? "Pulsa Nuevo agente. Mira que puede hacer, cuentale el encargo —o pega lo que ya te escribio ChatGPT— y revisas el manual antes de guardarlo."
-                : "El dueno del negocio aun no ha creado ninguno."
-            }
-          />
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {agents.map((a) => (
+        agentes={agents.map((a) => ({
+          id: a.id,
+          nombre: a.name,
+          detalle: a.role || "Agente de la empresa",
+          temas: a.topics ?? "",
+          estado: !a.enabled ? "Apagado" : a.autoReply ? "Responde solo" : "Solo sugiere",
+          activo: a.enabled && a.autoReply,
+          ficha: (
             <AgentCard
-              key={a.id}
               businessId={businessId}
               agent={a}
               followUps={seguimientos?.find((s) => s.agentId === a.id) ?? null}
@@ -128,9 +101,9 @@ export default async function AgentesPage() {
               dataCatalog={datos?.catalog ?? []}
               dataSuggestions={datos?.suggestions ?? []}
             />
-          ))}
-        </div>
-      )}
+          ),
+        }))}
+      />
     </PageContainer>
   );
 }

@@ -21,7 +21,14 @@ export function DropdownMenu({
   "aria-label": ariaLabel,
 }: {
   trigger?: React.ReactNode;
-  items: { label: string; onClick?: () => void; destructive?: boolean; href?: string }[];
+  items: {
+    label: string;
+    /** Ruta de un logo que acompaña al nombre, como el del canal. */
+    logo?: string;
+    onClick?: () => void;
+    destructive?: boolean;
+    href?: string;
+  }[];
   align?: "start" | "end";
   className?: string;
   triggerClassName?: string;
@@ -110,7 +117,7 @@ export function DropdownMenu({
               type="button"
               role="menuitem"
               className={cn(
-                "flex w-full px-3 py-2 text-left text-sm transition-colors hover:bg-accent",
+                "flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors hover:bg-accent",
                 item.destructive && "text-destructive",
               )}
               onClick={() => {
@@ -118,6 +125,10 @@ export function DropdownMenu({
                 setOpen(false);
               }}
             >
+              {item.logo && (
+                // eslint-disable-next-line @next/next/no-img-element -- logo estático local
+                <img src={item.logo} alt="" className="size-4 shrink-0 object-contain" />
+              )}
               {item.label}
             </button>
           ))}

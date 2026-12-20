@@ -76,6 +76,8 @@ export function esRutaAbierta(pathname: string, env: string | undefined = proces
     pathname === "/" ||
     PAGINAS_DEL_SITIO.includes(pathname) ||
     pathname.startsWith("/assets/") ||
+    // Los estilos de la portada de fuldu (public/fuldu/).
+    pathname.startsWith("/fuldu/") ||
     OPEN_PATHS.some((p) => pathname.startsWith(p)) ||
     // Demos de desarrollo con datos de prueba (app/dev); en produccion ni existen.
     (env !== "production" && pathname.startsWith("/dev/"))

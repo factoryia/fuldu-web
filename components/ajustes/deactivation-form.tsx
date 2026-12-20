@@ -92,14 +92,9 @@ export function DeactivationForm({
           </div>
 
           <Alert variant="info">
-            No se borra nada. La conversacion, sus mensajes y sus etiquetas siguen ahi, y{" "}
-            <strong>vuelve sola a la bandeja</strong> en cuanto ese cliente escriba de
-            nuevo —o en cuanto le escribas tu—, con todo su historial. Nunca se esconde un
-            chat en el que el cliente escribio mas de una vez, ni uno que lleve una
-            persona, ni uno con un seguimiento apuntado, una cita por delante o una
-            etiqueta de <strong>No archivar</strong>. Tampoco uno en el que el cliente
-            escribio y <strong>nadie alcanzo a contestarle</strong>: ese no se fue, sigue
-            esperando, y tiene que verse.
+            No se borra nada: si el cliente vuelve a escribir, el chat regresa con todo su
+            historial. Nunca se esconde uno que espere tu respuesta, que lleve una persona o que
+            tenga una cita o un seguimiento pendiente.
           </Alert>
         </div>
       </section>

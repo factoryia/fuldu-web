@@ -23,6 +23,7 @@ import { getUser } from "@/lib/session";
 import { withValidSession } from "@/lib/session-guard";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageContainer } from "@/components/layout/page-container";
+import { CabeceraDeBandeja } from "@/components/canales/pestanas";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CambiarCuenta } from "@/components/plantillas/cambiar-cuenta";
@@ -102,6 +103,11 @@ export default async function TemplatesPage({
   if (!account) {
     return (
       <PageContainer>
+        <CabeceraDeBandeja
+          activa="plantillas"
+          plantillas
+          automatico={can(acceso, "GET_AJUSTES_CONVERSACIONES")}
+        />
         <PageHeader
           title="Plantillas"
           description="Los mensajes con los que puedes escribir primero a un cliente."
@@ -155,6 +161,11 @@ export default async function TemplatesPage({
 
   return (
     <PageContainer>
+      <CabeceraDeBandeja
+          activa="plantillas"
+          plantillas
+          automatico={can(acceso, "GET_AJUSTES_CONVERSACIONES")}
+        />
       <PageHeader
         title="Plantillas"
         description="Los mensajes con los que puedes escribir primero a un cliente o retomar una conversacion pasadas 24 horas."

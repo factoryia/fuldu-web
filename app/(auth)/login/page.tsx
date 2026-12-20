@@ -27,7 +27,7 @@ export default async function LoginPage({
   return (
     <AuthScreen
       title="Hola de nuevo"
-      lead="Introduce tus datos para entrar."
+      lead="Tus agentes responden, venden y te avisan, día y noche."
       notice={
         error ? (
           <Alert variant="error" className="rounded-[var(--auth-r-field)] bg-auth-card">
@@ -57,7 +57,7 @@ export default async function LoginPage({
         </>
       }
     >
-      <LoginForm reto={reto}>
+      <LoginForm reto={reto} hayProveedores>
         <SocialAuth />
       </LoginForm>
     </AuthScreen>
@@ -76,7 +76,7 @@ export default async function LoginPage({
 function motivo(codigo: string): string {
   switch (codigo) {
     case "sin_cuenta":
-      return "Ese correo no tiene cuenta en mezzi. Pidele a alguien de tu negocio que te invite.";
+      return "Ese correo no tiene cuenta en fuldu. Pidele a alguien de tu negocio que te invite.";
     case "cancelado":
       return "No se completo el acceso. Puedes intentarlo otra vez.";
     case "sin_configurar":

@@ -18,13 +18,13 @@ export default function InboxPage() {
         width={200}
         height={200}
         priority
-        className="mb-6 size-40 object-contain dark:mix-blend-screen sm:size-48"
+        className="mb-5 size-28 object-contain"
       />
       <h1 className="max-w-sm text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-        Aun no tienes una conversacion abierta
+        Elige una conversación
       </h1>
       <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-        Elige un chat de la lista para empezar a atender.
+        Escoge un chat de la lista para empezar a atender.
       </p>
     </div>
   );

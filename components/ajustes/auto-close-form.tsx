@@ -63,10 +63,9 @@ export function AutoCloseForm({
               className="mt-0.5 size-4 shrink-0 accent-primary"
             />
             <span>
-              <span className="block text-sm">Activar seguimiento por inactividad</span>
+              <span className="block text-sm">Preguntar y despedirse cuando el cliente se queda callado</span>
               <span className="block text-xs text-muted-foreground">
-                El tiempo se cuenta desde el ultimo mensaje del cliente o la ultima vez que
-                alguien del equipo le contesto. Si vuelve a escribir, el conteo empieza de nuevo.
+                El reloj empieza en el último mensaje del cliente o en tu última respuesta.
               </span>
             </span>
           </label>
@@ -94,10 +93,9 @@ export function AutoCloseForm({
               <input type="hidden" name="archiveAutomatically" value="on" />
             )}
             <span>
-              <span className="block text-sm">Archivar el chat automaticamente</span>
+              <span className="block text-sm">Pasar el chat a Archivados al terminar</span>
               <span className="block text-xs text-muted-foreground">
-                Al cumplirse el tiempo de cierre, o cuando el cliente se despide. Apagado, solo
-                se pregunta «¿sigues ahi?» y a Archivados llega unicamente lo que archives tu.
+                Si lo apagas, solo se le pregunta «¿sigues ahí?» y el chat se queda en la bandeja.
               </span>
             </span>
           </label>
@@ -141,16 +139,14 @@ export function AutoCloseForm({
           <div className="border-t border-border pt-5">
             <h3 className="text-sm font-medium">Cuando tu contestas desde el celular</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Si respondes desde la app de WhatsApp Business, el agente se aparta para no
-              escribir encima de ti. Esto no depende del interruptor de arriba: pasa
-              siempre.
+              Si respondes desde WhatsApp en tu celular, el asistente se hace a un lado para no hablar encima de ti. Esto pasa siempre.
             </p>
 
             <div className="mt-4 max-w-xs">
               <Field
-                label="El agente calla durante"
+                label="El asistente espera"
                 htmlFor="botPauseMinutes"
-                hint="Minutos desde tu ultima respuesta. Pasado ese rato, si nadie sigue, el agente retoma. Con 0, al contestar se apaga el agente en ese chat y no vuelve solo (salvo que la retoma del agente de ese canal este encendida)."
+                hint="Minutos desde tu última respuesta. Con 0, no vuelve solo en ese chat."
                 error={state.fieldErrors?.botPauseMinutes}
               >
                 <Input
@@ -166,9 +162,7 @@ export function AutoCloseForm({
           </div>
 
           <Alert variant="info">
-            Solo se cierran las conversaciones que <strong>no lleva una persona</strong> y en
-            las que el ultimo mensaje fue nuestro. Si el cliente escribio y nadie le
-            contesto, no se cierra: esta esperando respuesta.
+            Nunca se cierra un chat que lleve una persona, ni uno donde el cliente esté esperando tu respuesta.
           </Alert>
         </div>
       </section>

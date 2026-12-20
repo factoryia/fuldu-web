@@ -44,7 +44,7 @@ export function AparienciaForm({
   const [color, setColor] = useState((accentColor ?? DEFAULT_ACCENT).toLowerCase());
   const [nombre, setNombre] = useState(displayName ?? "");
   const [theme, setTheme] = useState<ThemeChoice>("system");
-  const [font, setFont] = useState<UiFont>("geist");
+  const [font, setFont] = useState<UiFont>("jakarta");
   const [size, setSize] = useState<UiFontSize>("base");
 
   useActionToast(state, "Guardado. El panel ya usa esta apariencia.");
@@ -63,7 +63,7 @@ export function AparienciaForm({
   const restablecer = () => {
     resetChrome();
     setTheme("system");
-    setFont("geist");
+    setFont("jakarta");
     setSize("base");
     setColor(DEFAULT_ACCENT);
     setNombre("");

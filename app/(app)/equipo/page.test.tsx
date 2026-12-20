@@ -13,6 +13,7 @@ let usuario: Session | null = null;
 let acceso: Access = { role: null, permissions: [] };
 const leerPermisos = vi.fn();
 
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("@/lib/session", () => ({ getUser: async () => usuario }));
 vi.mock("@/lib/access", () => ({
   getAccess: async () => acceso,

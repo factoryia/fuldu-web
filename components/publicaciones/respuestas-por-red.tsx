@@ -53,8 +53,7 @@ export function RespuestasPorRed({
       <div>
         <h2 className="text-sm font-medium">Respuestas automaticas a comentarios</h2>
         <p className="text-xs text-muted-foreground">
-          Desactivalas en una red para que sus comentarios queden solo para una persona. Las respuestas
-          manuales siguen funcionando.
+          Apagalas en una red si quieres contestar tu mismo.
         </p>
       </div>
       <ul className="flex flex-col divide-y divide-border">
@@ -184,8 +183,7 @@ function InterruptoresDeRed({
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-medium">Mensaje privado al comentar</span>
           <span className="block text-xs text-muted-foreground">
-            Permite enviar automaticamente un mensaje privado a los usuarios que comenten tus publicaciones. Es
-            independiente del agente de mensajes privados.
+            Ademas de responder en publico, le escribe por privado a quien comento. Es independiente del agente de mensajes privados.
           </span>
           <span
             className={cn(

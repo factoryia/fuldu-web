@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { useActionState, useRef, useState, type ReactNode } from "react";
 
 import { loginAction, type LoginState } from "@/lib/actions/auth";
@@ -8,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { AuthField } from "@/components/auth/auth-field";
 import { PasswordInput } from "@/components/auth/password-input";
-import { authControl } from "@/components/auth/control";
+import { authControl, authSurface } from "@/components/auth/control";
 import { AuthButton } from "@/components/auth/auth-button";
 import { AuthCheckbox } from "@/components/auth/auth-checkbox";
 import { OtpInput } from "@/components/auth/otp-input";
@@ -31,9 +32,12 @@ const initialState: LoginState = {};
  */
 export function LoginForm({
   reto,
+  hayProveedores = false,
   children,
 }: {
   reto?: { challengeId: string; nombre?: string };
+  /** Con Google o Apple a la vista, el correo queda detras de su boton, como en la app. */
+  hayProveedores?: boolean;
   children?: ReactNode;
 }) {
   // El reto puede venir de la vuelta de Google o Apple, que no pasa por esta
@@ -43,6 +47,10 @@ export function LoginForm({
     reto ? { challengeId: reto.challengeId, nombre: reto.nombre } : initialState,
   );
 
+  const [conCorreo, setConCorreo] = useState(false);
+  // Tras un intento fallido el formulario no puede esconderse.
+  const verCorreo = !hayProveedores || conCorreo || Boolean(state.error || state.email);
+
   if (state.challengeId) {
     return <SegundoPaso state={state} formAction={formAction} pending={pending} />;
   }
@@ -50,7 +58,18 @@ export function LoginForm({
   return (
     <>
       {children}
-      <form action={formAction} className={cn("flex flex-col gap-4", children && "mt-4")}>
+      {!verCorreo && (
+        <button
+          type="button"
+          onClick={() => setConCorreo(true)}
+          className={cn(authSurface, "mt-3 flex w-full items-center justify-center gap-2.5 text-[15px] font-semibold text-auth-title hover:bg-auth-title/[0.03]")}
+        >
+          <Mail className="size-5" aria-hidden />
+          Continuar con correo
+        </button>
+      )}
+      {verCorreo && (
+      <form action={formAction} className={cn("flex flex-col gap-4", hayProveedores && "mt-5")}>
         {state.error && (
           <Alert variant="error" className="rounded-[var(--auth-r-field)]">
             {state.error}
@@ -102,6 +121,7 @@ export function LoginForm({
           Entrar
         </AuthButton>
       </form>
+      )}
     </>
   );
 }
@@ -144,7 +164,7 @@ function SegundoPaso({
         {state.nombre ? `Hola, ${state.nombre}. ` : ""}
         {respaldo
           ? "Escribe uno de los codigos de respaldo que guardaste al activar el segundo paso."
-          : "Abre Google Authenticator o Microsoft Authenticator y escribe el codigo de seis digitos que sale para mezzi."}
+          : "Abre Google Authenticator o Microsoft Authenticator y escribe el codigo de seis digitos que sale para fuldu."}
       </p>
 
       {state.error && (

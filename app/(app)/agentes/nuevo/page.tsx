@@ -10,6 +10,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NuevoAgente } from "@/components/agentes/nuevo-agente";
+import { PLANTILLAS_DE_AGENTE } from "@/lib/plantillas-de-agente";
 import type { AgentChannel } from "@/types";
 
 export const metadata = { title: "Nuevo agente" };
@@ -27,7 +28,7 @@ function esCanalDeAgente(v: string | undefined): v is AgentChannel {
 export default async function NuevoAgentePage({
   searchParams,
 }: {
-  searchParams: Promise<{ canal?: string }>;
+  searchParams: Promise<{ canal?: string; plantilla?: string }>;
 }) {
   const [user, filtros] = await Promise.all([getUser(), searchParams]);
 
@@ -91,6 +92,7 @@ export default async function NuevoAgentePage({
         actions={acciones}
         herramientas={herramientas}
         canalInicial={esCanalDeAgente(filtros.canal) ? filtros.canal : null}
+        plantilla={PLANTILLAS_DE_AGENTE.find((p) => p.id === filtros.plantilla) ?? null}
       />
     </PageContainer>
   );

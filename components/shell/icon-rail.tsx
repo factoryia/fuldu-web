@@ -5,6 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
+  Blocks,
+  Briefcase,
+  Building2,
+  CornerUpRight,
+  House,
+  MapPin,
+  NotebookPen,
+  Settings2,
   BookOpen,
   Bot,
   Boxes,
@@ -32,55 +41,63 @@ import { recordarRail } from "@/lib/shell-sidebar";
 
 import { SUPERADMIN_INICIO, SUPERADMIN_NAV, seccionActiva } from "@/lib/superadmin/nav";
 import type { Role } from "@/types";
-import { esBandeja, esAdmin } from "@/lib/shell";
-import { BrandMark } from "@/components/layout/brand-mark";
+import { esBandeja, esAdmin, esAjustes } from "@/lib/shell";
 import { RAIL_ACCOUNT_LINKS, RailAccountMenu } from "./rail-account-menu";
-import { TIENDA_GET, primerAjuste, puedeAlguno } from "@/lib/pantallas";
+import { TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pantallas";
 
 /**
- * Sidebar principal con las areas del producto, contraible a solo iconos.
+ * Menu lateral, el mismo de la app de Mac: la marca arriba, las areas del
+ * producto, los modulos del negocio y abajo avisos, ajustes y la cuenta.
  *
- * Arranca abierto por defecto (216 px) y se contrae a 56 px con el boton de la
+ * Arranca abierto (220 px) y se pliega a solo iconos (64 px) con el boton de la
  * cabecera o con Ctrl+B / Cmd+B. La eleccion se recuerda en la cookie
  * `shell-sidebar` para que el primer pintado ya salga con el ancho elegido.
  *
- * Aqui van las pantallas generales: bandeja, asistente, publicaciones, tienda,
- * equipo, agenda, conocimiento, analitica. Lo que se usa DENTRO de un chat
- * (plantillas, agentes, notas) vive en el sidebar secundario, no aqui.
- *
- * Inicio vive en la marca de arriba. Tema, soporte, avisos, ajustes y salir
- * viven en la cuenta de abajo.
+ * Lo que solo sirve DENTRO de la bandeja (canales, plantillas, archivadas)
+ * vive en el sidebar secundario, no aqui.
  */
-// `soon` marca lo que todavia no tiene pantalla: se pinta apagado y no se
-// puede pulsar, en vez de llevar a un 404.
-const ARRIBA = [
+const PRINCIPALES = [
+  { href: "/inicio", label: "Inicio", icon: House },
   { href: "/inbox", label: "Bandeja", icon: MessagesSquare },
-  { href: "/asistente", label: "Asistente", icon: Bot },
+  { href: "/seguimiento", label: "Seguimiento", icon: CornerUpRight, permission: ["GET_SEGUIMIENTO"] as const },
+  { href: "/notas", label: "Notas e historial", icon: NotebookPen },
+  { href: "/agentes", label: "Agentes", icon: Bot, permission: ["GET_AGENTES"] as const },
   { href: "/publicaciones", label: "Publicaciones", icon: Images, permission: ["GET_PUBLICACIONES"] as const },
-  { href: "/admin", label: "Tienda", icon: ShoppingBag, module: "CATALOG" as const, permission: TIENDA_GET },
-  // Reservas vivia solo en el menu movil: se encendia el modulo y en
-  // escritorio no aparecia por ningun lado. El rail es donde estan los
-  // demas modulos -Tienda, Agenda-, asi que es donde tiene que estar.
-  { href: "/reservas", label: "Reservas", icon: CalendarCheck, module: "RESERVATIONS" as const, permission: ["GET_RESERVAS"] as const },
-  { href: "/eventos", label: "Eventos", icon: Ticket, module: "EVENTS" as const, permission: ["GET_EVENTOS"] as const },
-  { href: "/campanas", label: "Campañas", icon: Megaphone, module: "CAMPAIGNS" as const, permission: ["GET_CAMPANAS"] as const },
-  { href: "/stock", label: "Stock", icon: Boxes, module: "SUPPLY" as const, permission: ["GET_LIMITES_STOCK"] as const },
-  { href: "/abastecimiento", label: "Abastecimiento", icon: ClipboardList, module: "SUPPLY" as const, permission: ["GET_ABASTECIMIENTO"] as const },
-  { href: "/control", label: "Control", icon: ShieldCheck, module: "SUPPLY" as const, permission: ["GET_PEDIDOS_ABASTECIMIENTO"] as const },
-  { href: "/bodega", label: "Bodega", icon: Warehouse, module: "SUPPLY" as const, permission: ["GET_PEDIDOS_ABASTECIMIENTO"] as const },
-  { href: "/profesiogramas", label: "Profesiogramas", icon: Stethoscope, module: "PROFESIOGRAMAS" as const, permission: ["GET_PROFESIOGRAMAS", "PUT_PROFESIOGRAMAS"] as const },
   { href: "/equipo", label: "Equipo", icon: Users, permission: ["GET_EQUIPO"] as const },
   { href: "/agenda", label: "Agenda", icon: CalendarDays, module: "AGENDA" as const, permission: ["GET_AGENDA"] as const },
   { href: "/conocimiento", label: "Conocimiento", icon: BookOpen, permission: ["GET_CONOCIMIENTO"] as const },
   { href: "/analitica", label: "Analítica", icon: BarChart3, permission: ["GET_ANALITICA"] as const },
+  { href: "/ajustes/complementos", label: "Complementos", icon: Blocks },
 ] as const;
 
-const BOTON =
-  "flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-lg px-[9px] text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
+/** Lo que el negocio enciende aparte: sale bajo "Módulos" y solo si esta activo. */
+const MODULOS = [
+  { href: "/admin", label: "Tienda", icon: ShoppingBag, module: "CATALOG" as const, permission: TIENDA_GET },
+  { href: "/reservas", label: "Reservas", icon: CalendarCheck, module: "RESERVATIONS" as const, permission: ["GET_RESERVAS"] as const },
+  { href: "/pqrs", label: "PQRS", icon: ClipboardList, module: "PQRS" as const, permission: ["GET_PQRS"] as const },
+  { href: "/sedes", label: "Sedes", icon: Building2, module: "BRANCHES" as const, permission: ["GET_SEDES"] as const },
+  { href: "/vacantes", label: "Vacantes", icon: Briefcase, module: "VACANCIES" as const, permission: ["GET_VACANTES"] as const },
+  { href: "/eventos", label: "Eventos", icon: Ticket, module: "EVENTS" as const, permission: ["GET_EVENTOS"] as const },
+  { href: "/campanas", label: "Campañas", icon: Megaphone, module: "CAMPAIGNS" as const, permission: ["GET_CAMPANAS"] as const },
+  { href: "/stock", label: "Stock", icon: Boxes, module: "SUPPLY" as const, permission: ["GET_LIMITES_STOCK"] as const },
+  { href: "/abastecimiento", label: "Abastecimiento", icon: MapPin, module: "SUPPLY" as const, permission: ["GET_ABASTECIMIENTO"] as const },
+  { href: "/control", label: "Control", icon: ShieldCheck, module: "SUPPLY" as const, permission: ["GET_PEDIDOS_ABASTECIMIENTO"] as const },
+  { href: "/bodega", label: "Bodega", icon: Warehouse, module: "SUPPLY" as const, permission: ["GET_PEDIDOS_ABASTECIMIENTO"] as const },
+  { href: "/profesiogramas", label: "Profesiogramas", icon: Stethoscope, module: "PROFESIOGRAMAS" as const, permission: ["GET_PROFESIOGRAMAS", "PUT_PROFESIOGRAMAS"] as const },
+] as const;
 
-/** Tamano y trazo del rail: mas chicos y finos que el contenido del sidebar. */
+/** Las pantallas con fila propia que cuentan como bandeja para el sidebar secundario. */
+const FUERA_DE_BANDEJA = ["/agentes", "/notas", "/seguimiento", "/pqrs", "/vacantes"];
+
+type Fila = { href: string; label: string; icon: LucideIcon; contador?: number };
+
+const BOTON =
+  "flex h-9 w-full items-center gap-3 overflow-hidden rounded-full px-[13px] text-sm text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
+const ELEGIDO = "bg-foreground/[0.07] font-medium text-foreground hover:bg-foreground/[0.07]";
+
+/** Trazo fino, como los iconos de la app de Mac. */
 const ICONO = "size-[18px] shrink-0";
-const TRAZO = 1.5;
+const TRAZO = 1.4;
 
 export function IconRail({
   modules = [],
@@ -89,6 +106,7 @@ export function IconRail({
   role,
   permissions = [],
   avisosSinLeer = 0,
+  sinLeer = 0,
   userName,
   userEmail,
   contraidoInicial = false,
@@ -100,6 +118,8 @@ export function IconRail({
   permissions?: readonly string[];
   /** Cuantos avisos sin leer tiene quien esta dentro. Cero = sin punto. */
   avisosSinLeer?: number;
+  /** Chats sin leer: el numero junto a Bandeja. */
+  sinLeer?: number;
   userName: string;
   userEmail: string;
   /** Lo que dice la cookie, leida en el layout. Por defecto abierto (false). */
@@ -142,109 +162,83 @@ export function IconRail({
    */
   const superAdmin = role === "SUPER_ADMIN";
 
-  const arriba: readonly { href: string; label: string; icon: LucideIcon }[] = superAdmin
-    ? SUPERADMIN_NAV
-    : ARRIBA.filter((i) => {
-        if ("module" in i && !hasModule(modules, i.module)) return false;
-        // Cada fila con los GET que la abren: alcanza con uno (Tienda tiene
-        // nueve secciones y cualquiera de ellas da entrada a /admin).
-        if ("permission" in i && !puedeAlguno(role, permissions, i.permission)) return false;
-        return true;
-      });
+  const visible = (i: { module?: ProductModule; permission?: readonly string[]; href: string }) => {
+    if (i.module && !hasModule(modules, i.module)) return false;
+    // Cada fila con los GET que la abren: alcanza con uno.
+    if (i.permission && !puedeAlguno(role, permissions, i.permission as Parameters<typeof puedeAlguno>[2])) return false;
+    if (i.href === "/ajustes/complementos" && !puedeVerAjuste(role, permissions, i.href)) return false;
+    return true;
+  };
 
-  // Soporte, notificaciones y ajustes son del negocio. Un super admin no tiene
-  // ninguno: su menu de cuenta solo ofrece tema y salir.
+  const principales: Fila[] = superAdmin
+    ? [...SUPERADMIN_NAV]
+    : PRINCIPALES.filter(visible).map((i) =>
+        i.href === "/inbox" ? { ...i, contador: sinLeer } : i,
+      );
+  const modulos: Fila[] = superAdmin ? [] : MODULOS.filter(visible);
+
+  // Avisos y ajustes van a la vista, abajo. Soporte se queda en el menu de cuenta.
+  const rutaAjustes = superAdmin ? null : primerAjuste(role, permissions);
+  const abajo: Fila[] = superAdmin
+    ? []
+    : [
+        { href: "/notificaciones", label: "Notificaciones", icon: Bell, contador: avisosSinLeer },
+        ...(rutaAjustes ? [{ href: rutaAjustes, label: "Ajustes", icon: Settings2 }] : []),
+      ];
   const enlacesCuenta = superAdmin
     ? []
-    : RAIL_ACCOUNT_LINKS.filter((i) => {
-        if (i.href === "/ajustes") return primerAjuste(role, permissions) !== null;
-        if ("permission" in i && !puedeAlguno(role, permissions, i.permission)) return false;
-        return true;
-      }).map((i) => ({
-        href: i.href === "/ajustes" ? (primerAjuste(role, permissions) ?? i.href) : i.href,
-        label: i.label,
-        icon: i.icon,
-        avisos: i.href === "/notificaciones" ? avisosSinLeer : 0,
-      }));
+    : RAIL_ACCOUNT_LINKS.filter(
+        (i) => "permission" in i && i.href === "/ajustes/soporte" && puedeAlguno(role, permissions, i.permission),
+      ).map((i) => ({ href: i.href, label: i.label, icon: i.icon }));
 
-  // La marca es el boton de "a mi inicio", y el inicio de un super admin es
-  // Plataforma: /inicio es el tablero de un negocio y el no tiene ninguno.
+  // La marca es el boton de "a mi inicio"; el de un super admin es Plataforma.
   const inicio = superAdmin ? SUPERADMIN_INICIO : "/inicio";
 
-  // El aro solo lo lleva el cliente. Plataforma ya tiene su propio icono en la
-  // lista de arriba, y encender los dos a la vez haria que el rail dejara de
-  // decir donde estas.
-  const enInicio = !superAdmin && pathname.startsWith("/inicio");
+  const estaEn = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-  const item = ({
-    href,
-    label,
-    icon: Icon,
-    soon,
-  }: {
-    href: string;
-    label: string;
-    icon: LucideIcon;
-    soon?: boolean;
-    module?: ProductModule;
-  }) => {
-    const activo = superAdmin
-      ? // Las tres secciones del super admin no se solapan entre si, asi que
-        // basta la regla comun. Se llama a la compartida y no se reescribe
-        // aqui para que el rail y el menu de movil no puedan encender
-        // secciones distintas.
-        seccionActiva(pathname, href)
-      : href === "/inbox"
-        ? esBandeja(pathname)
-        : href === "/admin"
-          ? esAdmin(pathname)
-          : pathname === href || pathname.startsWith(`${href}/`);
-
-    const texto = (
-      <span
-        className={cn(
-          "min-w-0 truncate transition-opacity duration-200 motion-reduce:transition-none",
-          contraido && "opacity-0",
-        )}
-      >
-        {label}
-      </span>
-    );
-
-    if (soon) {
+  const activoEn = (label: string, href: string) => {
+    if (superAdmin) return seccionActiva(pathname, href);
+    if (label === "Ajustes") {
       return (
-        <RailTip key={href} label={`${label} (pronto)`} mostrar={contraido}>
-          <span
-            aria-label={`${label}, proximamente`}
-            aria-disabled="true"
-            className={cn(BOTON, "cursor-default text-subtle opacity-50 hover:bg-transparent hover:text-subtle")}
-          >
-            <Icon className={ICONO} strokeWidth={TRAZO} aria-hidden />
-            {texto}
-          </span>
-        </RailTip>
+        esAjustes(pathname) &&
+        !pathname.startsWith("/ajustes/complementos") &&
+        !pathname.startsWith("/ajustes/soporte")
       );
     }
+    if (href === "/inbox") {
+      return esBandeja(pathname) && !FUERA_DE_BANDEJA.some((r) => pathname.startsWith(r));
+    }
+    if (href === "/admin") return esAdmin(pathname);
+    return estaEn(href);
+  };
 
+  const item = ({ href, label, icon: Icon, contador = 0 }: Fila) => {
+    const activo = activoEn(label, href);
     return (
-      <RailTip key={href} label={label} mostrar={contraido}>
+      <RailTip key={label} label={label} mostrar={contraido}>
         <Link
           href={href}
           aria-current={activo ? "page" : undefined}
-          className={cn(
-            BOTON,
-            "relative",
-            activo && "bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary",
-          )}
+          aria-label={contador > 0 ? `${label}, ${contador} sin leer` : undefined}
+          className={cn(BOTON, "relative", activo && ELEGIDO)}
         >
-          <Icon
-            className={ICONO}
-            strokeWidth={TRAZO}
-            fill={activo ? "currentColor" : "none"}
-            fillOpacity={activo ? 0.12 : 0}
-            aria-hidden
-          />
-          {texto}
+          <Icon className={ICONO} strokeWidth={TRAZO} aria-hidden />
+          <span
+            className={cn(
+              "min-w-0 flex-1 truncate transition-opacity duration-200 motion-reduce:transition-none",
+              contraido && "opacity-0",
+            )}
+          >
+            {label}
+          </span>
+          {contador > 0 &&
+            (contraido ? (
+              <span aria-hidden className="absolute right-2.5 top-1.5 size-2 rounded-full bg-[#ff593c]" />
+            ) : (
+              <span aria-hidden className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {contador > 99 ? "99+" : contador}
+              </span>
+            ))}
         </Link>
       </RailTip>
     );
@@ -258,36 +252,25 @@ export function IconRail({
       aria-label="Navegacion principal"
       data-contraido={contraido ? "" : undefined}
       className={cn(
-        "relative z-30 hidden h-full min-h-0 shrink-0 flex-col overflow-visible border-r border-border bg-card px-2.5 py-3 transition-[width,min-width] duration-200 ease-out motion-reduce:transition-none lg:flex",
-        contraido ? "w-[56px] min-w-[56px]" : "w-[216px] min-w-[216px]",
+        "relative z-30 hidden h-full min-h-0 shrink-0 flex-col overflow-visible px-2.5 py-3 transition-[width,min-width] duration-200 ease-out motion-reduce:transition-none lg:flex",
+        contraido ? "w-[64px] min-w-[64px]" : "w-[220px] min-w-[220px]",
       )}
     >
       <div
         className={cn(
           "flex shrink-0 items-center",
-          contraido ? "mb-3 flex-col gap-2" : "mb-4 justify-between gap-2",
+          contraido ? "mb-3 flex-col gap-2" : "mb-4 justify-between gap-2 pl-3",
         )}
       >
-        <RailTip label="Inicio" mostrar={contraido} className={cn(!contraido && "min-w-0 flex-1")}>
-          <Link
-            href={inicio}
-            aria-label={contraido ? "Inicio" : undefined}
-            aria-current={enInicio ? "page" : undefined}
-            className={cn(
-              "flex min-w-0 items-center gap-2.5 overflow-hidden rounded-xl transition-colors",
-              !contraido && "w-full pr-1.5 hover:bg-accent/60",
-              enInicio && logoUrl && contraido && "ring-2 ring-border",
-              enInicio && !contraido && "bg-primary/10 text-primary hover:bg-primary/10",
-            )}
-          >
-            <BrandMark logoUrl={logoUrl} name={brandName} size="md" showName={false} />
-            {!contraido && (
-              <span className="min-w-0 truncate text-sm font-semibold tracking-tight text-foreground">
-                {brandName}
-              </span>
-            )}
-          </Link>
-        </RailTip>
+        <Link href={inicio} aria-label="fuldu, ir al inicio" className="flex min-w-0 items-center gap-1.5">
+          {/* El logo solo en carbon o en blanco, como pide el manual. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/isotipo.png" alt="" className="h-5 w-auto dark:invert" />
+          {!contraido && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/marca/palabra.png" alt="" className="h-5 w-auto dark:invert" />
+          )}
+        </Link>
 
         <RailTip label={contraido ? "Expandir menú (Ctrl+B)" : "Contraer menú (Ctrl+B)"}>
           <button
@@ -296,15 +279,12 @@ export function IconRail({
             aria-expanded={!contraido}
             aria-controls={navId}
             aria-label={contraido ? "Expandir menú" : "Contraer menú"}
-            className={cn(
-              "flex shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-              contraido ? "size-9" : "size-8",
-            )}
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
           >
             {contraido ? (
-              <PanelLeftOpen className="size-4" strokeWidth={1.6} aria-hidden />
+              <PanelLeftOpen className="size-4" strokeWidth={TRAZO} aria-hidden />
             ) : (
-              <PanelLeftClose className="size-4" strokeWidth={1.6} aria-hidden />
+              <PanelLeftClose className="size-4" strokeWidth={TRAZO} aria-hidden />
             )}
           </button>
         </RailTip>
@@ -313,21 +293,35 @@ export function IconRail({
       <div
         id={navId}
         className={cn(
-          "scrollbar-none flex min-h-0 flex-1 flex-col gap-1 py-0.5",
-          contraido ? "overflow-visible" : "overflow-y-auto overflow-x-hidden overscroll-y-contain",
+          "scrollbar-none flex min-h-0 flex-1 flex-col gap-0.5 py-0.5",
+          contraido ? "overflow-y-auto" : "overflow-y-auto overflow-x-hidden overscroll-y-contain",
         )}
       >
-        {arriba.map(item)}
+        {principales.map(item)}
+        {modulos.length > 0 && (
+          <>
+            {contraido ? (
+              <hr className="mx-2 my-2 border-border" />
+            ) : (
+              <p className="px-[13px] pb-1 pt-4 text-[13px] text-muted-foreground">Módulos</p>
+            )}
+            {modulos.map(item)}
+          </>
+        )}
       </div>
 
-      <div className="mt-3 shrink-0 border-t border-border pt-2.5">
-        <RailAccountMenu
-          name={userName}
-          email={userEmail}
-          enlaces={enlacesCuenta}
-          avisosSinLeer={avisosSinLeer}
-          contraido={contraido}
-        />
+      <div className="mt-2 flex shrink-0 flex-col gap-0.5">
+        {abajo.map(item)}
+        <div className="mt-2">
+          <RailAccountMenu
+            name={userName}
+            email={userEmail}
+            detalle={superAdmin ? userEmail : brandName}
+            logoUrl={logoUrl}
+            enlaces={enlacesCuenta}
+            contraido={contraido}
+          />
+        </div>
       </div>
     </nav>
   );

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BotOff,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Hash,
   Images,
@@ -150,13 +151,6 @@ export default async function PublicacionesPage({
         action={
           haySocial ? (
             <div className="flex flex-wrap items-center gap-2">
-              {/* Los mismos para Instagram y Facebook. Ver los pide lo mismo
-                  que esta pagina; cambiarlos, PUT_PUBLICACIONES. */}
-              <HashtagsDeExclusion
-                businessId={businessId}
-                inicial={hashtags}
-                puedeEditar={puedeConfigurar}
-              />
               {/* En la lista: todas las publicaciones. Dentro de una, hay
                   otro boton que solo mira esa. */}
               {puedeTraer && pendientes > 0 && <ResponderPendientes businessId={businessId} />}
@@ -166,44 +160,44 @@ export default async function PublicacionesPage({
         }
       />
 
-      {/*
-        Por red: apagar Instagram no toca Facebook. Se ve tambien sin permiso
-        de cambiarlo, en solo lectura. Cambiarlo pide PUT_RESPUESTA_AUTOMATICA,
-        como el resto de la respuesta automatica.
-      */}
-      {haySocial && redesConectadas.length > 0 && (
-        <div className="mb-4">
-          <RespuestasPorRed
-            businessId={businessId}
-            redes={redesConectadas}
-            puedeEditar={can(acceso, "PUT_RESPUESTA_AUTOMATICA")}
-          />
-        </div>
+      {haySocial && (
+        <details className="group mb-4 rounded-2xl border border-border bg-card">
+          <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">Respuestas automaticas</span>
+              <span className="block text-xs text-muted-foreground">
+                {redesConectadas.some((r) => r.enabled)
+                  ? "Cuando alguien comenta, tu agente puede contestar solo. Toca para cambiarlo."
+                  : "Que pasa cuando alguien comenta tus publicaciones."}
+              </span>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="space-y-3 border-t border-border p-3">
+            {/*
+              Por red: apagar Instagram no toca Facebook. Se ve tambien sin
+              permiso de cambiarlo, en solo lectura.
+            */}
+            {redesConectadas.length > 0 && (
+              <RespuestasPorRed
+                businessId={businessId}
+                redes={redesConectadas}
+                puedeEditar={can(acceso, "PUT_RESPUESTA_AUTOMATICA")}
+              />
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <HashtagsDeExclusion businessId={businessId} inicial={hashtags} puedeEditar={puedeConfigurar} />
+              {/* Pregunta a Meta por que una publicacion llega sin foto o sin texto. */}
+              {puedeTraer && <DiagnosticoMeta businessId={businessId} />}
+            </div>
+          </div>
+        </details>
       )}
 
-      {haySocial && (hayInstagram || hayFacebook) && (
+      {haySocial && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <FiltroRed
-            actual={red}
-            estado={estado}
-            instagram={hayInstagram}
-            facebook={hayFacebook}
-          />
-          {deLaRed.length > 0 && (
-            <FiltroEstado actual={estado} red={red} cuenta={cuenta} />
-          )}
-        </div>
-      )}
-
-      {/*
-        Cuando una publicacion llega sin foto, sin texto y con el autor en
-        blanco, desde dentro no se distingue "no los tiene" de "Meta no nos los
-        da": la API contesta 200 y omite lo que no puede dar. Esto se lo
-        pregunta a Meta y ensena la respuesta cruda.
-      */}
-      {puedeTraer && haySocial && (
-        <div className="mb-4">
-          <DiagnosticoMeta businessId={businessId} />
+          <FiltroRed actual={red} estado={estado} instagram={hayInstagram} facebook={hayFacebook} />
+          {deLaRed.length > 0 && <FiltroEstado actual={estado} red={red} cuenta={cuenta} />}
         </div>
       )}
 
@@ -254,7 +248,7 @@ export default async function PublicacionesPage({
           />
         )
       ) : (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-6 grid gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {visibles.map((post) => (
             <li key={post.postRef} className="min-h-0">
               <Tarjeta post={post} />
@@ -356,7 +350,10 @@ function FiltroEstado({
     { id: "todas", label: "Todas", icon: LayoutGrid },
     { id: "pendientes", label: "Sin responder", icon: Clock },
     { id: "contestadas", label: "Contestadas", icon: CheckCircle2 },
-    { id: "sin-comentarios", label: "Sin comentarios", icon: MessageCircleOff },
+    // Igual que "Por revisar": en cero no aporta.
+    ...(cuenta["sin-comentarios"] > 0 || actual === "sin-comentarios"
+      ? [{ id: "sin-comentarios" as const, label: "Sin comentarios", icon: MessageCircleOff }]
+      : []),
     // Solo si hay algo, o si es el filtro puesto: casi siempre es cero, y un
     // "Por revisar 0" fijo seria ruido.
     ...(cuenta["por-revisar"] > 0 || actual === "por-revisar"

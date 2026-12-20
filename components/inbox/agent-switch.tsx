@@ -70,7 +70,7 @@ export function AgentSwitch({
       )}
     >
       <Icono className="size-4" strokeWidth={1.8} aria-hidden />
-      <span className="hidden sm:inline">{estado.on ? "Agente encendido" : etiqueta(estado)}</span>
+      <span className="hidden 2xl:inline">{estado.on ? "Agente encendido" : etiqueta(estado)}</span>
       <span
         aria-hidden
         className={cn(

@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           ejecuta y avisa en consola.
         */}
         <Script id="apariencia-inicial" strategy="beforeInteractive">
-          {`(function(){try{var r=document.documentElement;var t=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(t!=='light'&&d))r.classList.add('dark');var f=localStorage.getItem('ui-font');var ok={geist:1,inter:1,poppins:1,outfit:1,jakarta:1,'dm-sans':1,system:1,mono:1};if(!ok[f])f='geist';r.classList.add('font-'+f);var s=localStorage.getItem('ui-font-size');if(s!=='sm'&&s!=='lg')s='base';r.classList.add('text-size-'+s);}catch(e){}})();`}
+          {`(function(){try{var r=document.documentElement;var t=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(t!=='light'&&d))r.classList.add('dark');var f=localStorage.getItem('fuldu-font');var ok={geist:1,inter:1,poppins:1,outfit:1,jakarta:1,'dm-sans':1,system:1,mono:1};if(!ok[f])f='jakarta';r.classList.add('font-'+f);var s=localStorage.getItem('ui-font-size');if(s!=='sm'&&s!=='lg')s='base';r.classList.add('text-size-'+s);}catch(e){}})();`}
         </Script>
         <ApplyAppearance />
         <Toaster />

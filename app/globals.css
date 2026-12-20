@@ -95,14 +95,14 @@
     usa un fondo gris, una reticula y el coral de marca. Los valores son los
     del design system, en hex, para poder cotejarlos de un vistazo.
   */
-  --auth-bg: #f5f5f5;
+  --auth-bg: #ffffff;
   --auth-card: #ffffff;
-  --auth-line: #dedede;
-  --auth-title: #111111;
+  --auth-line: #e6e6e9;
+  --auth-title: #16181d;
   --auth-subtle: #555555;
   --auth-placeholder: #929292;
-  --auth-brand: #3988e5;
-  --auth-action: #3988e5;
+  --auth-brand: #ff593c;
+  --auth-action: #ff593c;
   --auth-action-fg: #ffffff;
 
   /*
@@ -123,8 +123,8 @@
   --auth-mark: linear-gradient(160deg, #6aa7ee 0%, #3988e5 52%, #2b6fc4 100%);
   --auth-mark-shadow: 0 8px 20px -8px rgb(57 136 229 / 45%), 0 2px 6px -3px rgb(57 136 229 / 22%),
     inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -2px 4px rgb(0 0 0 / 10%);
-  --auth-action-face: linear-gradient(180deg, #4a97ee 0%, #3988e5 100%);
-  --auth-action-shadow: 0 1px 2px rgb(31 91 163 / 25%), 0 10px 24px -12px rgb(57 136 229 / 60%);
+  --auth-action-face: linear-gradient(#ff593c, #ff593c);
+  --auth-action-shadow: none;
 
   /*
     Escala de la pantalla de acceso. Es el unico sitio donde viven estas
@@ -132,17 +132,17 @@
     bajar el tamano de toda la pantalla es tocar estos numeros. El bloque
     equivalente para movil esta al final del archivo.
   */
-  --auth-card-w: 560px;
+  --auth-card-w: 440px;
   --auth-page-py: 24px;
   --auth-card-px: 48px;
   --auth-card-py: 32px;
   --auth-r-card: 26px;
-  --auth-r-field: 12px;
-  --auth-r-action: 11px;
-  --auth-control-h: 46px;
-  --auth-action-h: 48px;
+  --auth-r-field: 999px;
+  --auth-r-action: 999px;
+  --auth-control-h: 52px;
+  --auth-action-h: 52px;
   --auth-mark-size: 48px;
-  --auth-title-size: 26px;
+  --auth-title-size: 30px;
   --auth-lead-size: 15px;
   --auth-label-size: 14px;
   /* Fila de 'Recordarme / Olvidaste...' y pie. Token propio porque es la
@@ -204,14 +204,14 @@
   /* El acceso en oscuro: mismo esqueleto, superficies invertidas. El coral
      no cambia (funciona en ambos fondos) pero el boton primario si: un
      grafito sobre una card oscura seria invisible. */
-  --auth-bg: #0e0e10;
-  --auth-card: #161619;
-  --auth-line: #2a2a30;
+  --auth-bg: #16181d;
+  --auth-card: #1e2027;
+  --auth-line: #30333b;
   --auth-title: #f7f7f8;
   --auth-subtle: #a2a2aa;
   --auth-placeholder: #6c6c75;
-  --auth-brand: #5da2f0;
-  --auth-action: #3988e5;
+  --auth-brand: #ff593c;
+  --auth-action: #ff593c;
   --auth-action-fg: #ffffff;
 
   --auth-grid: linear-gradient(to right, rgb(255 255 255 / 4.5%) 1px, transparent 1px),
@@ -227,8 +227,8 @@
   --auth-mark: linear-gradient(160deg, #6aa7ee 0%, #3988e5 52%, #2b6fc4 100%);
   --auth-mark-shadow: 0 8px 22px -8px rgb(57 136 229 / 45%), inset 0 1px 0 rgb(255 255 255 / 35%),
     inset 0 -2px 4px rgb(0 0 0 / 18%);
-  --auth-action-face: linear-gradient(180deg, #4a97ee 0%, #3988e5 100%);
-  --auth-action-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 10px 24px -12px rgb(0 0 0 / 70%);
+  --auth-action-face: linear-gradient(#ff593c, #ff593c);
+  --auth-action-shadow: none;
 }
 
 /*
@@ -544,9 +544,9 @@ input:-webkit-autofill:active {
 */
 .sa-shell {
   /* ── Paleta analytics SaaS ───────────────────────────────────── */
-  --page: #f7f7f6;
+  --page: #f1f1f3;
   --background: #ffffff;
-  --foreground: #202327;
+  --foreground: #16181d;
 
   --card: #ffffff;
   --card-foreground: #202327;
@@ -564,9 +564,9 @@ input:-webkit-autofill:active {
   --input: #e4e4e1;
   --divider: #eeeeec;
 
-  --primary: #273446;
+  --primary: #3988e5;
   --primary-foreground: #ffffff;
-  --ring: rgba(39, 52, 70, 0.05);
+  --ring: rgb(57 136 229 / 35%);
   --success: #24a984;
   --destructive: #dd696b;
   --warning: #d9a441;
@@ -632,6 +632,11 @@ input:-webkit-autofill:active {
   --sa-shadow-circle: 0 1px 2px rgba(0, 0, 0, 0.02);
   --sa-shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.07);
   --sa-shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.07);
+
+  --chat-in: #efeff0;
+  --chat-in-foreground: #16181d;
+  --chat-out: #d7e7fa;
+  --chat-out-foreground: #16181d;
 
   --radius: 10px;
   --radius-xs: 6px;
@@ -732,29 +737,38 @@ input:-webkit-autofill:active {
   color: var(--sa-ink);
 }
 
+.sa-shell .panel-app {
+  --page: var(--background);
+}
+
 .dark .sa-shell {
-  --page: #111110;
-  --background: #1a1a19;
+  color-scheme: dark;
+  --page: #101114;
+  --background: #16181d;
   --foreground: #e8e8e5;
 
-  --card: #1e1e1c;
+  --card: #1c1e24;
   --card-foreground: #e8e8e5;
-  --popover: #1e1e1c;
+  --popover: #1c1e24;
   --popover-foreground: #e8e8e5;
 
-  --muted: #222220;
+  --muted: #212329;
   --muted-foreground: #8a8a86;
   --subtle: #6f706d;
 
-  --accent: #282826;
+  --accent: #262930;
   --accent-foreground: #e8e8e5;
 
-  --border: #2e2e2b;
-  --input: #2e2e2b;
-  --divider: #2a2a27;
+  --border: #2b2e35;
+  --input: #2b2e35;
+  --divider: #262930;
 
-  --primary: #e8e8e5;
-  --primary-foreground: #1a1a19;
+  --chat-in: #24262c;
+  --chat-in-foreground: #f2f2f4;
+  --chat-out: #1d3553;
+  --chat-out-foreground: #f2f2f4;
+  --primary: #5da2f0;
+  --primary-foreground: #0a1a2e;
   --ring: rgba(255, 255, 255, 0.06);
   --success: #34d399;
   --destructive: #f87171;
@@ -939,3 +953,39 @@ input:-webkit-autofill:active {
   color: transparent;
   animation: mezzi-shimmer 1.6s linear infinite;
 }
+/* Duu flota en la portada de Inicio. */
+@media (prefers-reduced-motion: no-preference) {
+  .duu-flota {
+    animation: duu-flota 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes duu-flota {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Ajustes como en la app: columna angosta, titulo de 22px y bloques redondos. */
+.ajustes-app .max-w-4xl { max-width: 620px; }
+.ajustes-app h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.ajustes-app h1 + p { font-size: 13px; }
+.ajustes-app .rounded-xl { border-radius: 16px; }
+
+/* Todas las pantallas del panel como la app: botones en capsula, titulos de 22px
+   y bloques redondos. */
+.sa-shell .panel-app :is(button, a)[class*="bg-primary"],
+.sa-shell .panel-app :is(button, a)[class*="rounded-lg"][class*="border-border"] { border-radius: 999px; }
+.sa-shell .panel-app h1.text-xl { font-size: 22px; letter-spacing: -0.01em; }
+.sa-shell .panel-app .rounded-xl.border { border-radius: 16px; }
+
+/* Respuestas automaticas de la bandeja: el formulario va dentro de su tarjeta,
+   sin repetir titulo ni marco. */
+.regla form { margin-top: 0; }
+.regla form > section { border: 0; background: transparent; }
+.regla form > section > header { padding: 0 0 12px; }
+.regla form > section:first-of-type > header { display: none; }
+.regla form > section > :not(header),
+.regla form > section li { padding-inline: 0; }
+.regla form > section > div:not(header) { padding-block: 0 8px; }
+.regla form > section li:first-child { padding-top: 0; }

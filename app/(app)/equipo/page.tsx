@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Users } from "lucide-react";
 
@@ -12,11 +14,17 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AddAgentForm } from "@/components/equipo/add-agent-form";
 import { MemberRow } from "@/components/equipo/member-row";
 import { PackList } from "@/components/equipo/pack-list";
+import { OcultarPersona } from "@/components/equipo/ocultar-persona";
+import { COOKIE_DE_OCULTOS, ocultosDe } from "@/lib/equipo-ocultos";
 import type { PackPermissions } from "@/types";
 
 export const metadata = { title: "Equipo" };
 
-export default async function TeamPage() {
+export default async function TeamPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ ocultos?: string }>;
+} = {}) {
   const user = await getUser();
 
   if (!user?.businessId) {
@@ -67,8 +75,17 @@ export default async function TeamPage() {
   const numeros =
     canales.length >= 2 ? await getNumerosDelEquipo(businessId).catch(() => ({}) as Record<string, string[]>) : {};
 
+  // Solo se puede quitar de la vista a quien ya no tiene acceso: nadie que
+  // pueda entrar queda escondido.
+  const ocultos = new Set(ocultosDe((await cookies()).get(COOKIE_DE_OCULTOS)?.value));
+  const estaOculto = (m: (typeof team)[number]) => !m.enabled && ocultos.has(m.id);
+  const cuantosOcultos = team.filter(estaOculto).length;
+  const verOcultos = (await searchParams)?.ocultos === "1";
+  const visibles = team.filter((m) => verOcultos || !estaOculto(m));
+
   return (
     <PageContainer>
+      <div className="mx-auto w-full max-w-4xl">
       <PageHeader
         title="Equipo"
         description="El cargo dice de que se ocupa cada uno. El paquete dice que puede hacer."
@@ -77,23 +94,8 @@ export default async function TeamPage() {
         }
       />
 
-      {verPaquetes && (
-        <div className="mb-8">
-          <PackList
-            businessId={businessId}
-            packs={packs}
-            disponibles={disponibles}
-            puedeCrear={can(access, "POST_PAQUETES")}
-            puedeEditar={can(access, "PUT_PAQUETES")}
-            puedeBorrar={can(access, "DELETE_PAQUETES")}
-            limite={limite}
-          />
-        </div>
-      )}
-
-      <h2 className="mb-3 text-sm font-medium">Integrantes</h2>
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-        {team.map((m) => (
+      <ul className="space-y-2.5">
+        {visibles.map((m) => (
           <MemberRow
             key={m.id}
             member={m}
@@ -105,9 +107,23 @@ export default async function TeamPage() {
             packs={packs}
             canales={canales}
             ve={numeros[m.id] ?? []}
+            accion={
+              !m.enabled && m.id !== user.userId ? (
+                <OcultarPersona userId={m.id} oculto={estaOculto(m)} />
+              ) : undefined
+            }
           />
         ))}
       </ul>
+
+      {cuantosOcultos > 0 && (
+        <Link
+          href={verOcultos ? "/equipo" : "/equipo?ocultos=1"}
+          className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+        >
+          {verOcultos ? "Esconder los que quitaste" : `Ver los que quitaste de la lista (${cuantosOcultos})`}
+        </Link>
+      )}
 
       {puedeInvitar && asesores === 0 && (
         <p className="mt-3 text-xs text-muted-foreground">
@@ -115,6 +131,21 @@ export default async function TeamPage() {
           Asesor para la bandeja, Administrador para configurar como tu.
         </p>
       )}
+
+      {verPaquetes && (
+        <div className="mt-8">
+          <PackList
+            businessId={businessId}
+            packs={packs}
+            disponibles={disponibles}
+            puedeCrear={can(access, "POST_PAQUETES")}
+            puedeEditar={can(access, "PUT_PAQUETES")}
+            puedeBorrar={can(access, "DELETE_PAQUETES")}
+            limite={limite}
+          />
+        </div>
+      )}
+      </div>
     </PageContainer>
   );
 }

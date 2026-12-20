@@ -112,7 +112,7 @@ export function MessageThread({
                     // encoger, asi que una URL larga -que no tiene por donde
                     // partirse- la estiraba fuera de la pantalla en el movil y
                     // `break-words` no llegaba a actuar nunca.
-                    "max-w-[min(480px,100%)] text-[15px] leading-[1.55] rounded-2xl",
+                    "max-w-[min(480px,100%)] text-sm leading-[1.5] rounded-xl",
                     // Aun no ha salido: se ve, pero mas apagado que lo que ya
                     // esta entregado.
                     m.pendiente && "opacity-60",

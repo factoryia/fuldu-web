@@ -13,31 +13,12 @@ const PERIODOS = [
   { dias: 30, label: "30 días" },
 ] as const;
 
-export function DashboardHeader({
-  saludo,
-  nombre,
-  negocio,
-  periodo,
-}: {
-  saludo: string;
-  nombre: string;
-  negocio: string;
-  periodo: number;
-}) {
+export function DashboardHeader({ periodo }: { periodo: number }) {
   const router = useRouter();
 
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[30px]">
-          {saludo}
-          {nombre ? `, ${nombre}` : ""}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Esto es lo que está pasando en{" "}
-          <span className="font-medium text-foreground">{negocio}</span>
-        </p>
-      </div>
+    <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Tu negocio en números</h2>
 
       <div className="flex flex-wrap items-center gap-2">
         <nav

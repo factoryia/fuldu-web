@@ -4,11 +4,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   Check,
   Cpu,
-  Mail,
   MoreVertical,
-  PanelLeft,
+  History,
+  Mail,
   Search,
-  Sparkles,
+  SquarePen,
 } from "lucide-react";
 
 import { AsistenteComposer } from "@/components/asistente/asistente-composer";
@@ -17,18 +17,13 @@ import { AsistenteImagenes } from "@/components/asistente/asistente-imagenes";
 import { AsistenteMensaje } from "@/components/asistente/asistente-mensaje";
 import { AsistenteSidebar } from "@/components/asistente/asistente-sidebar";
 import { ComplementosCatalog } from "@/components/ajustes/complementos-catalog";
+import { Portada } from "@/components/inicio/portada";
 import { Alert } from "@/components/ui/alert";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import { Spinner } from "@/components/ui/spinner";
 import { preguntarAlAsistente, type Turno, type TurnoMarker } from "@/lib/actions/asistente";
-import {
-  progresoPara,
-  sugerenciasPara,
-  subtituloVacio,
-  nombresInstalados,
-  type ProgresoAsistente,
-} from "@/lib/asistente/capacidades";
+import { progresoPara, type ProgresoAsistente } from "@/lib/asistente/capacidades";
 import {
   compactarConversacion,
   mensajesDe,
@@ -43,13 +38,13 @@ import {
   type ChatGuardado,
 } from "@/lib/asistente/historial-local";
 import type { ComplementoId } from "@/lib/complementos";
-import { COMPLEMENTOS } from "@/lib/complementos";
 import { cn } from "@/lib/utils";
 import type { ModeloDeIa } from "@/types";
 
 type Props = {
   businessId: string;
-  nombre: string;
+  /** Lo que se ve mientras no hay charla: la portada de Inicio. */
+  portada: Omit<React.ComponentProps<typeof Portada>, "onPreguntar" | "onHistorial">;
   instalados: ComplementoId[];
   /** El servidor propio del negocio, si lo tiene encendido. Null = el de mezzi. */
   modelo: ModeloDeIa | null;
@@ -59,16 +54,8 @@ type Vista = "chat" | "complementos";
 
 type EstadoProgreso = null | "pensando" | "herramienta" | "compactando";
 
-function saludo(): string {
-  const h = new Date().getHours();
-  if (h < 12) return "Buenos dias";
-  if (h < 19) return "Buenas tardes";
-  return "Buenas noches";
-}
-
-function primerNombre(nombre: string) {
-  return nombre.trim().split(/\s+/)[0] || nombre;
-}
+const BOTON_SUAVE =
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/[0.13] bg-card px-3 text-xs font-semibold transition-colors hover:bg-foreground/5";
 
 function esperar(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -96,16 +83,11 @@ function IconoMarker({
   return null;
 }
 
-function logosHeader(instalados: ComplementoId[]) {
-  return instalados
-    .map((id) => COMPLEMENTOS.find((c) => c.id === id))
-    .filter((c): c is (typeof COMPLEMENTOS)[number] => Boolean(c));
-}
-
 /**
- * Espacio de trabajo del asistente: sidebar tipo ChatGPT + hilo al centro.
+ * La charla con Duu, como en la app: vive en Inicio. Sin mensajes se ve la
+ * portada; al preguntar, el hilo aparece en el mismo sitio.
  */
-export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: Props) {
+export function AsistenteWorkspace({ businessId, portada, instalados, modelo }: Props) {
   const nuevoId = useId();
   const [chatId, setChatId] = useState(() => `chat-${nuevoId}`);
   const [chats, setChats] = useState<ChatGuardado[]>([]);
@@ -123,21 +105,12 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
   const pensando = estado !== null;
   const vacio = turnos.length === 0 && !pensando;
   const enComplementos = vista === "complementos";
-  const sugerencias = sugerenciasPara(instalados);
-  const etiquetas = nombresInstalados(instalados);
-  const logos = logosHeader(instalados);
   const chatActual = chats.find((c) => c.id === chatId);
   const tieneMensajes = mensajesDe(turnos).length > 0;
 
   useEffect(() => {
-    const lista = leerChats(businessId);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync desde storage externo
-    setChats(lista);
-    const ultimo = lista.find((c) => !c.archivado) ?? lista[0];
-    if (ultimo && mensajesDe(ultimo.turnos).length > 0) {
-      setChatId(ultimo.id);
-      setTurnos(ultimo.turnos);
-    }
+    setChats(leerChats(businessId));
   }, [businessId]);
 
   useEffect(() => {
@@ -169,7 +142,6 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
     setError(null);
     setEstado(null);
     setVista("chat");
-    inputRef.current?.focus();
   }
 
   function abrirComplementos() {
@@ -343,28 +315,13 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
       : [];
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden bg-background">
-      <AsistenteSidebar
-        className="hidden lg:flex"
-        chatId={chatId}
-        chats={chats}
-        vista={vista}
-        onNuevoChat={nuevoChat}
-        onAbrirComplementos={abrirComplementos}
-        onAbrirChat={abrirChat}
-        onToggleFijado={toggleFijado}
-        onArchivar={archivar}
-        onEliminar={eliminar}
-        onRestaurar={restaurar}
-        onElegirIcono={setIconoDe}
-      />
-
+    <div className="relative flex min-h-0 flex-1 overflow-hidden bg-background">
       {sidebarAbierta && (
-        <div className="fixed inset-0 z-40 lg:hidden">
+        <div className="absolute inset-0 z-40">
           <button
             type="button"
             className="absolute inset-0 bg-foreground/40"
-            aria-label="Cerrar menu"
+            aria-label="Cerrar historial"
             onClick={() => setSidebarAbierta(false)}
           />
           <AsistenteSidebar
@@ -386,41 +343,32 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
       )}
 
       <div className="flex min-w-0 flex-1 flex-col bg-background">
-        <header className="flex h-14 shrink-0 items-center gap-2 px-3 sm:px-5">
-          <button
-            type="button"
-            onClick={() => setSidebarAbierta(true)}
-            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground lg:hidden"
-            aria-label="Abrir menu"
-          >
-            <PanelLeft className="size-[18px]" strokeWidth={1.75} aria-hidden />
-          </button>
-          <p className="truncate text-sm text-muted-foreground">
-            {enComplementos ? "Complementos" : vacio ? "Asistente" : tituloDesdeTurnos(turnos)}
-          </p>
-          <div className="ml-auto flex items-center gap-1.5">
-            <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
-              {logos.length > 0 ? (
-                <span className="inline-flex items-center -space-x-1.5">
-                  {logos.slice(0, 3).map((c) => (
-                    <span
-                      key={c.id}
-                      className="flex size-5 items-center justify-center rounded-full border border-border bg-background"
-                      title={c.nombre}
-                    >
-                      <LogoMarca src={c.logo} />
-                    </span>
-                  ))}
-                </span>
-              ) : (
-                <Mail className="size-3.5" aria-hidden />
-              )}
-              {etiquetas.length > 0
-                ? etiquetas.length <= 2
-                  ? etiquetas.join(" · ")
-                  : `${etiquetas.length} herramientas`
-                : "Sin herramientas"}
-            </span>
+        {vacio && !enComplementos ? (
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-8">
+            {error && <Alert variant="error">{error}</Alert>}
+            <Portada
+              {...portada}
+              onPreguntar={(p) => void enviar(p)}
+              onHistorial={chats.length > 0 ? () => setSidebarAbierta(true) : undefined}
+            />
+          </div>
+        ) : (
+          <>
+        <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-4 py-3 sm:px-5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/duu.png" alt="" className="h-[30px] w-auto" />
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold leading-tight">{enComplementos ? "Complementos" : "Duu"}</h1>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <button type="button" onClick={() => setSidebarAbierta(true)} className={BOTON_SUAVE}>
+              <History className="size-3.5" strokeWidth={1.6} aria-hidden />
+              <span className="sr-only sm:not-sr-only">Historial</span>
+            </button>
+            <button type="button" onClick={nuevoChat} className={BOTON_SUAVE}>
+              <SquarePen className="size-3.5" strokeWidth={1.6} aria-hidden />
+              Nueva charla
+            </button>
             {/*
               Que modelo contesta, a la vista y no en Ajustes.
 
@@ -429,17 +377,15 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
               en otra pantalla: se comprueba donde se esta escribiendo. Sin
               esto, la unica forma de saberlo era deducirlo.
             */}
-            <span
-              className="hidden items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground sm:inline-flex"
-              title={
-                modelo
-                  ? `Responde tu servidor: ${modelo.modelo} en ${modelo.baseUrl}`
-                  : "Responde el modelo de mezzi. Puedes conectar el tuyo en Ajustes -> Modelo de IA."
-              }
-            >
-              <Cpu className="size-3" aria-hidden />
-              <span className="font-mono">{modelo ? modelo.modelo : "mezzi"}</span>
-            </span>
+            {modelo && (
+              <span
+                className="hidden items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground sm:inline-flex"
+                title={`Responde tu servidor: ${modelo.modelo} en ${modelo.baseUrl}`}
+              >
+                <Cpu className="size-3" aria-hidden />
+                <span className="font-mono">{modelo.modelo}</span>
+              </span>
+            )}
 
             {!enComplementos && menuChat.length > 0 && (
               <DropdownMenu
@@ -461,52 +407,7 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
         ) : (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
-              <div className="mx-auto flex min-h-full max-w-4xl flex-col pb-4">
-                {vacio ? (
-                  <div className="flex flex-1 flex-col items-center justify-center px-2 py-10 text-center">
-                    <div className="flex size-15 items-center justify-center rounded-full border border-border bg-background shadow-sm">
-                      <Sparkles className="size-6 text-foreground" strokeWidth={1.5} aria-hidden />
-                    </div>
-                    <h2 className="mt-7 text-[2rem] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[2.5rem]">
-                      <span className="text-foreground">{saludo()}, </span>
-                      <span className="text-muted-foreground">{primerNombre(nombre)}</span>
-                    </h2>
-                    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-                      {subtituloVacio(instalados)}
-                    </p>
-
-                    <ul className="mt-8 grid w-full max-w-2xl gap-3 sm:grid-cols-3">
-                      {sugerencias.map((s) => (
-                        <li key={s.titulo + s.texto}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!s.texto.trim()) {
-                                abrirComplementos();
-                                return;
-                              }
-                              void enviar(s.texto);
-                            }}
-                            className="flex h-full w-full flex-col rounded-2xl border border-border bg-background/80 p-3.5 text-left transition-colors duration-150 hover:bg-accent/50"
-                          >
-                            <span className="flex size-7 items-center justify-center rounded-lg border border-border bg-background">
-                              <Sparkles className="size-3.5" strokeWidth={1.75} aria-hidden />
-                            </span>
-                            <span className="mt-2.5 text-sm font-semibold tracking-tight text-foreground">
-                              {s.titulo}
-                            </span>
-                            <span className="mt-1 flex-1 text-xs leading-snug text-muted-foreground">
-                              {s.detalle}
-                            </span>
-                            <span className="mt-3 inline-flex h-8 w-full items-center justify-center rounded-full border border-border bg-background text-xs font-medium transition-colors hover:bg-accent">
-                              {s.texto.trim() ? "Empezar" : "Conectar"}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : (
+              <div className="mx-auto flex min-h-full max-w-[720px] flex-col pb-4">
                   <div className="space-y-4 py-6">
                     {turnos.map((t, i) =>
                       t.tipo === "marker" ? (
@@ -527,8 +428,8 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
                         <div key={i} className="flex justify-end">
                           <div
                             className={cn(
-                              "max-w-[min(100%,42rem)] whitespace-pre-wrap px-4 py-3 text-[15px] leading-relaxed",
-                              "rounded-[1.25rem] rounded-br-md bg-primary text-primary-foreground",
+                              "max-w-[min(85%,42rem)] whitespace-pre-wrap px-3.5 py-2.5 text-sm leading-relaxed",
+                              "rounded-2xl bg-[#3988e5]/[0.12] text-foreground",
                             )}
                           >
                             {t.texto}
@@ -573,13 +474,12 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
 
                     <div ref={final} />
                   </div>
-                )}
               </div>
             </div>
 
             <div className="shrink-0 px-4 pb-5 sm:px-6">
               {error && (
-                <div className="mx-auto mb-3 max-w-4xl">
+                <div className="mx-auto mb-3 max-w-[720px]">
                   <Alert variant="error">{error}</Alert>
                 </div>
               )}
@@ -591,10 +491,9 @@ export function AsistenteWorkspace({ businessId, nombre, instalados, modelo }: P
                 instalados={instalados}
                 inputRef={inputRef}
               />
-              <p className="mx-auto mt-2 max-w-4xl text-center text-[11px] text-subtle">
-                El asistente usa las herramientas conectadas. La conversacion se compacta sola si crece mucho.
-              </p>
             </div>
+          </>
+        )}
           </>
         )}
       </div>

@@ -9,7 +9,12 @@
  * menu de Ajustes. Por eso /ajustes/cuentas cuenta como bandeja, no como ajustes.
  */
 export function esCuentas(pathname: string) {
-  return pathname.startsWith("/ajustes/cuentas") || pathname.startsWith("/integracion");
+  return (
+    pathname.startsWith("/ajustes/cuentas") ||
+    // Lo que la bandeja hace sola es una pestana de sus ajustes.
+    pathname.startsWith("/ajustes/conversaciones") ||
+    pathname.startsWith("/integracion")
+  );
 }
 
 export function esBandeja(pathname: string) {
@@ -37,6 +42,8 @@ export function esAdmin(pathname: string) {
 
 
 export function muestraSidebar(pathname: string) {
-  if (esAdmin(pathname)) return false;
-  return esBandeja(pathname) || esAjustes(pathname);
+  // La bandeja, sus canales y las plantillas van sin segunda columna, como en
+  // la app; solo Ajustes la conserva.
+  // Complementos es una seccion del menu principal, como en la app.
+  return esAjustes(pathname) && !pathname.startsWith("/ajustes/complementos");
 }

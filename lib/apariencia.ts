@@ -126,7 +126,7 @@ export function applyFont(font: UiFont) {
   root.classList.remove(...FONT_CLASSES);
   root.classList.add(`font-${font}`);
   try {
-    localStorage.setItem("ui-font", font);
+    localStorage.setItem("fuldu-font", font);
   } catch {
     /* sin almacenamiento */
   }
@@ -155,12 +155,12 @@ export function readTheme(): ThemeChoice {
 
 export function readFont(): UiFont {
   try {
-    const f = localStorage.getItem("ui-font");
+    const f = localStorage.getItem("fuldu-font");
     if (FUENTES.some((x) => x.value === f)) return f as UiFont;
   } catch {
     /* sin almacenamiento */
   }
-  return "geist";
+  return "jakarta";
 }
 
 export function readFontSize(): UiFontSize {
@@ -176,7 +176,7 @@ export function readFontSize(): UiFontSize {
 /** Vuelve tema, fuente y tamano a los valores de fabrica de este dispositivo. */
 export function resetChrome() {
   applyTheme("system");
-  applyFont("geist");
+  applyFont("jakarta");
   applyFontSize("base");
 }
 

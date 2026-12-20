@@ -71,7 +71,7 @@ export function InboxSearch() {
         id="q"
         name="q"
         type="search"
-        placeholder="Buscar por nombre, numero o texto"
+        placeholder="Buscar en todo el historial"
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         autoComplete="off"

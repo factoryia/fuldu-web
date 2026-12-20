@@ -1,4 +1,11 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { ChevronRight, Settings } from "lucide-react";
+
+import { CHANNEL_LOGO } from "@/lib/cuentas";
+import { FiltroDeCanal } from "@/components/inbox/filtro-de-canal";
+import { MenuDeBandeja } from "@/components/inbox/menu-de-bandeja";
+import { PuntoEnVivo } from "@/components/inbox/punto-en-vivo";
 
 import { inboxPageOf } from "@/lib/inbox-data";
 import { agentesDeLaBandeja } from "@/lib/inbox-agente";
@@ -92,23 +99,31 @@ export async function InboxListPane({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center justify-between gap-3 px-5 pb-4 pt-5">
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Mensajes</h1>
+      <header className="flex items-center justify-between gap-2 px-4 pb-2.5 pt-[18px]">
         <div className="flex items-center gap-2">
-          <InboxSoundToggle />
-          {canales.some((c) => c.provider === "INSTAGRAM" || c.provider === "FACEBOOK") && (
-            <SincronizarRedes businessId={businessId} />
-          )}
-          <InboxComposeButton
-            buzones={canales
-              .filter((c) => c.provider === "EMAIL" && c.accountRef)
-              .map((c) => ({ id: c.id, email: c.accountRef! }))}
-          />
+          <h1 className="text-[22px] font-semibold tracking-[-0.01em]">Mensajes</h1>
+          <PuntoEnVivo />
+        </div>
+        <div className="flex items-center gap-0.5">
+          <Suspense fallback={null}>
+            <FiltroDeCanal correoConectado={correoConectado} />
+          </Suspense>
+          <MenuDeBandeja>
+            <InboxComposeButton
+              buzones={canales
+                .filter((c) => c.provider === "EMAIL" && c.accountRef)
+                .map((c) => ({ id: c.id, email: c.accountRef! }))}
+            />
+            <InboxSoundToggle />
+            {canales.some((c) => c.provider === "INSTAGRAM" || c.provider === "FACEBOOK") && (
+              <SincronizarRedes businessId={businessId} />
+            )}
+          </MenuDeBandeja>
         </div>
       </header>
 
       <Suspense fallback={<div className="h-11 px-5" />}>
-        <div className="px-5 pb-3">
+        <div className="px-3 pb-2.5">
           <InboxSearch />
         </div>
       </Suspense>
@@ -126,9 +141,36 @@ export async function InboxListPane({
         numeros={numeros}
         etiquetas={filtros}
       />
+
+      {/* Al pie, la puerta a los canales y las plantillas, como en la app. */}
+      <footer className="flex shrink-0 flex-col gap-0.5 border-t border-border p-1.5">
+        {can(access, "GET_CANALES") && (
+          <Link href="/ajustes/cuentas" className={PIE}>
+            <Settings className="size-4" strokeWidth={1.4} aria-hidden />
+            <span className="flex-1 truncate">Ajustes de la bandeja</span>
+            {[...new Set(canales.map((c) => LOGO_DE[c.provider]).filter(Boolean))].map((logo) => (
+              // eslint-disable-next-line @next/next/no-img-element -- logo estático local
+              <img key={logo} src={logo} alt="" className="size-[15px] object-contain" />
+            ))}
+            <ChevronRight className="size-3.5 text-subtle" aria-hidden />
+          </Link>
+        )}
+      </footer>
     </div>
   );
 }
+
+const PIE =
+  "flex h-9 items-center gap-2 rounded-[9px] px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-foreground/5";
+
+const LOGO_DE: Record<string, string> = {
+  YCLOUD: CHANNEL_LOGO.whatsapp,
+  META: CHANNEL_LOGO.whatsapp,
+  INSTAGRAM: CHANNEL_LOGO.instagram,
+  FACEBOOK: CHANNEL_LOGO.facebook,
+  TELEGRAM: CHANNEL_LOGO.telegram,
+  EMAIL: CHANNEL_LOGO.gmail,
+};
 
 /**
  * Catalogo del hilo (etiquetas, documentos, canales). En Suspense aparte:

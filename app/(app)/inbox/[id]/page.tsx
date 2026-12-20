@@ -77,8 +77,8 @@ export default async function ConversationPage({
     <>
       <MarkRead conversationId={conversation.id} />
 
-      <header className="flex h-[68px] shrink-0 items-center justify-between gap-3 border-b border-border px-5">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+      <header className="flex min-h-[68px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-4 py-2 sm:px-5">
+        <div className="flex min-w-[200px] flex-1 items-center gap-3">
           {/*
             La salida del hilo en movil, donde el hilo ocupa la pantalla entera
             y la lista no se ve. En escritorio sobra: la lista esta al lado.
@@ -99,13 +99,15 @@ export default async function ConversationPage({
             <ArrowLeft className="size-[18px]" strokeWidth={1.7} aria-hidden />
           </Link>
 
-          {!correo && (
+          <span className="hidden shrink-0 sm:block">
+            {!correo && (
             <AvatarContacto
               name={conversation.displayName}
               photoUrl={conversation.contactPhotoUrl}
               size={40}
             />
           )}
+          </span>
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
               {correo ? (
@@ -120,18 +122,22 @@ export default async function ConversationPage({
                   contactRef={conversation.contactRef}
                 />
               )}
-              {!correo && conversationCanal(conversation) === "whatsapp" && (
+              <span className="hidden 2xl:contents">
+                {!correo && conversationCanal(conversation) === "whatsapp" && (
                 <ContactPhone
                   contactRef={conversation.contactRef}
                   displayName={conversation.displayName}
                 />
               )}
-              {!correo && (
+              </span>
+              <span className="hidden 2xl:contents">
+                {!correo && (
                 <ContactUsername
                   usuario={conversation.contactUsername}
                   displayName={conversation.displayName}
                 />
               )}
+              </span>
               <PriorityChip prioridad={conversation.priority} />
               {conversation.status === "RESOLVED" && <Badge variant="neutral">Resuelta</Badge>}
             </div>
@@ -145,12 +151,12 @@ export default async function ConversationPage({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {user && !correo && (
             <>
               <ConversationSummary conversationId={conversation.id} />
               <ThreadSearch />
-              <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden />
+              <span className="mx-1 hidden h-5 w-px bg-border xl:block" aria-hidden />
             </>
           )}
 

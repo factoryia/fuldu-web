@@ -1,5 +1,7 @@
 "use client";
 
+import { avisarEnVivo } from "./punto-en-vivo";
+
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -118,6 +120,7 @@ export function InboxRealtime({ fallbackSeconds = 60 }: { fallbackSeconds?: numb
         socket = ws;
 
         ws.onopen = () => {
+          avisarEnVivo(true);
           espera = 1000;
           traza(
             `CONECTADO por WebSocket en ${Math.round(performance.now() - desde)} ms. ` +
@@ -148,6 +151,7 @@ export function InboxRealtime({ fallbackSeconds = 60 }: { fallbackSeconds?: numb
         ws.onclose = (e) => {
           if (socket === ws) socket = null;
           if (cancelado) return;
+          avisarEnVivo(false);
           traza(
             `canal cerrado (codigo ${e.code}${e.reason ? `: ${e.reason}` : ""}). ` +
               `Reintento en ${Math.round(espera / 1000)}s.`,

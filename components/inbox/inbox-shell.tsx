@@ -37,7 +37,7 @@ export function InboxShell({
     <div data-inbox className="flex min-h-0 flex-1">
       <aside
         className={cn(
-          "flex min-h-0 w-full shrink-0 flex-col border-r border-border md:w-[320px] xl:w-[356px]",
+          "flex min-h-0 w-full shrink-0 flex-col border-r border-border md:w-[292px] xl:w-[320px]",
           abierta ? "hidden md:flex" : "flex",
         )}
       >

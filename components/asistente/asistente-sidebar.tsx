@@ -81,8 +81,8 @@ export function AsistenteSidebar({
         className,
       )}
     >
-      <div className="flex items-center justify-between px-3 pt-3 lg:hidden">
-        <p className="px-2 text-sm font-medium text-foreground">Menu</p>
+      <div className="flex items-center justify-between px-3 pt-3">
+        <p className="px-2 text-sm font-medium text-foreground">Historial</p>
         {onCerrar && (
           <button
             type="button"

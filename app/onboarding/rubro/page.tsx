@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 import { getSetup } from "@/lib/api";
 import { withValidSession } from "@/lib/session-guard";
 import { OnboardingScreen } from "@/components/onboarding/onboarding-screen";
@@ -7,6 +9,8 @@ export const metadata = { title: "A que te dedicas" };
 
 export default async function CategoryStep() {
   const setup = await withValidSession(getSetup);
+  // Solo al crear la cuenta: despues los modulos los habilita el super admin.
+  if (setup.completed) redirect("/inicio");
 
   return (
     <OnboardingScreen

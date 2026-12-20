@@ -1,0 +1,120 @@
+/* Landing de fuldu, segun el manual de identidad. Claro y oscuro. */
+:root{--carbon:#16181d;--coral:#ff593c;--azul:#3988e5;--durazno:#ffaa78;
+  --fondo:#fff;--texto:#16181d;--gris:#5b5f69;--suave:#f6f6f7;--tarjeta:#fff;--linea:#e9e9ec;--banda:#16181d;color-scheme:light}
+:root.dark{--fondo:#16181d;--texto:#f6f6f7;--gris:#a9adb7;--suave:#1d1f26;--tarjeta:#1e2027;--linea:#30333b;--banda:#0f1014;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--texto);background:var(--fondo);line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+img{display:block;max-width:100%}
+.dark .logo img{filter:invert(1)}
+.caja{width:min(1160px,100% - 40px);margin-inline:auto}
+.coral{color:var(--coral)}.azul{color:var(--azul)}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(2.7rem,7vw,5.6rem)}
+h2{font-size:clamp(2rem,4.2vw,3.2rem);margin-bottom:44px;max-width:18em}
+h3{font-size:1.15rem;margin-bottom:6px}
+.ceja{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.ceja::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral)}
+
+.barra{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--fondo) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--linea)}
+.barra-dentro{display:flex;align-items:center;justify-content:space-between;gap:16px;height:74px}
+.logo{display:flex;align-items:center;gap:9px}
+.logo .iso{height:24px;width:auto}.logo .palabra{height:29px;width:auto}
+.barra nav{display:flex;gap:30px;font-size:.92rem;font-weight:500}
+.barra nav a:hover,.entrar:hover{color:var(--azul)}
+.acciones{display:flex;align-items:center;gap:18px;font-size:.92rem;font-weight:600;white-space:nowrap}
+.tema{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);background:var(--tarjeta);color:var(--texto);cursor:pointer}
+.tema svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 30px;border-radius:999px;background:var(--coral);color:#fff;font-weight:700;transition:transform .15s,filter .15s}
+.boton:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.boton.chico{min-height:42px;padding:0 20px}
+.boton.claro{background:var(--tarjeta);color:var(--texto);border:1px solid var(--linea)}
+
+.portada{position:relative;padding-block:clamp(56px,8vw,96px) 72px;overflow:hidden}
+.centro{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center}
+.centro h1{max-width:13em}
+.entradilla{font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--gris);margin:24px 0 32px;max-width:34em;text-wrap:balance}
+.botones{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.mancha{position:absolute;border-radius:42% 58% 55% 45%/50% 44% 56% 50%;animation:forma 14s ease-in-out infinite alternate}
+.m1{width:34vw;height:28vw;background:var(--azul);left:-12vw;top:-8vw}
+.m2{width:30vw;height:30vw;background:var(--coral);right:-13vw;top:24%}
+.m3{width:44vw;height:24vw;background:var(--durazno);left:-12vw;bottom:-8vw}
+
+.equipos{position:relative;margin-top:64px;padding:0 64px 44px 0}
+.mac{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--linea);box-shadow:0 50px 90px -40px #000a}
+.puntos{display:flex;gap:7px;padding:11px 14px;background:#eeeef0}
+.puntos i{width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.puntos i:nth-child(2){background:var(--durazno)}.puntos i:nth-child(3){background:var(--azul)}
+.mac img{width:100%;height:auto}
+.iphone{border:7px solid #0b0c0f;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 40px 70px -30px #000b}
+.iphone img{width:100%;height:auto}
+.delante{position:absolute;right:0;bottom:0;width:20%;min-width:104px;border-width:5px;border-radius:28px}
+.flota{position:absolute;z-index:2;width:clamp(56px,10vw,140px);animation:flota 4s ease-in-out infinite alternate}
+.f1{left:-3%;top:-52px;--giro:-12deg}.f2{right:2%;top:-64px;--giro:12deg;animation-delay:.6s}
+.f3{left:44%;bottom:-6px;--giro:-8deg;animation-delay:1.2s}.f4{left:-4%;bottom:0;--giro:14deg;animation-delay:1.8s}
+@keyframes flota{from{transform:translateY(-8px) rotate(var(--giro))}to{transform:translateY(8px) rotate(calc(var(--giro) * .5))}}
+@keyframes forma{to{border-radius:58% 42% 40% 60%/44% 58% 42% 56%;transform:rotate(8deg)}}
+
+.marcas{background:var(--suave);padding-block:34px;overflow:hidden}
+.marcas>p{text-align:center;font-weight:700;color:var(--gris);font-size:.9rem;margin-bottom:22px}
+.cinta{display:flex;width:max-content;animation:pasa 34s linear infinite}
+.cinta:hover{animation-play-state:paused}
+.cinta ul{display:flex;gap:16px;padding-right:16px;list-style:none}
+.cinta li{display:flex;align-items:center;gap:12px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:999px;padding:10px 22px 10px 12px;font-weight:700;white-space:nowrap}
+/* Fondo blanco fijo: varios logos son oscuros. */
+.cinta img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+@keyframes pasa{to{transform:translateX(-50%)}}
+
+.seccion{padding-block:clamp(64px,9vw,116px)}
+section[id]{scroll-margin-top:74px}
+.rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.rejilla article{background:var(--tarjeta);border:1px solid var(--linea);border-radius:24px;padding:28px}
+.rejilla .ancha{grid-column:span 2}
+.rejilla p,.agente p{color:var(--gris);font-size:.95rem}
+.icono{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;margin-bottom:22px}
+.icono svg{width:25px;height:25px;fill:none;stroke:#16181d;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-coral{background:var(--coral)}.i-azul{background:var(--azul)}.i-durazno{background:var(--durazno)}
+.nota{font-size:.82rem;color:var(--gris);margin-top:20px}
+
+.oscura{background:var(--banda);color:#f6f6f7;--gris:#a9adb7}
+.telefonos{display:grid;grid-template-columns:repeat(3,minmax(0,270px));justify-content:center;gap:clamp(20px,5vw,64px)}
+.telefonos figure:nth-child(2){translate:0 36px}
+.telefonos figcaption{text-align:center;margin-top:20px;color:var(--gris);font-size:.95rem}
+.telefonos b{display:block;color:#fff;font-size:1.1rem}
+.oscura .nota{text-align:center;margin-top:64px}
+
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.agente{text-align:center;border-radius:28px;padding:34px 26px}
+.agente img{width:170px;height:170px;object-fit:contain;margin:0 auto 18px;transition:transform .25s}
+.agente:hover img{transform:translateY(-8px) rotate(-4deg)}
+.a-ventas{background:#ff593c1f}.a-procesos{background:#3988e51f}.a-atencion{background:#ffaa7833}
+
+.cierre{background:var(--suave);border-radius:36px;padding:64px 24px;text-align:center;margin-bottom:56px;display:flex;flex-direction:column;align-items:center}
+.cierre img{width:150px;margin-bottom:16px}
+.cierre h2{margin-bottom:28px}
+.pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--linea);padding-block:32px;font-size:.88rem;color:var(--gris)}
+.pie nav{display:flex;gap:20px}
+
+.revela{transition:opacity .6s,transform .6s}
+.revela.espera:not(.visto){opacity:0;transform:translateY(28px)}
+
+@media (max-width:980px){
+  .barra nav{display:none}
+  .rejilla{grid-template-columns:1fr 1fr}
+  .tres{grid-template-columns:1fr}
+  .telefonos{grid-template-columns:minmax(0,290px)}
+  .telefonos figure:nth-child(2){translate:none}
+  .oscura .nota{margin-top:32px}
+}
+@media (max-width:600px){
+  .rejilla{grid-template-columns:1fr}.rejilla .ancha{grid-column:auto}
+  .entrar{display:none}
+  .acciones{gap:10px}
+  .logo .iso{height:20px}.logo .palabra{height:24px}
+  .equipos{padding-right:28px}
+  .f3{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mancha,.flota,.cinta{animation:none}.cinta{width:auto}.cinta ul{flex-wrap:wrap;justify-content:center}.cinta ul+ul{display:none}}

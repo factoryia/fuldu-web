@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => actuales,
 }));
 
-const { NotesFilters } = await import("./notes-filters");
+const { NotesFilters, haceDias } = await import("./notes-filters");
 
 const FVP: Tag = { id: "t1", name: "Fondo Voluntario", color: "#5b3df5" };
 const POTENCIAL: Tag = { id: "t2", name: "Cliente potencial", color: "#0f7a4e" };
@@ -40,7 +40,7 @@ describe("NotesFilters", () => {
   it("elegir una etiqueta la manda en la URL", () => {
     render(<NotesFilters tags={[FVP, POTENCIAL]} />);
 
-    fireEvent.click(screen.getByText("Todas"));
+    fireEvent.click(screen.getByText("Etiquetas"));
     fireEvent.click(screen.getByText("Fondo Voluntario"));
 
     expect(destino().getAll("tagId")).toEqual(["t1"]);
@@ -66,31 +66,33 @@ describe("NotesFilters", () => {
     expect(destino().getAll("tagId")).toEqual(["t2"]);
   });
 
-  it("las fechas viajan como from y to", () => {
-    const { container } = render(<NotesFilters tags={[FVP]} />);
-    const fechas = container.querySelectorAll<HTMLInputElement>("input[type='date']");
+  it("Hoy y 7 dias mandan desde cuando", () => {
+    render(<NotesFilters tags={[FVP]} />);
 
-    fireEvent.change(fechas[0], { target: { value: "2026-09-01" } });
-    expect(destino().get("from")).toBe("2026-09-01");
+    fireEvent.click(screen.getByText("Hoy"));
+    expect(destino().get("from")).toBe(haceDias(0));
 
-    fireEvent.change(fechas[1], { target: { value: "2026-09-17" } });
-    expect(destino().get("to")).toBe("2026-09-17");
+    fireEvent.click(screen.getByText("7 días"));
+    expect(destino().get("from")).toBe(haceDias(6));
+    expect(destino().get("to")).toBeNull();
   });
 
-  it("el propio campo impide elegir un rango al reves", () => {
-    actuales = new URLSearchParams("from=2026-09-01&to=2026-09-17");
-    const { container } = render(<NotesFilters tags={[FVP]} />);
-    const [desde, hasta] = container.querySelectorAll<HTMLInputElement>("input[type='date']");
+  it("Todo quita las fechas y conserva las etiquetas", () => {
+    actuales = new URLSearchParams("tagId=t1&from=2026-09-01&to=2026-09-17");
+    render(<NotesFilters tags={[FVP]} />);
 
-    expect(desde.max).toBe("2026-09-17");
-    expect(hasta.min).toBe("2026-09-01");
+    fireEvent.click(screen.getByText("Todo"));
+
+    expect(destino().get("from")).toBeNull();
+    expect(destino().get("to")).toBeNull();
+    expect(destino().getAll("tagId")).toEqual(["t1"]);
   });
 
   it("etiquetas y fechas se combinan en la misma URL", () => {
     actuales = new URLSearchParams("from=2026-09-01&to=2026-09-17");
     render(<NotesFilters tags={[FVP, POTENCIAL]} />);
 
-    fireEvent.click(screen.getByText("Todas"));
+    fireEvent.click(screen.getByText("Etiquetas"));
     fireEvent.click(screen.getByText("Fondo Voluntario"));
 
     const url = destino();
@@ -110,11 +112,9 @@ describe("NotesFilters", () => {
 
   it("cambiar un filtro vuelve a la primera pagina", () => {
     actuales = new URLSearchParams("page=7");
-    const { container } = render(<NotesFilters tags={[FVP]} />);
+    render(<NotesFilters tags={[FVP]} />);
 
-    fireEvent.change(container.querySelector("input[type='date']")!, {
-      target: { value: "2026-09-01" },
-    });
+    fireEvent.click(screen.getByText("Hoy"));
 
     expect(destino().get("page")).toBeNull();
   });
@@ -126,10 +126,9 @@ describe("NotesFilters", () => {
   });
 
   it("un negocio sin etiquetas no puede abrir el selector", () => {
-    const { container } = render(<NotesFilters tags={[]} />);
+    render(<NotesFilters tags={[]} />);
 
-    expect(screen.getByText("Sin etiquetas")).toBeTruthy();
-    expect(container.querySelector("button")?.hasAttribute("disabled")).toBe(true);
+    expect(screen.getByText("Sin etiquetas").closest("button")?.hasAttribute("disabled")).toBe(true);
   });
 
   it("con dos o mas etiquetas se dice que el filtro es O", () => {

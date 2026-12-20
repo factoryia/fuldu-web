@@ -46,12 +46,18 @@ type Enlace = {
 export function RailAccountMenu({
   name,
   email,
+  detalle,
+  logoUrl,
   enlaces,
   avisosSinLeer = 0,
   contraido = true,
 }: {
   name: string;
   email: string;
+  /** Segunda linea del boton: el negocio en el que se esta. */
+  detalle?: string;
+  /** Logo del negocio: si lo hay, hace de avatar. */
+  logoUrl?: string | null;
   /** Soporte / notificaciones / ajustes ya filtrados por permiso. */
   enlaces: readonly Enlace[];
   avisosSinLeer?: number;
@@ -88,12 +94,6 @@ export function RailAccountMenu({
     setAbierto(false);
   }, [pathname]);
 
-  const enCuenta =
-    enSoporte(pathname) ||
-    pathname.startsWith(RUTA_AVISOS) ||
-    ((pathname.startsWith(RUTA_AJUSTES) || pathname.startsWith("/integracion")) &&
-      !enSoporte(pathname));
-
   const alternarTema = () => {
     const oscuro = document.documentElement.classList.contains("dark");
     applyTheme(oscuro ? "light" : "dark");
@@ -111,11 +111,17 @@ export function RailAccountMenu({
         className={cn(
           "relative flex h-10 w-full items-center gap-2.5 overflow-hidden rounded-xl p-1 text-left transition-colors hover:bg-accent",
           !contraido && "pr-2",
-          (abierto || enCuenta) && "bg-primary/10",
+          (abierto || enSoporte(pathname)) && "bg-foreground/[0.07]",
         )}
       >
         <span className="relative flex size-7 shrink-0 items-center justify-center">
-          <Avatar name={name} size={28} />
+          {logoUrl ? (
+            // URL firmada que caduca: next/image no aporta aqui.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl} alt="" className="size-7 rounded-full border border-border bg-white object-contain p-px" />
+          ) : (
+            <Avatar name={name} size={28} />
+          )}
           {avisosSinLeer > 0 && (
             <span
               aria-hidden
@@ -134,7 +140,7 @@ export function RailAccountMenu({
             {name}
           </span>
           <span className="block truncate text-[11px] leading-tight text-muted-foreground">
-            {email}
+            {detalle ?? email}
           </span>
         </span>
         {!contraido && (

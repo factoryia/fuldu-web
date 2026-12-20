@@ -3,12 +3,11 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 
-import { AuthBackdrop, BrandGlow } from "./auth-backdrop";
 import { BrandMark } from "./brand-mark";
 
 /**
- * Marco comun de las pantallas de acceso y del asistente inicial: fondo, halo,
- * card, isotipo, titulo y pie. Cada pantalla solo aporta su contenido, asi que
+ * Marco comun de las pantallas de acceso y del asistente inicial: fondo blanco,
+ * mascotas, logo, titulo y pie. Cada pantalla solo aporta su contenido, asi que
  * la composicion no puede divergir entre ellas.
  *
  * Las variables se declaran aqui y no en cada pagina:
@@ -46,7 +45,7 @@ interface AuthScreenProps {
   notice?: ReactNode;
   /**
    * Ancho de la card. Sobrescribe el token para pantallas con mas campos; el
-   * registro necesita sitio para dos columnas y el resto se queda en 560.
+   * registro necesita sitio para dos columnas y el resto se queda en 440.
    */
   width?: string;
 }
@@ -55,56 +54,63 @@ export function AuthScreen({ title, lead, children, footer, notice, width }: Aut
   const surface = width ? ({ ...SURFACE, "--auth-card-w": width } as CSSProperties) : SURFACE;
 
   return (
-    // overflow-x-clip y no overflow-hidden: el halo es mas ancho que la card y
-    // hay que recortarlo, pero ocultar tambien el eje vertical dejaria el boton
-    // fuera de alcance en ventanas bajas. `clip` no crea contenedor de scroll.
+    // overflow-x-clip: las mascotas se asoman por los bordes sin dar scroll.
     <main
       style={surface}
-      className="relative flex min-h-dvh items-center justify-center overflow-x-clip bg-auth-bg px-4 py-[var(--auth-page-py)] sm:px-6"
+      className="font-jakarta relative flex min-h-dvh items-center justify-center overflow-x-clip bg-auth-bg px-4 py-[var(--auth-page-py)] sm:px-6"
     >
-      <AuthBackdrop />
+      <Pandilla />
 
-      <div className="relative w-full max-w-[var(--auth-card-w)]">
-        <BrandGlow />
+      <ThemeToggle className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full text-auth-subtle transition-colors duration-150 hover:bg-auth-line/50 hover:text-auth-title" />
 
-        <div className="relative flex flex-col gap-6">
-          {notice}
+      <div className="relative flex w-full max-w-[var(--auth-card-w)] flex-col gap-6">
+        {notice}
 
-          <section className="relative rounded-[var(--auth-r-card)] bg-auth-card px-[var(--auth-card-px)] py-[var(--auth-card-py)] shadow-[var(--auth-card-shadow)]">
-            {/*
-              Fuera de la app no hay barra lateral donde poner el cambio de
-              tema, y sin el, alguien con el sistema en oscuro no tenia forma
-              de pedir el claro antes de entrar: el script del layout solo lee
-              `localStorage`, y nadie lo escribia hasta llegar a la bandeja.
+        <section>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/duu.png" alt="" className="mx-auto mb-5 h-28 w-auto" />
 
-              Anclado a la card y no a la pagina: en movil la card ocupa todo
-              el ancho, y contra la pagina el boton caia justo sobre su
-              esquina redondeada.
-            */}
-            <ThemeToggle className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-[var(--auth-r-action)] text-auth-subtle transition-colors duration-150 hover:bg-auth-line/50 hover:text-auth-title" />
+          <BrandMark />
 
-            <BrandMark />
+          <div className="mt-5 space-y-1.5 text-center">
+            <h1 className="text-[length:var(--auth-title-size)] font-extrabold leading-tight tracking-[-0.03em] text-auth-title">
+              {title}
+            </h1>
+            <p className="text-[length:var(--auth-lead-size)] leading-snug text-balance text-auth-subtle">
+              {lead}
+            </p>
+          </div>
 
-            <div className="mt-5 space-y-1.5 text-center">
-              <h1 className="text-[length:var(--auth-title-size)] font-semibold leading-tight tracking-[-0.02em] text-auth-title">
-                {title}
-              </h1>
-              <p className="text-[length:var(--auth-lead-size)] leading-snug text-balance text-auth-subtle">
-                {lead}
-              </p>
-            </div>
+          <div className="mt-7">{children}</div>
 
-            <div className="mt-5">{children}</div>
-
-            {footer && (
-              <p className="mt-4 text-center text-[length:var(--auth-meta-size)] text-auth-subtle">
-                {footer}
-              </p>
-            )}
-          </section>
-        </div>
+          {footer && (
+            <p className="mt-5 text-center text-[length:var(--auth-meta-size)] text-auth-subtle">
+              {footer}
+            </p>
+          )}
+        </section>
       </div>
     </main>
+  );
+}
+
+/** Las mascotas asomadas por los bordes, como en la entrada de la app. Solo si hay sitio. */
+const PANDILLA = [
+  ["azul", "left-[6%] top-[12%] w-36 -rotate-12"],
+  ["violeta", "right-[18%] top-[7%] w-20 rotate-12"],
+  ["ventas", "-right-6 top-[30%] w-48 -rotate-12"],
+  ["verde", "-left-8 bottom-[18%] w-48 rotate-12"],
+  ["soporte", "right-[6%] bottom-[10%] w-44 -rotate-12"],
+] as const;
+
+function Pandilla() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
+      {PANDILLA.map(([nombre, sitio]) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={nombre} src={`/marca/duu-${nombre}.png`} alt="" className={`absolute ${sitio}`} />
+      ))}
+    </div>
   );
 }
 

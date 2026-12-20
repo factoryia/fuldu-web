@@ -15,11 +15,13 @@ import {
   setupOf,
 } from "@/lib/server-data";
 import { getAccess } from "@/lib/access";
+import { can } from "@/lib/permissions";
 import { getSupportSession, getUser } from "@/lib/session";
 import { BandaDeSoporte } from "@/components/layout/banda-de-soporte";
 import { Brand } from "@/components/layout/nav-links";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { UserMenu } from "@/components/layout/user-menu";
+import { DuuFlotante } from "@/components/shell/duu-flotante";
 import { IconRail } from "@/components/shell/icon-rail";
 import { ShellNav } from "@/components/shell/shell-nav";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
@@ -183,6 +185,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           }
         >
           <IconRailConAvisos
+            businessId={user.businessId}
             modules={modules}
             logoUrl={logoUrl}
             brandName={brandName}
@@ -194,6 +197,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           />
         </Suspense>
 
+        <div className="panel-app flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background lg:my-2.5 lg:mr-2.5 lg:rounded-[22px] lg:border lg:border-foreground/[0.08]">
         <Suspense
           fallback={
             <ShellNav
@@ -254,12 +258,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</main>
         </div>
+        </div>
       </div>
+      {user.businessId && can(access, "POST_ASISTENTE") && <DuuFlotante businessId={user.businessId} />}
     </div>
   );
 }
 
 async function IconRailConAvisos({
+  businessId,
   modules,
   logoUrl,
   brandName,
@@ -269,6 +276,7 @@ async function IconRailConAvisos({
   userEmail,
   contraidoInicial,
 }: {
+  businessId: string | null | undefined;
   modules: ProductModule[];
   logoUrl: string | null;
   brandName: string;
@@ -278,9 +286,12 @@ async function IconRailConAvisos({
   userEmail: string;
   contraidoInicial: boolean;
 }) {
-  const avisosSinLeer = await notificationsOf()
-    .then((n) => n.unread)
-    .catch(() => 0);
+  const [avisosSinLeer, { sinLeer }] = await Promise.all([
+    notificationsOf()
+      .then((n) => n.unread)
+      .catch(() => 0),
+    contadoresDe(businessId),
+  ]);
   return (
     <IconRail
       modules={modules}
@@ -289,6 +300,7 @@ async function IconRailConAvisos({
       role={role}
       permissions={permissions}
       avisosSinLeer={avisosSinLeer}
+      sinLeer={sinLeer}
       userName={userName}
       userEmail={userEmail}
       contraidoInicial={contraidoInicial}

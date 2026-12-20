@@ -129,7 +129,7 @@ export function AgentFollowUpsForm({
           El cierre automatico esta apagado en este negocio: estos mensajes no se envian hasta que
           lo enciendas en{" "}
           <Link href="/ajustes/conversaciones" className="underline underline-offset-2">
-            Ajustes &gt; Conversaciones
+            Ajustes de la bandeja &gt; Automático
           </Link>
           .
         </Alert>
@@ -153,7 +153,7 @@ export function AgentFollowUpsForm({
         )}
         Se cambian en{" "}
         <Link href="/ajustes/conversaciones" className="underline underline-offset-2">
-          Ajustes &gt; Conversaciones
+          Ajustes de la bandeja &gt; Automático
         </Link>
         , no por agente. Nada de esto se envia mientras una persona atiende el chat.
       </p>

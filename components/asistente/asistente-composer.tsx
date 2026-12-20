@@ -181,7 +181,7 @@ export function AsistenteComposer({
   }
 
   return (
-    <div ref={rootRef} className="relative mx-auto w-full max-w-4xl">
+    <div ref={rootRef} className="relative mx-auto w-full max-w-[720px]">
       {abierto && (
         <div
           role="listbox"
@@ -286,7 +286,7 @@ export function AsistenteComposer({
           e.preventDefault();
           onEnviar();
         }}
-        className="flex min-h-14 items-end gap-1.5 rounded-[1.75rem] border border-border bg-background px-2 py-2 shadow-sm sm:min-h-15 sm:gap-2 sm:px-2.5"
+        className="flex items-end gap-2 rounded-3xl border border-foreground/10 bg-card px-2 py-[7px] shadow-[0_5px_14px_rgba(0,0,0,0.06)] focus-within:border-[#3988e5]/60"
       >
         <button
           type="button"
@@ -317,7 +317,7 @@ export function AsistenteComposer({
             }
           }}
           rows={1}
-          placeholder="Pregúntale al asistente..."
+          placeholder="Pregúntame o pídeme algo…"
           aria-label="Mensaje para el asistente"
           className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2.5 text-[15px] leading-snug text-foreground outline-none placeholder:text-subtle sm:px-2"
         />
@@ -326,7 +326,7 @@ export function AsistenteComposer({
           type="submit"
           disabled={!valor.trim() || pensando}
           aria-label="Enviar"
-          className="mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-35 sm:size-10"
+          className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-[#3988e5] text-white transition-opacity duration-150 hover:opacity-90 disabled:opacity-35"
         >
           {pensando ? (
             <Loader2 className="size-4 animate-spin sm:size-[18px]" aria-hidden />

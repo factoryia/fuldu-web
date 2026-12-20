@@ -26,6 +26,7 @@ export function InboxSelectBar({
   onMarkSelected,
   onMarkAll,
   onDelete,
+  onCancel,
 }: {
   selectedCount: number;
   allSelected: boolean;
@@ -39,6 +40,7 @@ export function InboxSelectBar({
   onMarkSelected: () => void;
   onMarkAll: () => void;
   onDelete: () => void;
+  onCancel?: () => void;
 }) {
   const [confirmando, setConfirmando] = useState(false);
   const haySeleccion = selectedCount > 0;
@@ -137,6 +139,11 @@ export function InboxSelectBar({
           <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
             Seleccionar
           </span>
+          {onCancel && (
+            <Button type="button" variant="ghost" size="sm" className="shrink-0 px-2" onClick={onCancel}>
+              Cancelar
+            </Button>
+          )}
           {unreadCount > 0 && (
             <Button
               type="button"

@@ -320,10 +320,10 @@ export function ReplyBox({
       {state.error && <Alert variant="error">{state.error}</Alert>}
 
       <div className={cn(
-          "rounded-2xl border px-3 pb-2 pt-1 transition-colors",
+          "rounded-3xl border px-3.5 pb-2 pt-1 shadow-[0_5px_14px_rgba(0,0,0,0.05)] transition-colors",
           note
             ? "border-badge-brand-foreground/30 bg-badge-brand/60"
-            : "border-border bg-card focus-within:border-primary/40",
+            : "border-foreground/10 bg-card focus-within:border-[#3988e5]/60",
         )}>
         {correo && !note && (
           <CamposCorreo
@@ -476,7 +476,7 @@ export function ReplyBox({
             />
 
           <div className="flex items-center gap-3">
-            <span className="hidden text-[12px] text-subtle sm:inline" data-testid="ayuda-envio">
+            <span className="hidden text-[12px] text-subtle 2xl:inline" data-testid="ayuda-envio">
               {note
                 ? "Solo la vera tu equipo"
                 : correo
@@ -493,7 +493,7 @@ export function ReplyBox({
               <Button
                 type="submit"
                 aria-label={note ? "Guardar la nota" : "Enviar"}
-                className="size-9 shrink-0 rounded-lg p-0"
+                className="size-8 shrink-0 rounded-full bg-[#3988e5] p-0 text-white hover:bg-[#3988e5]/90"
               >
                 <Send className="size-4" aria-hidden />
               </Button>

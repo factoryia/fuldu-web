@@ -35,7 +35,7 @@ export function capacidadesDelCanal(channel: AgentChannel | null): AccionVisible
     {
       id: "seguimiento",
       titulo: "Hacer seguimiento si el cliente calla",
-      para: "Manda el \"¿Sigues ahi?\" y la despedida con los tiempos de Ajustes > Cierre automatico.",
+      para: "Manda el \"¿Sigues ahi?\" y la despedida con los tiempos de Ajustes de la bandeja > Automático.",
     },
     {
       id: "campanas",

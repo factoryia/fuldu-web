@@ -13,7 +13,7 @@ import { CATEGORY_LABEL, type BusinessProfile } from "@/types";
  * es, en que estado esta, quien responde por ella y cuando se movio algo.
  *
  * <b>Los datos son de lectura.</b> No hay ni un campo editable, y no es que
- * falten: el nombre, la marca y el rubro los cambia el dueno en sus Ajustes, y
+ * falten: el nombre y la marca los cambia el dueno en sus Ajustes, y
  * hacerlo desde aqui seria tocarle datos que no pidio que tocaramos.
  *
  * <b>La unica accion es el estado del servicio</b>, y esa si es de la

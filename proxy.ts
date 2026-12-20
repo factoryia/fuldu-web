@@ -50,7 +50,7 @@ export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(COOKIE);
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
-  // Sin sesion, la portada es el sitio de Mezzi.ai tal cual (public/index.html).
+  // Sin sesion, la portada es el sitio de fuldu tal cual (public/index.html).
   // Con sesion, la raiz sigue llevando a cada rol a su panel (app/page.tsx).
   if (pathname === "/" && !hasSession) {
     return NextResponse.rewrite(new URL("/index.html", request.url));

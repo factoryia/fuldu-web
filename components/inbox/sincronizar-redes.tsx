@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 
 import { sincronizarConversacionesAction } from "@/lib/actions/inbox";
 import { toast } from "@/lib/toast";
+import { FILA_DE_MENU } from "./menu-de-bandeja";
 
 /**
  * Trae de Meta las conversaciones recientes de Instagram y Messenger.
@@ -60,9 +61,10 @@ export function SincronizarRedes({ businessId }: { businessId: string }) {
       disabled={pending}
       title="Traer de Meta las conversaciones de Instagram y Messenger por si se perdio algun mensaje"
       aria-label="Sincronizar conversaciones de Instagram y Messenger"
-      className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60"
+      className={FILA_DE_MENU}
     >
       <RefreshCw className={`size-4 ${pending ? "animate-spin" : ""}`} aria-hidden />
+      Sincronizar Instagram y Messenger
     </button>
   );
 }

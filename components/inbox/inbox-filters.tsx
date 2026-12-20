@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { ScrollRow } from "@/components/ui/scroll-row";
 import { inboxListHref, type InboxEstado } from "@/lib/inbox-nav";
@@ -131,6 +132,11 @@ export function matchesFilter(
   return filtro.tipo === "etiqueta" ? c.tags.some((t) => t.id === filtro.id) : true;
 }
 
+const PASTILLA =
+  "flex h-[27px] shrink-0 items-center gap-1.5 rounded-full px-[11px] text-xs font-semibold transition-colors";
+const PASTILLA_ELEGIDA = "bg-[#3988e5] text-white";
+const PASTILLA_SUELTA = "bg-foreground/[0.06] text-foreground hover:bg-foreground/10";
+
 export function InboxFilters({
   active,
   estado = "abiertas",
@@ -139,6 +145,7 @@ export function InboxFilters({
   query,
   canal,
   numero,
+  noLeidos,
 }: {
   active: InboxFilter;
   /** Bandeja o archivados. Los enlaces de la barra no lo cambian. */
@@ -151,6 +158,8 @@ export function InboxFilters({
   canal?: string;
   /** El canal concreto, cuando el negocio tiene varios numeros. */
   numero?: string;
+  /** El filtro "No leídos": vive en la pantalla porque el servidor no lo tiene. */
+  noLeidos?: { activo: boolean; cuantos: number; cambiar: (activo: boolean) => void };
 }) {
   const opciones: { filtro: InboxFilter; label: string; color?: string }[] = [
     { filtro: TODAS, label: "Todos" },
@@ -177,19 +186,15 @@ export function InboxFilters({
           q: query,
         });
 
-        const seleccionado = valor === valorDeFiltro(active);
+        const seleccionado = valor === valorDeFiltro(active) && !noLeidos?.activo;
 
         return (
+          <Fragment key={valor}>
           <Link
-            key={valor}
             href={href}
+            onClick={() => noLeidos?.cambiar(false)}
             aria-current={seleccionado ? "true" : undefined}
-            className={cn(
-              "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] transition-colors",
-              seleccionado
-                ? "bg-tab-active font-medium text-tab-active-foreground"
-                : "text-muted-foreground hover:bg-accent",
-            )}
+            className={cn(PASTILLA, seleccionado ? PASTILLA_ELEGIDA : PASTILLA_SUELTA)}
           >
             {color && (
               <span
@@ -201,11 +206,23 @@ export function InboxFilters({
             {label}
             {/* Solo "Todos" lleva numero: es el unico que el servidor cuenta. */}
             {filtro.tipo === "todas" && (total ?? 0) > 0 && (
-              <span className={cn("tabular-nums", seleccionado ? "opacity-70" : "text-subtle")}>
+              <span className={cn("tabular-nums", "opacity-65")}>
                 {total}
               </span>
             )}
           </Link>
+          {filtro.tipo === "todas" && noLeidos && (
+            <button
+              type="button"
+              aria-pressed={noLeidos.activo}
+              onClick={() => noLeidos.cambiar(!noLeidos.activo)}
+              className={cn(PASTILLA, noLeidos.activo ? PASTILLA_ELEGIDA : PASTILLA_SUELTA)}
+            >
+              No leídos
+              {noLeidos.cuantos > 0 && <span className="tabular-nums opacity-65">{noLeidos.cuantos}</span>}
+            </button>
+          )}
+          </Fragment>
         );
       })}
     </ScrollRow>

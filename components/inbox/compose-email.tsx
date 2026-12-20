@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { FILA_DE_MENU } from "./menu-de-bandeja";
 
 /**
  * Redactar un correo nuevo, el lapiz de la bandeja.
@@ -23,16 +24,8 @@ export function InboxComposeButton({
 }) {
   const [abierto, setAbierto] = useState(false);
 
-  if (buzones.length === 0) {
-    return (
-      <span
-        title="Escribir primero requiere una plantilla aprobada por Meta: todavia no esta disponible"
-        className="flex size-9 cursor-not-allowed items-center justify-center rounded-lg border border-border text-subtle/60"
-      >
-        <PenSquare className="size-[18px]" strokeWidth={1.7} aria-hidden />
-      </span>
-    );
-  }
+  // En WhatsApp no se puede escribir primero: sin buzon no se ofrece.
+  if (buzones.length === 0) return null;
 
   return (
     <>
@@ -41,9 +34,10 @@ export function InboxComposeButton({
         onClick={() => setAbierto(true)}
         title="Redactar correo"
         aria-label="Redactar correo"
-        className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className={FILA_DE_MENU}
       >
-        <PenSquare className="size-[18px]" strokeWidth={1.7} aria-hidden />
+        <PenSquare className="size-4" strokeWidth={1.5} aria-hidden />
+        Redactar correo
       </button>
       {abierto && (
         <ComposeDialog buzones={buzones} onClose={() => setAbierto(false)} />

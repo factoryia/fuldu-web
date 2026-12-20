@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSetup } from "@/lib/api";
 import { getSupportSession, getUser } from "@/lib/session";
 
-const TITULO = "mezzi \u00b7 Tus clientes escriben por todas partes. mezzi responde en todas.";
+const TITULO = "fuldu \u00b7 Automatiza, conecta y ejecuta tus procesos";
 const DESCRIPCION =
   "WhatsApp, Instagram, Facebook y correo en una sola bandeja, con agentes de IA que atienden, venden y agendan por tu negocio las 24 horas, y tu equipo entra cuando hace falta.";
 
@@ -21,7 +21,7 @@ export default async function RootPage() {
   // Sin sesion, la raiz es la pagina publica del producto. Antes redirigia al
   // acceso: una plataforma que se contrata desde internet necesita una puerta
   // de entrada que explique que es, no un formulario a secas.
-  // Una cookie vieja que ya no abre sesion: el sitio de Mezzi.ai, como a
+  // Una cookie vieja que ya no abre sesion: el sitio de fuldu, como a
   // cualquiera sin sesion (el proxy lo reescribe a public/index.html).
   if (!user) redirect("/index.html");
 

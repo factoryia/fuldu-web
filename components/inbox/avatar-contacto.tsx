@@ -2,7 +2,28 @@
 
 import { useState } from "react";
 
-import { Avatar } from "@/components/ui/avatar";
+
+const TONOS = [209, 169, 259, 14, 335, 130];
+
+/** Como la app y WhatsApp: una persona de color, no iniciales. */
+function Silueta({ clave, size, className }: { clave: string; size: number; className?: string }) {
+  const suma = [...clave].reduce((n, c) => n + (c.codePointAt(0) ?? 0), 0);
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 40 40"
+      width={size}
+      height={size}
+      style={{ backgroundColor: `hsl(${TONOS[suma % TONOS.length]} 33% 58%)` }}
+      className={`shrink-0 overflow-hidden rounded-full ${className ?? ""}`}
+    >
+      <g fill="#fff" fillOpacity={0.92}>
+        <circle cx="20" cy="17" r="7" />
+        <path d="M7.6 36c0-7.2 5.5-10.6 12.4-10.6S32.4 28.800 32.400 36Z" />
+      </g>
+    </svg>
+  );
+}
 
 /**
  * La cara de quien escribe, si la hay.
@@ -30,7 +51,7 @@ export function AvatarContacto({
   const [rota, setRota] = useState(false);
 
   if (!photoUrl || rota) {
-    return <Avatar name={name} size={size} className={className} />;
+    return <Silueta clave={name} size={size} className={className} />;
   }
 
   return (

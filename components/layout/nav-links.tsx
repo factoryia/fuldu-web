@@ -19,7 +19,6 @@ import {
   CalendarDays,
   ChevronDown,
   ClipboardList,
-  Clock,
   CornerUpRight,
   Cpu,
   FileLock2,
@@ -364,13 +363,6 @@ export function NavLinks({
             onNavigate={onNavigate}
           />
         )}
-        <Fila
-          href="/asistente"
-          label="Asistente"
-          icon={Bot}
-          current={activoRuta(pathname, "/asistente")}
-          onNavigate={onNavigate}
-        />
         {hasModule(modules, "PERSONAL_ASSISTANTS") && (
           <Fila href="/mi-asistente-personal" label="Mi asistente personal" icon={Bot}
             current={activoRuta(pathname, "/mi-asistente-personal")} onNavigate={onNavigate} />
@@ -651,15 +643,6 @@ export function NavLinks({
 
           <Titulo>Ajustes · Conversaciones</Titulo>
           <div className="space-y-0.5">
-            {ver("/ajustes/conversaciones") && (
-              <Fila
-                href="/ajustes/conversaciones"
-                label="Cierre automatico"
-                icon={Clock}
-                current={activoRuta(pathname, "/ajustes/conversaciones")}
-                onNavigate={onNavigate}
-              />
-            )}
             {ver("/ajustes/aprendizaje") && (
               <Fila
                 href="/ajustes/aprendizaje"

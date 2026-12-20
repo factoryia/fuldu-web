@@ -21,6 +21,7 @@ export function MemberRow({
   extra,
   canales = [],
   ve = [],
+  accion,
 }: {
   member: TeamMember;
   businessId: string;
@@ -49,6 +50,8 @@ export function MemberRow({
   canales?: InboxChannel[];
   /** Los que ve hoy; vacio = todos. */
   ve?: string[];
+  /** Un boton mas al final de la fila. */
+  accion?: ReactNode;
 }) {
   const soyYo = member.id === currentUserId;
   const esDueno = member.role === "BUSINESS_OWNER";
@@ -57,15 +60,12 @@ export function MemberRow({
   const ayuda = member.role === "SUPER_ADMIN" ? null : ROL_AYUDA[member.role];
 
   return (
-    <li
-      className={cn(
-        "flex items-center gap-3 px-4 py-3.5",
-        !member.enabled && "opacity-60",
-      )}
-    >
-      <Avatar name={member.name} size={40} />
+    <li className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
+      <span className={cn(!member.enabled && "opacity-60")}>
+        <Avatar name={member.name} size={40} />
+      </span>
 
-      <div className="min-w-0 flex-1">
+      <div className={cn("min-w-48 flex-1", !member.enabled && "opacity-70")}>
         <div className="flex flex-wrap items-center gap-2">
           <p className="truncate text-sm font-medium">{member.name}</p>
           <Badge variant="neutral">{etiqueta}</Badge>
@@ -82,7 +82,7 @@ export function MemberRow({
       </div>
 
       {(canManage || puedeQuitarAcceso || puedeDarAcceso) && !esDueno && (
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canManage && (
             <>
               <CargoSelect businessId={businessId} userId={member.id} value={member.jobTitle ?? ""} />
@@ -106,6 +106,7 @@ export function MemberRow({
           {!soyYo && (member.enabled ? puedeQuitarAcceso : puedeDarAcceso) && (
             <AgentToggle businessId={businessId} userId={member.id} enabled={member.enabled} />
           )}
+          {accion}
         </div>
       )}
     </li>

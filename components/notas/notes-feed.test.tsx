@@ -1,11 +1,21 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { NoteEntry } from "@/types";
 
 import { NotesFeed } from "./notes-feed";
 
+// jsdom no trae el <dialog> modal.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+
 afterEach(cleanup);
+
+/** La ficha completa esta detras de un toque. */
+function abrir() {
+  fireEvent.click(screen.getByRole("button", { name: /Marcela Ruiz|Guillermo/ }));
+}
 
 const HOY = new Date().toISOString();
 
@@ -39,17 +49,19 @@ const CON_FICHA: NoteEntry = {
 describe("NotesFeed", () => {
   it("la nota con ficha ensena persona, etiquetas, motivo, dinero y acciones", () => {
     render(<NotesFeed notes={[CON_FICHA]} teamNames={{}} />);
+    abrir();
 
-    expect(screen.getByText("Marcela Ruiz")).toBeTruthy();
-    expect(screen.getByText("Etiquetas asignadas por la IA")).toBeTruthy();
-    expect(screen.getByText("Etiquetas asignadas por el usuario")).toBeTruthy();
-    expect(screen.getByText("Quiere invertir y pregunta por el minimo")).toBeTruthy();
-    expect(screen.getByText("$500.000.000 (dijo: medio mil millones)")).toBeTruthy();
-    expect(screen.getByText("Llamarlo hoy")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Marcela Ruiz" })).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { hidden: true })).getByText("Etiquetas asignadas por la IA")).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { hidden: true })).getByText("Etiquetas asignadas por el usuario")).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { hidden: true })).getByText("Quiere invertir y pregunta por el minimo")).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { hidden: true })).getByText("$500.000.000 (dijo: medio mil millones)")).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { hidden: true })).getByText("Llamarlo hoy")).toBeTruthy();
   });
 
   it("las dos listas de etiquetas no se mezclan", () => {
     const { container } = render(<NotesFeed notes={[CON_FICHA]} teamNames={{}} />);
+    abrir();
 
     const titulos = Array.from(container.querySelectorAll("p")).map((p) => p.textContent);
     const iIa = titulos.indexOf("Etiquetas asignadas por la IA");
@@ -57,7 +69,7 @@ describe("NotesFeed", () => {
 
     const enLaLista = (desde: number) =>
       Array.from(
-        container.querySelectorAll("ul")[desde === iIa ? 1 : 2].querySelectorAll("li"),
+        container.querySelector("dialog")!.querySelectorAll("ul")[desde === iIa ? 0 : 1].querySelectorAll("li"),
       ).map((li) => li.textContent);
 
     expect(enLaLista(iIa)).toEqual(["Prospecto"]);
@@ -66,9 +78,10 @@ describe("NotesFeed", () => {
 
   it("una nota sin ficha se pinta como siempre: su texto y quien la escribio", () => {
     const { container } = render(<NotesFeed notes={[CLASICA]} teamNames={{}} />);
+    abrir();
 
     expect(container.textContent).toContain("Motivo: quiere detalles");
-    expect(container.textContent).toContain("Chat con Guillermo Viracacha");
+    expect(screen.getByRole("link", { name: "Ir al chat" }).getAttribute("href")).toBe("/inbox/c1");
     expect(screen.queryByText("Etiquetas asignadas por la IA")).toBeNull();
     expect(screen.queryByText("Dinero disponible del cliente")).toBeNull();
   });
@@ -80,6 +93,7 @@ describe("NotesFeed", () => {
         teamNames={{}}
       />,
     );
+    abrir();
 
     expect(screen.getByText("No lo dijo")).toBeTruthy();
     expect(screen.queryByText("Acciones posibles")).toBeNull();
@@ -97,6 +111,7 @@ describe("NotesFeed", () => {
         teamNames={{}}
       />,
     );
+    abrir();
 
     expect(screen.queryByText("Etiquetas asignadas por la IA")).toBeNull();
     expect(screen.queryByText("Etiquetas asignadas por el usuario")).toBeNull();
@@ -115,6 +130,7 @@ describe("NotesFeed", () => {
         teamNames={{}}
       />,
     );
+    abrir();
 
     expect(screen.getByText("Etiquetas asignadas por el sistema")).toBeTruthy();
     expect(screen.queryByText("Etiquetas asignadas por la IA")).toBeNull();

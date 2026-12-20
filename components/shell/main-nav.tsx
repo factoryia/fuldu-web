@@ -5,35 +5,29 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Archive,
-  BellRing,
-  Blocks,
-  Bot,
-  Briefcase,
+  Bell,
   Building2,
   Cable,
   ChevronDown,
-  ClipboardList,
-  Clock,
-  CornerUpRight,
-  FileLock2,
+  CircleUserRound,
+  CreditCard,
+  FileCheck2,
   FileText,
   GraduationCap,
   KeyRound,
-  Layers,
   LifeBuoy,
   Mail,
   Mails,
-  MapPin,
   MessageCircle,
-  NotebookPen,
   Palette,
-  type LucideIcon,
   Plug,
   ScrollText,
   Send,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Wallet,
+  type LucideIcon,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -41,7 +35,7 @@ import { CHANNEL_LOGO, INBOX_FILTROS, type InboxCanal } from "@/lib/cuentas";
 import { hasModule, type ProductModule } from "@/lib/modulos";
 import { ARCHIVADAS, estadoDe, inboxListHref } from "@/lib/inbox-nav";
 import { hasPermission, type Permission } from "@/lib/permissions";
-import { primerAjuste, puedeVerAjuste } from "@/lib/pantallas";
+import { puedeVerAjuste } from "@/lib/pantallas";
 import { esAjustes, esCuentas } from "@/lib/shell";
 import type { Role } from "@/types";
 import { NavBadge } from "./nav-badge";
@@ -121,34 +115,19 @@ export function MainNav({
   // filtros conserva el estado al cambiar de etiqueta.
   const filtro = params.get("filtro");
 
-  // Inicio, Equipo, Agenda, Conocimiento y Analitica viven en el rail.
-  // Plantillas y agentes se quedan aqui: se usan al contestar, no para
-  // cambiar de area del producto.
+  // Las areas y los modulos viven en el menu principal. Aqui queda solo lo que
+  // se usa al contestar.
   const puede = (p: Permission) => hasPermission(role, permissions, p);
   const puedeCuentas = puede("GET_CANALES");
 
   const principales: Item[] = [
     { href: "/inbox", label: "Chats", icon: MessageCircle, badge: sinLeer, tone: "warn" },
-    ...(hasModule(modules, "PQRS") && puede("GET_PQRS")
-      ? [{ href: "/pqrs", label: "PQRS", icon: ClipboardList }]
-      : []),
-    ...(hasModule(modules, "VACANCIES") && puede("GET_VACANTES")
-      ? [{ href: "/vacantes", label: "Trabaja con nosotros", icon: Briefcase }]
-      : []),
-    ...(hasModule(modules, "BRANCHES") && puede("GET_SEDES")
-      ? [{ href: "/sedes", label: "Sedes", icon: MapPin }]
-      : []),
     // Sitios vive bajo Tienda (/admin/sitios), no en la bandeja.
     // Se ocultan en vez de llevar a un 403: una fila que no se puede pulsar
     // solo sirve para recordarle al asesor lo que no le dejan hacer.
     ...(puede("GET_PLANTILLAS")
       ? [{ href: "/plantillas", label: "Plantillas", icon: FileText }]
       : []),
-    ...(puede("GET_AGENTES") ? [{ href: "/agentes", label: "Agentes", icon: Bot }] : []),
-    ...(puede("GET_SEGUIMIENTO")
-      ? [{ href: "/seguimiento", label: "Seguimiento", icon: CornerUpRight }]
-      : []),
-    { href: "/notas", label: "Notas e historial", icon: NotebookPen },
   ];
 
   const archivadasItem: Item = {
@@ -182,7 +161,7 @@ export function MainNav({
       )}
     >
       <p className="px-2.5 pb-2 text-[13px] font-medium uppercase tracking-[0.06em] text-subtle">
-        Navegacion
+        Bandeja
       </p>
 
       <ul className="space-y-0.5">
@@ -295,256 +274,102 @@ function SettingsNav({
   permissions: readonly string[];
 }) {
   // Cada fila con su permiso (lib/pantallas.ts), la misma regla que la pagina.
+  // Cada fila con su permiso (lib/pantallas.ts), la misma regla que la pagina.
   const ver = (ruta: string) => puedeVerAjuste(role, permissions, ruta);
   const conPqrs = hasModule(modules, "PQRS");
-  const activa = seccionAjustesActiva(pathname);
-  const [abiertas, setAbiertas] = useState<Set<SeccionAjustes>>(() => new Set([activa]));
+  const visibles = (filas: Item[]) => filas.filter((f) => f.href === "/ajustes/cuenta" || ver(f.href));
+  const activo = (href: string) => pathname === href;
 
-  useEffect(() => {
-    setAbiertas((prev) => {
-      if (prev.has(activa)) return prev;
-      const next = new Set(prev);
-      next.add(activa);
-      return next;
-    });
-  }, [activa]);
+  const paraTi = visibles([
+    { href: "/ajustes/cuenta", label: "Mi cuenta", icon: CircleUserRound },
+    { href: "/ajustes/apariencia", label: "Apariencia", icon: Palette },
+    { href: "/ajustes/avisos", label: "Avisos", icon: Bell },
+    { href: "/ajustes/seguridad", label: "Seguridad", icon: ShieldCheck },
+  ]);
+  const tuNegocio = visibles([
+    { href: "/ajustes", label: "Mi negocio", icon: Building2 },
+    { href: "/ajustes/planes", label: "Plan", icon: CreditCard },
+    { href: "/ajustes/saldo", label: "Saldo", icon: Wallet },
+    { href: "/ajustes/modelo", label: "Inteligencia artificial", icon: Sparkles },
+  ]);
+  // Lo que la web tiene y la app no: recogido, para no ensuciar el menu.
+  const mas = visibles([
+    { href: "/ajustes/asistente", label: "Asistente por WhatsApp", icon: Smartphone },
+    { href: "/ajustes/aprendizaje", label: "Aprendizaje automatico", icon: GraduationCap },
+    { href: "/ajustes/registro", label: "Registro de actividad", icon: ScrollText },
+    { href: "/ajustes/tratamiento-de-datos", label: "Tratamiento de datos", icon: FileCheck2 },
+    { href: "/ajustes/correos-enviados", label: "Correos enviados", icon: Send },
+    ...(conPqrs ? [{ href: "/ajustes/correos-pqrs", label: "Correos PQRS", icon: Mails }] : []),
+    { href: "/ajustes/mcp", label: "Servidor MCP", icon: Cable },
+    { href: "/ajustes/llaves", label: "Llaves de API", icon: KeyRound },
+    { href: "/ajustes/soporte", label: "Soporte tecnico", icon: LifeBuoy },
+  ]);
+  const enMas = mas.some((f) => activo(f.href));
+  const [masAbierto, setMasAbierto] = useState(enMas);
 
-  // Sin ninguna pantalla de Ajustes del negocio, el menu no tiene ninguna
-  // fila que pueda pulsar (la seguridad de su cuenta sola no lo justifica).
-  if (!primerAjuste(role, permissions)) return null;
-
-  function toggle(id: SeccionAjustes) {
-    setAbiertas((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
+  const grupo = (titulo: string, filas: Item[]) =>
+    filas.length > 0 && (
+      <div>
+        <p className="px-2.5 pb-1 pt-2.5 text-[11px] text-muted-foreground">{titulo}</p>
+        <ul className="space-y-0.5">
+          {filas.map((f) => (
+            <FilaDeAjuste key={f.href} item={f} activo={activo(f.href)} />
+          ))}
+        </ul>
+      </div>
+    );
 
   return (
     <nav
-      className={cn(
-        "scrollbar-none hidden h-full min-h-0 shrink-0 flex-col overflow-y-auto overscroll-y-contain border-r border-border bg-card px-3 py-4 lg:flex",
-        SIDEBAR_W,
-      )}
+      aria-label="Ajustes"
+      className="scrollbar-none hidden h-full min-h-0 w-[232px] shrink-0 flex-col overflow-y-auto overscroll-y-contain border-r border-border px-3.5 py-8 lg:flex"
     >
-      <div className="space-y-3">
-        {["/ajustes", "/ajustes/planes", "/ajustes/saldo", "/ajustes/apariencia", "/ajustes/seguridad"].some(ver) && (
-        <NavSeccion
-          titulo="Negocio"
-          abierta={abiertas.has("negocio")}
-          onToggle={() => toggle("negocio")}
-        >
-          {ver("/ajustes") && <NavRow item={{ href: "/ajustes", label: "Perfil", icon: Building2 }} activo={pathname === "/ajustes"} />}
-          {ver("/ajustes/planes") && (
-            <NavRow
-              item={{ href: "/ajustes/planes", label: "Planes", icon: Layers }}
-              activo={pathname === "/ajustes/planes"}
+      <p className="px-2.5 pb-3 text-[19px] font-semibold tracking-tight">Ajustes</p>
+      {grupo("Para ti", paraTi)}
+      {grupo("Tu negocio", tuNegocio)}
+      {mas.length > 0 && (
+        <div className="pt-2.5">
+          <button
+            type="button"
+            aria-expanded={masAbierto || enMas}
+            onClick={() => setMasAbierto((v) => !v)}
+            className="flex w-full items-center gap-1 px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+          >
+            Más
+            <ChevronDown
+              className={cn("size-3 transition-transform", masAbierto || enMas ? "" : "-rotate-90")}
+              aria-hidden
             />
+          </button>
+          {(masAbierto || enMas) && (
+            <ul className="mt-0.5 space-y-0.5">
+              {mas.map((f) => (
+                <FilaDeAjuste key={f.href} item={f} activo={activo(f.href)} />
+              ))}
+            </ul>
           )}
-          {ver("/ajustes/saldo") && (
-            <NavRow
-              item={{ href: "/ajustes/saldo", label: "Saldo", icon: Wallet }}
-              activo={pathname === "/ajustes/saldo"}
-            />
-          )}
-          {ver("/ajustes/apariencia") && (
-            <NavRow
-              item={{ href: "/ajustes/apariencia", label: "Apariencia", icon: Palette }}
-              activo={pathname === "/ajustes/apariencia"}
-            />
-          )}
-          {/* La seguridad es de la cuenta de quien mira, no del negocio: va
-              aqui porque es donde la gente busca sus ajustes, pero no pide
-              ningun permiso y un asesor tambien la tiene. */}
-          {ver("/ajustes/seguridad") && (
-            <NavRow
-              item={{ href: "/ajustes/seguridad", label: "Seguridad", icon: ShieldCheck }}
-              activo={pathname === "/ajustes/seguridad"}
-            />
-          )}
-        </NavSeccion>
-        )}
-
-        {["/ajustes/complementos", "/ajustes/mcp", "/ajustes/llaves"].some(ver) && (
-        <NavSeccion
-          titulo="Integraciones"
-          abierta={abiertas.has("integraciones")}
-          onToggle={() => toggle("integraciones")}
-        >
-          {ver("/ajustes/complementos") && (
-            <NavRow
-              item={{ href: "/ajustes/complementos", label: "Complementos", icon: Blocks }}
-              activo={pathname.startsWith("/ajustes/complementos")}
-            />
-          )}
-          {ver("/ajustes/mcp") && (
-            <NavRow
-              item={{ href: "/ajustes/mcp", label: "Servidor MCP", icon: Cable }}
-              activo={pathname === "/ajustes/mcp"}
-            />
-          )}
-          {ver("/ajustes/llaves") && (
-            <NavRow
-              item={{ href: "/ajustes/llaves", label: "Llaves de API", icon: KeyRound }}
-              activo={pathname === "/ajustes/llaves"}
-            />
-          )}
-        </NavSeccion>
-        )}
-
-        {["/ajustes/tratamiento-de-datos", "/ajustes/correos-enviados", "/ajustes/correos-pqrs"].some(ver) && (
-        <NavSeccion
-          titulo="Datos y correo"
-          abierta={abiertas.has("datos")}
-          onToggle={() => toggle("datos")}
-        >
-          {ver("/ajustes/tratamiento-de-datos") && (
-            <NavRow
-              item={{
-                href: "/ajustes/tratamiento-de-datos",
-                label: "Tratamiento de datos",
-                icon: FileLock2,
-              }}
-              activo={pathname === "/ajustes/tratamiento-de-datos"}
-            />
-          )}
-          {ver("/ajustes/correos-enviados") && (
-            <NavRow
-              item={{ href: "/ajustes/correos-enviados", label: "Correos enviados", icon: Send }}
-              activo={pathname === "/ajustes/correos-enviados"}
-            />
-          )}
-          {conPqrs && ver("/ajustes/correos-pqrs") && (
-            <NavRow
-              item={{ href: "/ajustes/correos-pqrs", label: "Correos PQRS", icon: Mails }}
-              activo={pathname === "/ajustes/correos-pqrs"}
-            />
-          )}
-        </NavSeccion>
-        )}
-
-        {["/ajustes/conversaciones", "/ajustes/aprendizaje", "/ajustes/asistente", "/ajustes/avisos", "/ajustes/registro"].some(ver) && (
-        <NavSeccion
-          titulo="Conversaciones"
-          abierta={abiertas.has("conversaciones")}
-          onToggle={() => toggle("conversaciones")}
-        >
-          {ver("/ajustes/conversaciones") && (
-            <NavRow
-              item={{ href: "/ajustes/conversaciones", label: "Cierre automatico", icon: Clock }}
-              activo={pathname === "/ajustes/conversaciones"}
-            />
-          )}
-          {ver("/ajustes/aprendizaje") && (
-            <NavRow
-              item={{ href: "/ajustes/aprendizaje", label: "Aprendizaje automatico", icon: GraduationCap }}
-              activo={pathname === "/ajustes/aprendizaje"}
-            />
-          )}
-          {ver("/ajustes/asistente") && (
-            <NavRow
-              item={{ href: "/ajustes/asistente", label: "Asistente por WhatsApp", icon: Smartphone }}
-              activo={pathname === "/ajustes/asistente"}
-            />
-          )}
-          {ver("/ajustes/avisos") && (
-            <NavRow
-              item={{ href: "/ajustes/avisos", label: "Avisos", icon: BellRing }}
-              activo={pathname === "/ajustes/avisos"}
-            />
-          )}
-          {ver("/ajustes/registro") && (
-            <NavRow
-              item={{ href: "/ajustes/registro", label: "Registro de actividad", icon: ScrollText }}
-              activo={pathname === "/ajustes/registro"}
-            />
-          )}
-        </NavSeccion>
-        )}
-
-        {["/ajustes/soporte"].some(ver) && (
-        <NavSeccion titulo="Ayuda" abierta={abiertas.has("ayuda")} onToggle={() => toggle("ayuda")}>
-          {ver("/ajustes/soporte") && (
-            <NavRow
-              item={{ href: "/ajustes/soporte", label: "Soporte tecnico", icon: LifeBuoy }}
-              activo={pathname === "/ajustes/soporte"}
-            />
-          )}
-        </NavSeccion>
-        )}
-      </div>
+        </div>
+      )}
     </nav>
   );
 }
 
-type SeccionAjustes = "negocio" | "integraciones" | "datos" | "conversaciones" | "ayuda";
-
-function seccionAjustesActiva(pathname: string): SeccionAjustes {
-  if (
-    pathname.startsWith("/ajustes/complementos") ||
-    pathname.startsWith("/ajustes/mcp") ||
-    pathname.startsWith("/ajustes/llaves")
-  ) {
-    return "integraciones";
-  }
-  if (
-    pathname.startsWith("/ajustes/tratamiento-de-datos") ||
-    pathname.startsWith("/ajustes/correos-enviados") ||
-    pathname.startsWith("/ajustes/correos-pqrs")
-  ) {
-    return "datos";
-  }
-  if (
-    pathname.startsWith("/ajustes/conversaciones") ||
-    pathname.startsWith("/ajustes/aprendizaje") ||
-    pathname.startsWith("/ajustes/asistente") ||
-    pathname.startsWith("/ajustes/avisos") ||
-    pathname.startsWith("/ajustes/registro")
-  ) {
-    return "conversaciones";
-  }
-  if (pathname.startsWith("/ajustes/soporte")) return "ayuda";
-  return "negocio";
-}
-
-function NavSeccion({
-  titulo,
-  abierta,
-  onToggle,
-  children,
-}: {
-  titulo: string;
-  abierta: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  const id = `ajustes-seccion-${titulo.toLowerCase().replace(/\s+/g, "-")}`;
+function FilaDeAjuste({ item, activo }: { item: Item; activo: boolean }) {
+  const Icon = item.icon!;
   return (
-    <div>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={abierta}
-        aria-controls={id}
-        className="flex w-full items-center gap-1 rounded-lg px-2.5 py-1.5 text-left text-[13px] font-semibold tracking-tight text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    <li>
+      <Link
+        href={item.href}
+        aria-current={activo ? "page" : undefined}
+        className={cn(
+          "flex h-8 items-center gap-2.5 rounded-[9px] px-2.5 text-[13px] transition-colors",
+          activo ? "bg-foreground/[0.07]" : "hover:bg-foreground/5",
+        )}
       >
-        <span className="min-w-0 flex-1 truncate">{titulo}</span>
-        <ChevronDown
-          className={cn(
-            "size-3.5 shrink-0 text-muted-foreground transition-transform duration-150",
-            abierta ? "rotate-0" : "-rotate-90",
-          )}
-          aria-hidden
-        />
-      </button>
-      {abierta && (
-        <ul id={id} className="mt-1 space-y-0.5">
-          {children}
-        </ul>
-      )}
-    </div>
+        <Icon className="size-4 shrink-0" strokeWidth={1.4} aria-hidden />
+        <span className="truncate">{item.label}</span>
+      </Link>
+    </li>
   );
 }
 
