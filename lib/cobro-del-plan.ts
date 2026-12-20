@@ -28,7 +28,7 @@ type Sub = Pick<
   | "chargeInProgress"
   | "pendingPlanTitle"
   | "failedAttempts"
->;
+> & { provider?: PlanSubscription["provider"] };
 
 export function fechaLarga(iso: string): string {
   return new Intl.DateTimeFormat("es-CO", {
@@ -48,7 +48,7 @@ export function estadoDeSuscripcion(sub: Sub): EstadoDeSuscripcion {
 
   if (sub.chargeInProgress) {
     detalle.push(
-      "Hay un cobro en proceso con Wompi. En unos minutos se confirma.",
+      "Hay un cobro en proceso. En unos minutos se confirma.",
     );
   }
 
@@ -80,6 +80,12 @@ export function estadoDeSuscripcion(sub: Sub): EstadoDeSuscripcion {
   }
 
   if (sub.status === "PENDING") {
+    if (sub.provider === "MERCADOPAGO") {
+      detalle.push(
+        "Termina el pago en Mercado Pago. Apenas se apruebe, tu plan se activa solo.",
+      );
+      return { etiqueta: "Esperando tu pago en Mercado Pago", tono: "neutro", detalle };
+    }
     return { etiqueta: "Esperando la tarjeta", tono: "neutro", detalle };
   }
 

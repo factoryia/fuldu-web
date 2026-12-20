@@ -14,6 +14,19 @@ const base = {
   failedAttempts: 0,
 };
 
+describe("estadoDeSuscripcion con Mercado Pago", () => {
+  it("pendiente: pide terminar el pago en Mercado Pago", () => {
+    const e = estadoDeSuscripcion({ ...base, status: "PENDING", provider: "MERCADOPAGO" });
+    expect(e.etiqueta).toBe("Esperando tu pago en Mercado Pago");
+    expect(e.detalle.join(" ")).toContain("Mercado Pago");
+  });
+
+  it("pendiente con Wompi sigue esperando la tarjeta", () => {
+    const e = estadoDeSuscripcion({ ...base, status: "PENDING", provider: "WOMPI" });
+    expect(e.etiqueta).toBe("Esperando la tarjeta");
+  });
+});
+
 describe("estadoDeSuscripcion", () => {
   it("activa: muestra el proximo cobro y el cambio de plan programado", () => {
     const e = estadoDeSuscripcion({ ...base, pendingPlanTitle: "Pro" });

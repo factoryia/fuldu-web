@@ -7,7 +7,7 @@ import { Check, Layers, Users, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FormularioTarjeta } from "@/components/ajustes/pago-del-plan";
+import { OpcionesDePago } from "@/components/ajustes/pago-del-plan";
 import { elegirPlanAction } from "@/lib/actions/plan-negocio";
 import { PRODUCT_MODULES } from "@/lib/modulos";
 import { formatCop } from "@/lib/format";
@@ -46,7 +46,7 @@ export function PlanPicker({
   const [confirmando, setConfirmando] = useState<PlanOffer | null>(null);
   const [guardando, guardar] = useTransition();
 
-  const cobroActivo = billing.wompiReady;
+  const cobroActivo = billing.wompiReady || billing.mercadoPagoReady;
   const yaSuscrito =
     billing.subscription != null && billing.subscription.status !== "CANCELLED";
 
@@ -190,7 +190,7 @@ export function PlanPicker({
               ) : (
                 <>
                   <Comparacion actual={current} nuevo={confirmando} />
-                  <FormularioTarjeta
+                  <OpcionesDePago
                     businessId={businessId}
                     plan={confirmando}
                     billing={billing}

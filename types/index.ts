@@ -400,6 +400,8 @@ export interface BusinessPlan {
 export interface PlanSubscriptionView {
   wompiReady: boolean;
   publicKey: string | null;
+  /** Mercado Pago listo para este negocio: paga en la pagina de Mercado Pago. */
+  mercadoPagoReady: boolean;
   subscription: PlanSubscription | null;
 }
 
@@ -429,6 +431,8 @@ export interface PlanSubscription {
   suspendsAt: string | null;
   /** Hay un cobro esperando respuesta de Wompi. */
   chargeInProgress: boolean;
+  /** Quien cobra. Con Mercado Pago la tarjeta se cambia en su cuenta de Mercado Pago. */
+  provider: "WOMPI" | "MERCADOPAGO";
 }
 
 export type PlanChargeStatus = "PENDING" | "APPROVED" | "DECLINED" | "VOIDED" | "ERROR";

@@ -29,6 +29,7 @@ export const metadata = { title: "Ajustes · Planes" };
 const BILLING_APAGADO: PlanSubscriptionView = {
   wompiReady: false,
   publicKey: null,
+  mercadoPagoReady: false,
   subscription: null,
 };
 

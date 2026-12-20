@@ -3551,7 +3551,21 @@ export function startPlanSubscription(
   });
 }
 
-/** Cancela cobros futuros y anula la fuente de pago en Wompi. */
+/**
+ * Empieza la suscripcion con Mercado Pago: devuelve el enlace donde el cliente
+ * autoriza el cobro. El plan se asigna cuando Mercado Pago avisa del primer pago.
+ */
+export function startMercadoPagoSubscription(
+  businessId: string,
+  body: { planId: string; customerEmail: string },
+) {
+  return request<{ subscription: PlanSubscription; checkoutUrl: string }>(
+    `/api/businesses/${businessId}/subscription/mercadopago`,
+    { method: "POST", body: JSON.stringify(body) },
+  );
+}
+
+/** Cancela cobros futuros (anula la fuente en Wompi o la suscripcion en Mercado Pago). */
 export function cancelPlanSubscription(businessId: string) {
   return request<PlanSubscription>(`/api/businesses/${businessId}/subscription`, {
     method: "DELETE",

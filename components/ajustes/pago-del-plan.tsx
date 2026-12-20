@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CreditCard, Lock } from "lucide-react";
+import { CreditCard, ExternalLink, Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -38,7 +38,7 @@ export function PagoDelPlan({
   const sub = billing.subscription;
   const viva = sub && sub.status !== "CANCELLED";
 
-  if (!billing.wompiReady) {
+  if (!billing.wompiReady && !billing.mercadoPagoReady) {
     return (
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="text-base font-semibold">Pago y renovacion</h2>
@@ -84,10 +84,10 @@ export function PagoDelPlan({
             {formatCop(plan.priceCents)}
           </strong>{" "}
           ({PLAN_PERIOD_LABEL[plan.period].toLowerCase()}) hasta que canceles.
-          No guardamos el numero: solo un token seguro en Wompi.
+          No guardamos el numero de tu tarjeta.
         </p>
       </div>
-      <FormularioTarjeta
+      <OpcionesDePago
         businessId={businessId}
         plan={plan}
         billing={billing}
@@ -95,6 +95,122 @@ export function PagoDelPlan({
         boton="Activar renovacion automatica"
       />
     </section>
+  );
+}
+
+/**
+ * Las formas de pagar un plan segun lo que este activo: tarjeta (Wompi) y/o
+ * Mercado Pago. Con las dos, se ofrecen una debajo de la otra.
+ */
+export function OpcionesDePago({
+  businessId,
+  plan,
+  billing,
+  defaultEmail,
+  boton,
+  onListo,
+}: {
+  businessId: string;
+  plan: PlanOffer | null;
+  billing: PlanSubscriptionView;
+  defaultEmail: string;
+  boton: string;
+  onListo?: () => void;
+}) {
+  return (
+    <div className="space-y-5">
+      {billing.wompiReady && (
+        <FormularioTarjeta
+          businessId={businessId}
+          plan={plan}
+          billing={billing}
+          defaultEmail={defaultEmail}
+          boton={boton}
+          onListo={onListo}
+        />
+      )}
+      {billing.wompiReady && billing.mercadoPagoReady && (
+        <p className="text-center text-xs text-muted-foreground">o</p>
+      )}
+      {billing.mercadoPagoReady && (
+        <PagarConMercadoPago
+          businessId={businessId}
+          plan={plan}
+          defaultEmail={defaultEmail}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Paga en la pagina de Mercado Pago: aqui solo se pide el correo del recibo y
+ * se manda al cliente a autorizar el cobro. La tarjeta nunca pasa por fuldu.
+ */
+export function PagarConMercadoPago({
+  businessId,
+  plan,
+  defaultEmail,
+}: {
+  businessId: string;
+  plan: PlanOffer | null;
+  defaultEmail: string;
+}) {
+  const [email, setEmail] = useState(defaultEmail);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  function pagar(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!plan) return;
+    start(async () => {
+      const res = await fetch(`/api/businesses/${businessId}/subscription/mercadopago`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId: plan.id, customerEmail: email.trim() }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        checkoutUrl?: string;
+      };
+      if (!res.ok || !body.ok || !body.checkoutUrl) {
+        setError(body.message ?? "No se pudo iniciar el pago con Mercado Pago.");
+        return;
+      }
+      window.location.assign(body.checkoutUrl);
+    });
+  }
+
+  return (
+    <form onSubmit={pagar} className="space-y-3">
+      <p className="flex items-start gap-2 text-xs text-muted-foreground">
+        <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        {plan
+          ? `Pagas ${formatCop(plan.priceCents)} (${PLAN_PERIOD_LABEL[plan.period].toLowerCase()}) en la pagina de Mercado Pago y se renueva solo hasta que canceles.`
+          : "Pagas en la pagina de Mercado Pago y se renueva solo hasta que canceles."}
+      </p>
+      <Field label="Correo del recibo" htmlFor="mp-email">
+        <Input
+          id="mp-email"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </Field>
+      {error && (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <Button type="submit" className="w-full" loading={pending} disabled={!plan}>
+        <ExternalLink className="size-4" aria-hidden />
+        Pagar con Mercado Pago
+      </Button>
+    </form>
   );
 }
 
@@ -133,6 +249,7 @@ function SuscripcionActiva({
 
   const estado = estadoDeSuscripcion(sub);
   const debe = sub.status === "PAST_DUE";
+  const conMercadoPago = sub.provider === "MERCADOPAGO";
 
   return (
     <section
@@ -164,7 +281,9 @@ function SuscripcionActiva({
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs">
           <CreditCard className="size-3.5" aria-hidden />
-          {(sub.cardBrand ?? "Tarjeta").toUpperCase()} ···· {sub.cardLastFour ?? "****"}
+          {sub.provider === "MERCADOPAGO"
+            ? `Mercado Pago${sub.cardBrand ? ` · ${sub.cardBrand.toUpperCase()}` : ""}`
+            : `${(sub.cardBrand ?? "Tarjeta").toUpperCase()} ···· ${sub.cardLastFour ?? "****"}`}
         </span>
       </div>
 
@@ -182,7 +301,23 @@ function SuscripcionActiva({
         </p>
       )}
 
-      {cambiando ? (
+      {conMercadoPago && sub.status === "PENDING" && plan && (
+        <PagarConMercadoPago
+          businessId={businessId}
+          plan={plan}
+          defaultEmail={sub.customerEmail || defaultEmail}
+        />
+      )}
+
+      {conMercadoPago && sub.status !== "PENDING" && (
+        <p className="text-xs text-muted-foreground">
+          {debe
+            ? "Mercado Pago reintenta el cobro solo. Para pagar con otra tarjeta, actualizala en tu cuenta de Mercado Pago o cancela y suscribete de nuevo."
+            : "La tarjeta se cambia desde tu cuenta de Mercado Pago."}
+        </p>
+      )}
+
+      {cambiando && !conMercadoPago ? (
         <div className="rounded-xl border border-border p-4">
           <h3 className="mb-3 text-sm font-medium">Nueva tarjeta</h3>
           <FormularioTarjeta
@@ -205,13 +340,15 @@ function SuscripcionActiva({
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant={debe ? "primary" : "outline"}
-            onClick={() => setCambiando(true)}
-          >
-            {debe ? "Cambiar tarjeta y pagar" : "Cambiar tarjeta"}
-          </Button>
+          {!conMercadoPago && (
+            <Button
+              type="button"
+              variant={debe ? "primary" : "outline"}
+              onClick={() => setCambiando(true)}
+            >
+              {debe ? "Cambiar tarjeta y pagar" : "Cambiar tarjeta"}
+            </Button>
+          )}
           <Button type="button" variant="ghost" loading={pending} onClick={cancelar}>
             Cancelar renovacion automatica
           </Button>
