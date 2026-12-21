@@ -62,5 +62,6 @@ export function fechaLarga(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: "America/Bogota",
   }).format(new Date(iso));
 }

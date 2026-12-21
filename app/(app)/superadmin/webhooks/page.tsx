@@ -186,6 +186,7 @@ export default async function WebhooksPage() {
                             hour: "numeric",
                             minute: "2-digit",
                             hour12: true,
+                            timeZone: "America/Bogota",
                           })}
                         </td>
                         <td className="px-4 py-2">

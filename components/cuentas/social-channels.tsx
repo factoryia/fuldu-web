@@ -44,6 +44,7 @@ export function SocialChannels({
             new Date(canal.connectedAt).toLocaleDateString("es-CO", {
               day: "numeric",
               month: "long",
+              timeZone: "America/Bogota",
             })
           }
         />
