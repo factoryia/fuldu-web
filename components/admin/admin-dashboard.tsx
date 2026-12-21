@@ -17,6 +17,7 @@ import {
 } from "@/components/admin/admin-skeletons";
 import { ReintentarCarga } from "@/components/admin/reintentar-carga";
 import { VentasResumen } from "@/components/admin/ventas-resumen";
+import { saludoSegunHora } from "@/components/inicio/dashboard-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -81,12 +82,12 @@ export function AdminDashboard({
   /** Null si el servidor no respondio: la seccion lo dice. */
   ventas: Promise<SalesOverview | null>;
 }) {
-  const saludo = nombre.split(" ")[0] ?? nombre;
+  const primerNombre = nombre.split(" ")[0] ?? nombre;
 
   return (
     <AdminScroll>
       <AdminPageHeader
-        title={`Buenos dias, ${saludo}`}
+        title={`${saludoSegunHora()}, ${primerNombre}`}
         description="Resumen de tu tienda y tu bandeja."
       />
 
