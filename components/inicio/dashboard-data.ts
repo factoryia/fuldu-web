@@ -278,8 +278,20 @@ function haceTexto(min: number): string {
   return `hace ${Math.floor(h / 24)} d`;
 }
 
+const HORA_EN_COLOMBIA = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  hourCycle: "h23",
+  timeZone: "America/Bogota",
+});
+
+/**
+ * El saludo segun la hora de Colombia.
+ *
+ * La zona va escrita porque esto corre en el servidor, que puede estar en UTC:
+ * con getHours(), a las 2 de la tarde ya decia "Buenas noches".
+ */
 export function saludoSegunHora(ahora = new Date()): string {
-  const h = ahora.getHours();
+  const h = Number(HORA_EN_COLOMBIA.format(ahora));
   if (h < 12) return "Buenos días";
   if (h < 19) return "Buenas tardes";
   return "Buenas noches";

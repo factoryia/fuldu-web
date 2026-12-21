@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   actividadReciente,
@@ -9,6 +9,7 @@ import {
   mensajesDelPeriodo,
   oportunidadesDe,
   priorizarAtencion,
+  saludoSegunHora,
 } from "@/components/inicio/dashboard-data";
 import type { Conversation, InboxChannel, InboxMetrics, InboxNow } from "@/types";
 
@@ -187,5 +188,30 @@ describe("recientes que piden atencion", () => {
 
   it("los archivados no entran", () => {
     expect(priorizarAtencion([chat({ status: "RESOLVED", lastMessageDirection: "INBOUND" })])).toEqual([]);
+  });
+});
+
+describe("saludoSegunHora", () => {
+  const zonaOriginal = process.env.TZ;
+
+  // Como en produccion: el servidor en UTC, cinco horas por delante de Colombia.
+  beforeAll(() => {
+    process.env.TZ = "UTC";
+  });
+  afterAll(() => {
+    if (zonaOriginal === undefined) delete process.env.TZ;
+    else process.env.TZ = zonaOriginal;
+  });
+
+  it.each([
+    ["medianoche", "2026-12-21T05:00:00Z", "Buenos días"],
+    ["11:59 a. m.", "2026-12-21T16:59:00Z", "Buenos días"],
+    ["mediodia", "2026-12-21T17:00:00Z", "Buenas tardes"],
+    ["5:16 p. m.", "2026-12-21T22:16:00Z", "Buenas tardes"],
+    ["6:59 p. m.", "2026-12-21T23:59:00Z", "Buenas tardes"],
+    ["7:00 p. m.", "2026-12-22T00:00:00Z", "Buenas noches"],
+    ["11:59 p. m.", "2026-12-22T04:59:00Z", "Buenas noches"],
+  ])("a las %s de Colombia", (_, instante, saludo) => {
+    expect(saludoSegunHora(new Date(instante))).toBe(saludo);
   });
 });
