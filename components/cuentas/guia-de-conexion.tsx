@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Sparkles } from "lucide-react";
 
 import { preguntarAlAsistente } from "@/lib/actions/asistente";
@@ -8,6 +9,8 @@ import { cn } from "@/lib/utils";
 
 /** El ancho del panel: la ventana de Meta se abre en el resto de la pagina. */
 export const ANCHO_DE_LA_GUIA = 360;
+
+type DocumentPictureInPictureApi = { requestWindow: (o: { width: number; height: number }) => Promise<Window> };
 
 type Paso = readonly [titulo: string, detalle: string];
 
@@ -72,11 +75,51 @@ export function GuiaDeConexion({
   const [preguntando, setPreguntando] = useState(false);
   const { antes, pasos } = CAMINOS[modo];
 
+  const [flotante, setFlotante] = useState<Window | null>(null);
+
+  // Chrome: una ventana flotante que se queda encima de Meta aunque Meta
+  // se abra en pantalla completa o en otra pestana. Pide el clic reciente.
+  useEffect(() => {
+    const api = (window as unknown as { documentPictureInPicture?: DocumentPictureInPictureApi }).documentPictureInPicture;
+    if (!api) return;
+    let cerrada = false;
+    let ventanaPip: Window | null = null;
+    api
+      .requestWindow({ width: ANCHO_DE_LA_GUIA + 40, height: 680 })
+      .then((w) => {
+        if (cerrada) return w.close();
+        for (const hoja of Array.from(document.styleSheets)) {
+          try {
+            const css = Array.from(hoja.cssRules).map((r) => r.cssText).join("");
+            const el = w.document.createElement("style");
+            el.textContent = css;
+            w.document.head.appendChild(el);
+          } catch {
+            if (hoja.href) {
+              const l = w.document.createElement("link");
+              l.rel = "stylesheet";
+              l.href = hoja.href;
+              w.document.head.appendChild(l);
+            }
+          }
+        }
+        w.document.documentElement.className = document.documentElement.className;
+        w.addEventListener("pagehide", () => setFlotante(null));
+        ventanaPip = w;
+        setFlotante(w);
+      })
+      .catch(() => {});
+    return () => {
+      cerrada = true;
+      ventanaPip?.close();
+    };
+  }, []);
+
   // Modal propio para quedar por encima del modal de "Crear canal".
   useEffect(() => {
     const d = ventana.current;
     if (d && !d.open) d.showModal?.();
-  }, []);
+  }, [flotante]);
 
   async function preguntar() {
     if (preguntando) return;
@@ -98,17 +141,8 @@ export function GuiaDeConexion({
     }
   }
 
-  return (
-    <dialog
-      ref={ventana}
-      aria-label="Guía de conexión"
-      onCancel={(e) => {
-        e.preventDefault();
-        onCerrar();
-      }}
-      className="fixed inset-y-0 right-0 left-auto m-0 flex h-dvh max-h-none max-w-full flex-col border-l border-border bg-card p-4 text-foreground backdrop:bg-black/40"
-      style={{ width: ANCHO_DE_LA_GUIA }}
-    >
+  const panel = (
+    <>
       <header className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/marca/duu.png" alt="" className="h-11 w-auto" />
@@ -137,7 +171,9 @@ export function GuiaDeConexion({
           Mostrar la ventana de Meta
         </button>
         <p className="mt-2 text-xs text-muted-foreground">
-          ¿Se abrió en otra pestaña? Cierra esto, sal de pantalla completa (⌃⌘F) y vuelve a pulsar Comience.
+          {flotante
+            ? "Esta ventana se queda encima de Meta. Muévela donde no tape el formulario."
+            : "¿Se abrió en otra pestaña? Cierra esto, sal de pantalla completa (⌃⌘F) y vuelve a pulsar Comience."}
         </p>
       </div>
 
@@ -209,6 +245,29 @@ export function GuiaDeConexion({
         </button>
       </form>
       )}
+    </>
+  );
+
+  // Flotando encima de Meta, aunque Meta se haya abierto como pestana.
+  if (flotante) {
+    return createPortal(
+      <div className="flex h-dvh flex-col bg-card p-4 text-foreground">{panel}</div>,
+      flotante.document.body,
+    );
+  }
+
+  return (
+    <dialog
+      ref={ventana}
+      aria-label="Guía de conexión"
+      onCancel={(e) => {
+        e.preventDefault();
+        onCerrar();
+      }}
+      className="fixed inset-y-0 right-0 left-auto m-0 flex h-dvh max-h-none max-w-full flex-col border-l border-border bg-card p-4 text-foreground backdrop:bg-black/40"
+      style={{ width: ANCHO_DE_LA_GUIA }}
+    >
+      {panel}
     </dialog>
   );
 }
