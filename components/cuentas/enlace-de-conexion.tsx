@@ -15,7 +15,7 @@ export function EnlaceDeConexion({ businessId }: { businessId: string }) {
   const [creando, crear] = useTransition();
 
   return (
-    <div className="mb-4 rounded-xl border border-border p-4">
+    <div className="rounded-xl border border-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm">
           <span className="font-medium">¿Lo conecta otra persona?</span>{" "}

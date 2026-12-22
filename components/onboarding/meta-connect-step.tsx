@@ -20,9 +20,12 @@ import type { MetaSetup } from "@/types";
 export function MetaConnectStep({
   businessId,
   setup,
+  modo,
 }: {
   businessId: string;
   setup: MetaSetup;
+  /** Lo elegido en el paso anterior: sin el, el numero del celular entraba como nuevo. */
+  modo: "api" | "coexistencia";
 }) {
   const router = useRouter();
 
@@ -30,6 +33,7 @@ export function MetaConnectStep({
     <MetaSignupButton
       businessId={businessId}
       setup={setup}
+      modo={modo}
       onConnected={() => {
         router.refresh();
         router.push("/onboarding/listo");

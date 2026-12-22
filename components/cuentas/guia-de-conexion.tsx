@@ -137,7 +137,7 @@ export function GuiaDeConexion({
           Mostrar la ventana de Meta
         </button>
         <p className="mt-2 text-xs text-muted-foreground">
-          ¿Se abrió en otra pestaña? Cierra esto, sal de pantalla completa (⌃⌘F) y vuelve a pulsar Comience.
+          ¿Se abrió en otra pestaña? Cierra esto, sal de pantalla completa (⌃⌘F) y vuelve a pulsar el botón.
         </p>
       </div>
 

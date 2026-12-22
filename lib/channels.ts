@@ -17,6 +17,21 @@ export interface ChannelOption {
 }
 
 /**
+ * La pregunta que decide el camino, en palabras del negocio.
+ *
+ * Meta los llama Cloud API y Coexistence; quien conecta su numero no tiene por
+ * que saberlo. Van aqui para que el panel y el registro digan lo mismo.
+ */
+export const NUMERO_NUEVO = {
+  titulo: "Un número nuevo",
+  detalle: "No está en ningún WhatsApp y puede recibir un SMS o una llamada.",
+};
+export const NUMERO_DEL_CELULAR = {
+  titulo: "El que ya uso en mi celular",
+  detalle: "Está en la app WhatsApp Business y la sigues usando en el celular.",
+};
+
+/**
  * Las tres formas de conectar WhatsApp, de cara al negocio.
  *
  * Las dos primeras van directas contra Meta: la cuenta es del negocio y se
@@ -30,10 +45,9 @@ export interface ChannelOption {
 export const CHANNEL_OPTIONS: readonly ChannelOption[] = [
   {
     value: "WHATSAPP_API",
-    label: "WhatsApp API",
-    tag: "Tu cuenta de Meta",
-    description:
-      "Conectas tu cuenta de WhatsApp Business en una ventana de Meta. La cuenta sigue siendo tuya.",
+    label: NUMERO_NUEVO.titulo,
+    tag: "Solo para Chats",
+    description: NUMERO_NUEVO.detalle,
     logo: "/logos/whatsapp.svg",
     docs: [
       {
@@ -44,10 +58,9 @@ export const CHANNEL_OPTIONS: readonly ChannelOption[] = [
   },
   {
     value: "WHATSAPP_COEXISTENCE",
-    label: "WhatsApp Coexistence",
-    tag: "Sigue usando el movil",
-    description:
-      "Igual, pero tu app de WhatsApp Business sigue funcionando a la vez en el celular.",
+    label: NUMERO_DEL_CELULAR.titulo,
+    tag: "Celular y Chats a la vez",
+    description: NUMERO_DEL_CELULAR.detalle,
     logo: "/logos/whatsapp-coexist.svg",
     docs: [
       {

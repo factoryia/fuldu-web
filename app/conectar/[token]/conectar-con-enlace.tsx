@@ -4,11 +4,12 @@ import { useState } from "react";
 
 import { MetaSignupButton } from "@/components/cuentas/meta-signup-button";
 import { Alert } from "@/components/ui/alert";
+import { NUMERO_DEL_CELULAR, NUMERO_NUEVO } from "@/lib/channels";
 import type { MetaSetup } from "@/types";
 
 const OPCIONES = [
-  ["api", "Un número nuevo", "Que no esté en ningún WhatsApp y pueda recibir un SMS o una llamada."],
-  ["coexistencia", "El de mi celular", "Ya lo usas en WhatsApp Business y el celular sigue funcionando."],
+  ["api", NUMERO_NUEVO],
+  ["coexistencia", NUMERO_DEL_CELULAR],
 ] as const;
 
 export function ConectarConEnlace({ token, setup }: { token: string; setup: MetaSetup }) {
@@ -18,7 +19,7 @@ export function ConectarConEnlace({ token, setup }: { token: string; setup: Meta
 
   return (
     <div className="space-y-3">
-      {OPCIONES.map(([modo, titulo, detalle]) => (
+      {OPCIONES.map(([modo, { titulo, detalle }]) => (
         <section key={modo} className="rounded-2xl border border-border bg-card p-4">
           <h2 className="font-semibold">{titulo}</h2>
           <p className="mb-3 mt-1 text-sm text-muted-foreground">{detalle}</p>
