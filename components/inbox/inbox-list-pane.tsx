@@ -9,6 +9,7 @@ import { PuntoEnVivo } from "@/components/inbox/punto-en-vivo";
 
 import { inboxPageOf } from "@/lib/inbox-data";
 import { agentesDeLaBandeja } from "@/lib/inbox-agente";
+import { faltaWhatsapp } from "@/lib/estado-de-canales";
 import { listInboxFilterTags } from "@/lib/api";
 import {
   agentsOf,
@@ -76,17 +77,18 @@ export async function InboxListPane({
   businessId: string;
   userId: string;
 }) {
-  const [page, team, agents, canales, filtros, access] = await Promise.all([
+  const [page, team, agents, canalesLeidos, filtros, access] = await Promise.all([
     // Las abiertas: es lo que se ve al entrar. Archivados, un numero o una
     // etiqueta los pide el panel al servidor con su propio filtro.
     withValidSession(() => inboxPageOf(businessId, "abiertas")),
     teamOf(businessId).catch((): TeamMember[] => []),
     agentsOf(businessId).catch((): AiAgent[] => []),
-    channelsOf(businessId).catch(() => []),
+    channelsOf(businessId).catch(() => null),
     listInboxFilterTags().catch((): Tag[] => []),
     getAccess(),
   ]);
 
+  const canales = canalesLeidos ?? [];
   const teamNames = Object.fromEntries(team.map((m) => [m.id, m.name]));
   // Quien contesta depende del canal de cada chat, no del negocio: lo decide
   // agenteContestaEnElChat con estos dos datos que ya estan aqui.
@@ -139,6 +141,7 @@ export async function InboxListPane({
         agentes={agentes}
         correoConectado={correoConectado}
         numeros={numeros}
+        pedirWhatsapp={can(access, "POST_CANALES") && faltaWhatsapp(canalesLeidos)}
         etiquetas={filtros}
         puedeVerPruebas={can(access, "PUT_AGENTES")}
       />

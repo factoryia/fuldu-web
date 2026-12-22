@@ -45,7 +45,7 @@ import { NavBadge } from "./nav-badge";
  * Barra de ~200 px. Cambia de contenido segun el rail:
  *
  *  - En Bandeja: navegacion de atender, filtros de canal, y un solo acceso a
- *    Cuentas conectadas (conectar WhatsApp / IG / FB sin salir del contexto).
+ *    Canales (conectar WhatsApp / IG / FB sin salir del contexto).
  *  - En Ajustes: Negocio, Integraciones, Datos y correo, Conversaciones, Ayuda.
  *
  * Lo general (conocimiento, analitica, agenda, equipo) va en el rail, no
@@ -260,7 +260,7 @@ export function MainNav({
             {fila(
               {
                 href: "/ajustes/cuentas",
-                label: "Cuentas conectadas",
+                label: "Canales",
                 icon: Plug,
               },
               enCuentas,
@@ -298,6 +298,7 @@ function SettingsNav({
   ]);
   const tuNegocio = visibles([
     { href: "/ajustes", label: "Mi negocio", icon: Building2 },
+    { href: "/ajustes/cuentas", label: "Canales", icon: Plug },
     { href: "/ajustes/planes", label: "Plan", icon: CreditCard },
     { href: "/ajustes/saldo", label: "Saldo", icon: Wallet },
     { href: "/ajustes/modelo", label: "Inteligencia artificial", icon: Sparkles },

@@ -26,12 +26,17 @@ export function CabeceraDeBandeja({
 
   return (
     <div className="mb-6">
-      <Link href="/inbox" className="inline-flex items-center gap-0.5 text-[13px] font-medium hover:text-muted-foreground">
-        <ChevronLeft className="size-4" aria-hidden />
-        Bandeja
-      </Link>
+      {/* "Canales" tiene fila propia en el menu: no cuelga de la bandeja. */}
+      {activa !== "canales" && (
+        <Link href="/inbox" className="inline-flex items-center gap-0.5 text-[13px] font-medium hover:text-muted-foreground">
+          <ChevronLeft className="size-4" aria-hidden />
+          Bandeja
+        </Link>
+      )}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Ajustes de la bandeja</h1>
+        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">
+          {activa === "canales" ? "Canales" : "Ajustes de la bandeja"}
+        </h1>
         {acciones}
       </div>
       <nav aria-label="Ajustes de la bandeja" className="mt-4 flex gap-2">

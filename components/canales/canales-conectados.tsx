@@ -7,16 +7,26 @@ import { ChevronDown, RotateCw, Search } from "lucide-react";
 
 import { CabeceraDeBandeja } from "@/components/canales/pestanas";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { ESTADO_LABEL, type EstadoDeCanal } from "@/lib/estado-de-canales";
+import { cn } from "@/lib/utils";
 
-export type CanalConectado = { id: string; nombre: string; logo: string; detalle: string; href: string };
+export type CanalConectado = { id: string; nombre: string; logo: string; detalle: string; estado: EstadoDeCanal; href: string };
 
 export function CanalesConectados({
   canales,
+  faltan,
+  fallo,
+  puedeConectar,
   nuevos,
   plantillas,
   automatico,
 }: {
   canales: CanalConectado[];
+  /** WhatsApp, Instagram o Messenger, los que aun no tienen cuenta. */
+  faltan: { slug: string; nombre: string; logo: string; href: string }[];
+  /** No se pudieron leer: decir "Sin conectar" seria mentira. */
+  fallo: boolean;
+  puedeConectar: boolean;
   /** Lo que se puede anadir. */
   nuevos: { label: string; href: string; logo: string }[];
   plantillas: boolean;
@@ -27,6 +37,7 @@ export function CanalesConectados({
   const [actualizando, actualizar] = useTransition();
   const termino = q.trim().toLowerCase();
   const visibles = canales.filter((c) => `${c.nombre} ${c.detalle}`.toLowerCase().includes(termino));
+  const porConectar = faltan.filter((c) => c.nombre.toLowerCase().includes(termino));
 
   return (
     <>
@@ -71,11 +82,13 @@ export function CanalesConectados({
         }
       />
 
-      <h2 className="border-b border-border pb-3 text-[15px] font-semibold">Conectados</h2>
-      {visibles.length === 0 ? (
-        <p className="py-4 text-[13px] text-muted-foreground">
-          {canales.length === 0 ? "Todavía no hay canales conectados. Usa «Añadir»." : "Ningún canal coincide."}
+      <h2 className="border-b border-border pb-3 text-[15px] font-semibold">Tus canales</h2>
+      {fallo ? (
+        <p role="alert" className="py-4 text-[13px] text-muted-foreground">
+          No pudimos leer tus canales. Pulsa actualizar para intentarlo de nuevo.
         </p>
+      ) : visibles.length === 0 && porConectar.length === 0 ? (
+        <p className="py-4 text-[13px] text-muted-foreground">Ningún canal coincide.</p>
       ) : (
         <ul>
           {visibles.map((c) => (
@@ -87,7 +100,10 @@ export function CanalesConectados({
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium">{c.nombre}</span>
                 <span className="block truncate text-[13px] text-muted-foreground">{c.detalle}</span>
+                {/* En el celular el estado va debajo: al lado no cabe con el boton. */}
+                <Estado estado={c.estado} className="mt-0.5 sm:hidden" />
               </span>
+              <Estado estado={c.estado} className="hidden sm:flex" />
               <Link
                 href={c.href}
                 aria-label={`Administrar ${c.nombre}`}
@@ -97,8 +113,42 @@ export function CanalesConectados({
               </Link>
             </li>
           ))}
+          {porConectar.map((c) => (
+            <li key={c.slug} className="flex items-center gap-3.5 py-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border">
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo estático local */}
+                <img src={c.logo} alt="" className="size-[22px] object-contain" />
+              </span>
+              <span className="min-w-0 flex-1 text-sm font-medium">{c.nombre}</span>
+              <Estado estado="sin-conectar" />
+              {puedeConectar && (
+                <Link
+                  href={c.href}
+                  aria-label={`Conectar ${c.nombre}`}
+                  className="shrink-0 rounded-[10px] bg-foreground px-3.5 py-1.5 text-[13px] font-medium text-background hover:opacity-90"
+                >
+                  Conectar
+                </Link>
+              )}
+            </li>
+          ))}
         </ul>
       )}
     </>
+  );
+}
+
+function Estado({ estado, className }: { estado: EstadoDeCanal; className?: string }) {
+  return (
+    <span className={cn("flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground", className)}>
+      <span
+        aria-hidden
+        className={cn(
+          "size-1.5 rounded-full",
+          estado === "conectado" ? "bg-emerald-500" : estado === "reconectar" ? "bg-amber-500" : "bg-foreground/25",
+        )}
+      />
+      {ESTADO_LABEL[estado]}
+    </span>
   );
 }

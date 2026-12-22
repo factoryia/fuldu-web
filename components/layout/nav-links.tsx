@@ -57,6 +57,7 @@ import { cn } from "@/lib/utils";
 import { CHANNEL_LOGO, INBOX_FILTROS, type InboxCanal } from "@/lib/cuentas";
 import { hasModule, type ProductModule } from "@/lib/modulos";
 import { ARCHIVADAS, enPruebas, estadoDe, inboxListHref, PRUEBAS } from "@/lib/inbox-nav";
+import { esCanales } from "@/lib/shell";
 import { SUPERADMIN_NAV, seccionActiva } from "@/lib/superadmin/nav";
 import type { Role } from "@/types";
 import { BrandMark } from "./brand-mark";
@@ -261,6 +262,15 @@ export function NavLinks({
           current={activoRuta(pathname, "/inicio")}
           onNavigate={onNavigate}
         />
+        {ver("/ajustes/cuentas") && (
+          <Fila
+            href="/ajustes/cuentas"
+            label="Canales"
+            icon={Plug}
+            current={esCanales(pathname)}
+            onNavigate={onNavigate}
+          />
+        )}
         {puede("GET_PUBLICACIONES") && (
           <Fila
             href="/publicaciones"
@@ -530,18 +540,6 @@ export function NavLinks({
           configuracion no lo veia en el celular aunque si en escritorio. */}
       {primerAjuste(role, permissions) && (
         <>
-          <div className="space-y-0.5 pt-2">
-            {ver("/ajustes/cuentas") && (
-              <Fila
-                href="/ajustes/cuentas"
-                label="Cuentas conectadas"
-                icon={Plug}
-                current={pathname.startsWith("/ajustes/cuentas") || pathname.startsWith("/integracion")}
-                onNavigate={onNavigate}
-              />
-            )}
-          </div>
-
           <Titulo>Ajustes · Negocio</Titulo>
           <div className="space-y-0.5">
             {ver("/ajustes") && (

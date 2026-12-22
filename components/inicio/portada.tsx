@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 
+import { ConectaWhatsapp } from "@/components/canales/conecta-whatsapp";
 import { AvatarContacto } from "@/components/inbox/avatar-contacto";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ export function Portada({
   puedePreguntar,
   estadoDeChats,
   canalVencido,
+  pedirWhatsapp = false,
   esperando,
   agentes,
   verAgentes,
@@ -33,6 +35,8 @@ export function Portada({
   puedePreguntar: boolean;
   estadoDeChats: string;
   canalVencido?: { nombre: string; href: string };
+  /** El negocio aun no tiene WhatsApp y quien mira puede conectarlo. */
+  pedirWhatsapp?: boolean;
   esperando: Esperando[];
   agentes: { id: string; nombre: string }[];
   verAgentes: boolean;
@@ -56,6 +60,8 @@ export function Portada({
 
       <h1 className="mt-2.5 text-center text-[32px] font-semibold leading-tight tracking-[-0.02em]">{saludo}</h1>
       <p className="mt-2 text-center text-base text-muted-foreground">{recado}</p>
+
+      {pedirWhatsapp && <ConectaWhatsapp className="mt-7 max-w-[660px]" />}
 
       {puedePreguntar && (
         <form

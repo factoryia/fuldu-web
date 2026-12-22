@@ -12,6 +12,7 @@ import { INBOX_SELECCIONAR } from "./menu-de-bandeja";
 import { INBOX_LEIDO, anotarLeida, leidasEnEstaPestana } from "./mark-read";
 import { comoSeLee, NumberFilter, type NumeroDelNegocio } from "./number-filter";
 import { useInboxPage, type CargarPagina } from "./use-inbox-page";
+import { CONECTAR_WHATSAPP } from "@/lib/estado-de-canales";
 import { conversationCanal, INBOX_CANALES, mismoCanal, type InboxCanal } from "@/lib/cuentas";
 import { ARCHIVADAS, enPruebas, estadoDe, inboxHref, inboxListHref } from "@/lib/inbox-nav";
 import { agenteContestaEnElChat, SIN_AGENTES, type AgentesDeLaBandeja } from "@/lib/inbox-agente";
@@ -87,6 +88,7 @@ export function InboxPanel({
   numeros = [],
   etiquetas = [],
   puedeVerPruebas = false,
+  pedirWhatsapp = false,
 }: {
   conversations: Conversation[];
   hasMore?: boolean;
@@ -115,6 +117,8 @@ export function InboxPanel({
   etiquetas?: Tag[];
   /** Si la persona puede probar el agente (PUT_AGENTES) y ver esos chats. */
   puedeVerPruebas?: boolean;
+  /** El negocio aun no tiene WhatsApp y quien mira puede conectarlo. */
+  pedirWhatsapp?: boolean;
 }) {
   const params = useSearchParams();
 
@@ -142,6 +146,9 @@ export function InboxPanel({
   const canal = !pruebas && INBOX_CANALES.some((c) => c.value === canalParam)
     ? (canalParam as InboxCanal)
     : undefined;
+  // La lista sin ningun filtro puesto: si sale vacia, es que no hay chats.
+  const sinFiltros =
+    !pruebas && !archivadas && activo.tipo !== "etiqueta" && (!canal || canal === "whatsapp");
   const canalLabel = canal ? INBOX_CANALES.find((c) => c.value === canal)?.label : undefined;
 
   // El numero elegido, solo si sigue conectado: si el negocio lo desconecto,
@@ -569,12 +576,19 @@ export function InboxPanel({
                     ? "Cuando un cliente te escriba aparece aqui. Los boletines y avisos automaticos no entran."
                     : "El correo es un complemento: se lee y se responde desde aqui, no como un chat."
                   : canal && canal !== "whatsapp"
-                    ? `Este filtro solo muestra hilos de ${canalLabel}. Conecta el canal en Cuentas.`
-                    : "Cuando un cliente escriba por WhatsApp aparecera aqui."
+                    ? `Este filtro solo muestra hilos de ${canalLabel}. Conecta el canal en Canales.`
+                    : pedirWhatsapp
+                      ? "Conecta tu WhatsApp y los mensajes de tus clientes aparecerán aquí."
+                      : "Cuando un cliente escriba por WhatsApp aparecera aqui."
             }
             action={
               canal === "gmail" && !correoConectado ? (
                 <ButtonLink href="/ajustes/complementos/correo">Conectar correo</ButtonLink>
+              ) : pedirWhatsapp && sinFiltros && !termino ? (
+                // Solo en el celular: en pantalla ancha el aviso grande esta al lado.
+                <div className="md:hidden">
+                  <ButtonLink href={CONECTAR_WHATSAPP}>Conectar WhatsApp</ButtonLink>
+                </div>
               ) : undefined
             }
           />

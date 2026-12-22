@@ -17,6 +17,11 @@ export function esCuentas(pathname: string) {
   );
 }
 
+/** Las pantallas de "Canales", que en el menu principal tienen fila propia. */
+export function esCanales(pathname: string) {
+  return pathname.startsWith("/ajustes/cuentas") || pathname.startsWith("/integracion");
+}
+
 export function esBandeja(pathname: string) {
   return (
     pathname.startsWith("/inbox") ||
