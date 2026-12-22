@@ -9,6 +9,7 @@ import {
   getWhatsAppNumbers,
   soltarCuentaDeWhatsapp,
 } from "@/lib/api";
+import { retornoDeMeta } from "@/lib/retorno-de-meta";
 import type { WhatsAppNumber } from "@/types";
 
 const RUTA = "/ajustes/cuentas/whatsapp";
@@ -41,7 +42,10 @@ export async function connectMetaAction(
   datos: { code: string; wabaId: string | null; phoneNumberId: string | null; coexistence: boolean },
 ): Promise<MetaConnectResult> {
   try {
-    const cuenta = await connectMetaChannel(businessId, datos);
+    const cuenta = await connectMetaChannel(businessId, {
+      ...datos,
+      redirectUri: await retornoDeMeta(),
+    });
     revalidatePath(RUTA);
     return { displayNumber: cuenta.displayNumber };
   } catch (e) {
@@ -62,15 +66,8 @@ export async function connectMetaAction(
       if (e.code.startsWith("meta_") || e.code === "channel_in_use") {
         return { error: e.message };
       }
-      // El codigo caducado es el fallo mas comun con diferencia, y el mensaje
-      // crudo de Meta ("code has expired") no le dice a nadie que hacer.
-      if (e.status === 400 || e.status === 502) {
-        return {
-          error:
-            "Meta no acepto la conexion. Lo mas normal es que el codigo caducara: " +
-            "vuelve a intentarlo y termina el dialogo sin pausas.",
-        };
-      }
+      // El servidor ya distingue el codigo caducado de los demas rechazos.
+      // Decir siempre "caduco" mandaba a repetir algo que no podia funcionar.
       return { error: e.message };
     }
     return { error: "No se pudo conectar la cuenta" };
