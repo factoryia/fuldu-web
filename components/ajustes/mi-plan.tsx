@@ -380,5 +380,10 @@ function numero(valor: number): string {
 }
 
 function fechaLarga(iso: string): string {
-  return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("es-CO", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Bogota",
+  }).format(new Date(iso));
 }

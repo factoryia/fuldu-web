@@ -334,5 +334,6 @@ function fechaCorta(iso: string): string {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "America/Bogota",
   }).format(new Date(iso));
 }

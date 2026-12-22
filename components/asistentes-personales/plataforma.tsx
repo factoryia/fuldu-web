@@ -30,7 +30,7 @@ export function ModuloAsistentesPersonales({enabled, operations, businessId, act
             <ul className="divide-y divide-border text-sm">
               {operations.map((row, index) => <li key={row.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span>Asistente {index + 1} · {ESTADO_ASISTENTE[row.status]}</span>
-                <time dateTime={row.updatedAt} className="text-muted-foreground">Actualizado el {new Date(row.updatedAt).toLocaleDateString("es-CO")}</time>
+                <time dateTime={row.updatedAt} className="text-muted-foreground">Actualizado el {new Date(row.updatedAt).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}</time>
               </li>)}
             </ul>}
       </div>

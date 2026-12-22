@@ -1281,18 +1281,21 @@ export function describir(e: AuditEvent): string {
 
 // ------------------------------------------------------------------ fechas
 
+const ZONA = "America/Bogota";
+
 /**
  * "hoy 3:42 p. m.", "ayer 11:20 a. m.", "28 ago 2026, 4:12 p. m."
  *
- * El backend guarda en UTC y manda ISO; el navegador lo pinta en la hora de
- * quien mira. Es lo que hace que "hoy" signifique hoy para el dueno y no para
- * el servidor.
+ * El backend guarda en UTC y manda ISO; aqui se lee en hora de Colombia. La zona
+ * va escrita porque esto tambien se pinta en el servidor, que puede estar en
+ * UTC: sin ella, "hoy" y la hora serian los del servidor y no los del dueno.
  */
 export function fechaDeEvento(iso: string): string {
   const fecha = new Date(iso);
   const hora = new Intl.DateTimeFormat("es-CO", {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: ZONA,
   }).format(fecha);
 
   const dias = diasDeDiferencia(fecha);
@@ -1303,6 +1306,7 @@ export function fechaDeEvento(iso: string): string {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: ZONA,
   }).format(fecha)}, ${hora}`;
 }
 
@@ -1311,6 +1315,7 @@ export function fechaCompleta(iso: string): string {
   return new Intl.DateTimeFormat("es-CO", {
     dateStyle: "full",
     timeStyle: "short",
+    timeZone: ZONA,
   }).format(new Date(iso));
 }
 
@@ -1322,15 +1327,24 @@ function fechaCorta(iso: string): string {
     month: "short",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: ZONA,
   }).format(fecha);
+}
+
+/** El dia de calendario en Colombia, como numero de dias. */
+function diaEnColombia(fecha: Date): number {
+  const dia = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: ZONA,
+  }).format(fecha);
+  return Date.parse(`${dia}T00:00:00Z`) / 86_400_000;
 }
 
 /** Dias de calendario, no de 24 horas: a las 00:30 "ayer" fue hace media hora. */
 function diasDeDiferencia(fecha: Date): number {
-  const hoy = new Date();
-  const a = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-  const b = Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
-  return Math.round((a - b) / 86_400_000);
+  return diaEnColombia(new Date()) - diaEnColombia(fecha);
 }
 
 // ------------------------------------------------------------------ dispositivo
