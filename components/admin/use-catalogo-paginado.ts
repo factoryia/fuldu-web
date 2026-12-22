@@ -9,7 +9,7 @@ import type { ProductPage } from "@/types";
 /** Cuanto espera la busqueda a que se deje de escribir antes de pedir. */
 export const ESPERA_AL_ESCRIBIR_MS = 300;
 
-interface Vista {
+export interface VistaDelCatalogo {
   filtro: FiltroDeCatalogo;
   /** Desde cero, como el backend. */
   page: number;
@@ -39,6 +39,7 @@ export function useCatalogoPaginado({
   inicial,
   alCambiarFiltro,
   filtroInicial = {},
+  alCambiarVista,
 }: {
   businessId: string;
   /** La primera pagina, con {@code filtroInicial}, que ya trajo el servidor. */
@@ -47,32 +48,37 @@ export function useCatalogoPaginado({
   alCambiarFiltro?: (filtro: FiltroDeCatalogo) => void;
   /** El filtro con que se pidio la primera pagina (un enlace con ?stock=agotado). */
   filtroInicial?: FiltroDeCatalogo;
+  /** Se llama con cada pedido, tambien al cambiar de pagina: para anotar donde se esta. */
+  alCambiarVista?: (vista: VistaDelCatalogo) => void;
 }) {
-  const [vista, setVista] = useState<Vista>({ filtro: filtroInicial, page: inicial.page, size: inicial.size });
+  const [vista, setVista] = useState<VistaDelCatalogo>({ filtro: filtroInicial, page: inicial.page, size: inicial.size });
   const [pagina, setPagina] = useState<ProductPage>(inicial);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // La ultima vista pedida: la que componen los cambios seguidos (un filtro
   // mientras corre la espera de la busqueda) y la que repite "Reintentar".
-  const ultima = useRef<Vista>({ filtro: filtroInicial, page: inicial.page, size: inicial.size });
+  const ultima = useRef<VistaDelCatalogo>({ filtro: filtroInicial, page: inicial.page, size: inicial.size });
   const pedido = useRef(0);
   const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
     () => () => {
       if (espera.current) clearTimeout(espera.current);
+      // Lo que llegue despues de salir ya no cuenta (ni mueve la direccion de otra pantalla).
+      pedido.current++;
     },
     [],
   );
 
-  async function cargar(v: Vista) {
+  async function cargar(v: VistaDelCatalogo) {
     if (espera.current) {
       clearTimeout(espera.current);
       espera.current = null;
     }
     ultima.current = v;
     const n = ++pedido.current;
+    alCambiarVista?.(v);
     setVista(v);
     setCargando(true);
     setError(null);
@@ -96,7 +102,7 @@ export function useCatalogoPaginado({
 
   /** Cambia filtros y vuelve a la primera pagina. Con `esperar`, aguarda a que se deje de escribir. */
   function filtrar(cambios: Partial<FiltroDeCatalogo>, { esperar = false } = {}) {
-    const v: Vista = { filtro: { ...ultima.current.filtro, ...cambios }, page: 0, size: ultima.current.size };
+    const v: VistaDelCatalogo = { filtro: { ...ultima.current.filtro, ...cambios }, page: 0, size: ultima.current.size };
     const despachar = () => {
       alCambiarFiltro?.(v.filtro);
       void cargar(v);
@@ -123,6 +129,8 @@ export function useCatalogoPaginado({
     cargando,
     error,
     filtrar,
+    /** Una vista completa: otro filtro, otra pagina y otro tamano a la vez. */
+    irAVista: (v: VistaDelCatalogo) => void cargar(v),
     irAPagina: (page: number) => void cargar({ ...ultima.current, page }),
     cambiarTamano: (size: number) => void cargar({ ...ultima.current, page: 0, size }),
     recargar: () => void cargar(ultima.current),

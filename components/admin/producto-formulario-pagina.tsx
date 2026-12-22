@@ -12,6 +12,7 @@ import { PromocionAntePrecioNuevo } from "@/components/admin/promocion-ante-prec
 import { PromocionDelProducto } from "@/components/admin/promocion-del-producto";
 import { AdminButton } from "@/components/admin/admin-button";
 import { AdminDivider, AdminFieldGroup, AdminSection } from "@/components/admin/admin-section";
+import { useRutaDeProductos } from "@/components/admin/use-ruta-de-productos";
 import { AdminScroll } from "@/components/admin/admin-scroll";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { Alert } from "@/components/ui/alert";
@@ -79,6 +80,7 @@ export function ProductoFormularioPagina({
   const [unidad, setUnidad] = useState<ProductUnit>(producto?.unit ?? "UNIDAD");
   const porUnidad = unidad === "UNIDAD" ? "" : ` por ${PRODUCT_UNIT_LABEL[unidad].replace(/^Por /, "")}`;
   const router = useRouter();
+  const rutaDeLaLista = useRutaDeProductos(businessId);
   const [state, guardar, guardando] = useActionState(
     guardarProductoAction.bind(null, businessId, producto?.id ?? null),
     inicial,
@@ -107,11 +109,11 @@ export function ProductoFormularioPagina({
         toast.error(r.aviso);
         router.push(`/admin/productos/${r.productoId}/editar`);
       } else {
-        router.push("/admin/productos");
+        router.push(rutaDeLaLista);
       }
       router.refresh();
     },
-    [router],
+    [router, rutaDeLaLista],
   );
 
   useEffect(() => {
@@ -145,7 +147,7 @@ export function ProductoFormularioPagina({
         title={modo === "crear" ? "Agregar producto" : "Editar producto"}
         actions={
           <>
-            <Link href="/admin/productos">
+            <Link href={rutaDeLaLista}>
               <AdminButton variant="secondary" type="button">
                 Descartar
               </AdminButton>
