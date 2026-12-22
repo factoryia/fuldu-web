@@ -15,6 +15,7 @@ import { textoDeStock } from "@/lib/productos-ficha";
 import { cn } from "@/lib/utils";
 import { AdminButton } from "@/components/admin/admin-button";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { useRutaDeProductos } from "@/components/admin/use-ruta-de-productos";
 import { AdminScroll } from "@/components/admin/admin-scroll";
 import {
   InventarioDelProducto,
@@ -42,6 +43,7 @@ export function ProductoDetalleAdmin({
   kit?: FichaDelKit | null;
 }) {
   const router = useRouter();
+  const rutaDeLaLista = useRutaDeProductos(businessId);
   const estado = inventarioDeProducto(producto);
 
   async function eliminar() {
@@ -51,7 +53,7 @@ export function ProductoDetalleAdmin({
       alert(r.error);
       return;
     }
-    router.push("/admin/productos");
+    router.push(rutaDeLaLista);
     router.refresh();
   }
 
@@ -72,7 +74,7 @@ export function ProductoDetalleAdmin({
   return (
     <AdminScroll>
       <AdminPageHeader
-        backHref="/admin/productos"
+        backHref={rutaDeLaLista}
         backLabel="Productos"
         title={producto.title}
         actions={

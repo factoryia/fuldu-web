@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Eye,
   EyeOff,
@@ -31,6 +31,11 @@ import {
   podar,
   type EstadoDelEncabezado,
 } from "@/lib/seleccion";
+import {
+  leerVistaDeProductos,
+  rutaDeProductos,
+  type VistaDeProductos,
+} from "@/lib/admin/vista-de-productos";
 import { inventarioDeProducto } from "@/lib/admin/catalogo";
 import { estadoDeStock, textoDeStock } from "@/lib/productos-ficha";
 import { cn } from "@/lib/utils";
@@ -43,6 +48,7 @@ import {
 } from "@/components/admin/admin-page-header";
 import { AdminScroll } from "@/components/admin/admin-scroll";
 import { useCatalogoPaginado } from "@/components/admin/use-catalogo-paginado";
+import { recordarRutaDeProductos } from "@/components/admin/use-ruta-de-productos";
 import { Alert } from "@/components/ui/alert";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Pagination } from "@/components/ui/pagination";
@@ -144,6 +150,7 @@ function estadoProducto(p: Product): { tone: StatusTone; label: string } {
 export function ProductosAdmin({
   businessId,
   inicial,
+  filtroInicial = {},
   facetas,
   puedeEditar,
   puedeCrear = puedeEditar,
@@ -152,8 +159,9 @@ export function ProductosAdmin({
   colecciones = [],
 }: {
   businessId: string;
-  /** La primera pagina, sin filtros. */
+  /** La pagina que pide la direccion, con {@code filtroInicial}. */
   inicial: ProductPage;
+  filtroInicial?: FiltroDeCatalogo;
   facetas: ProductFacets;
   /** PUT_PRODUCTOS: editar, publicar y ocultar. Cada una de las demas va por separado (permisos v2). */
   puedeEditar: boolean;
@@ -232,12 +240,57 @@ export function ProductosAdmin({
     cambiarSeleccion((s) => podar(s, r.ids));
   }
 
+  const searchParams = useSearchParams();
+  const rutaInicial = rutaDeProductos({
+    filtro: filtroInicial,
+    page: inicial.page,
+    size: inicial.size,
+  });
+  /** La direccion de lo que muestra la tabla. */
+  const rutaActual = useRef(rutaInicial);
+
+  /** Donde se esta queda en la direccion y anotado, para volver aqui despues de editar. */
+  function anotarVista(vista: VistaDeProductos) {
+    const ruta = rutaDeProductos(vista);
+    rutaActual.current = ruta;
+    window.history.replaceState(null, "", ruta);
+    recordarRutaDeProductos(businessId, ruta);
+  }
+
   const catalogo = useCatalogoPaginado({
     businessId,
     inicial,
+    filtroInicial,
     alCambiarFiltro: podarA,
+    alCambiarVista: anotarVista,
   });
   const { filtro, datos, cargando } = catalogo;
+
+  // La direccion tambien cambia desde fuera: "Productos" en el menu la deja
+  // limpia, y con "atras" Next vuelve a montar la pantalla con los datos de
+  // cuando se entro (la primera pagina) aunque la direccion diga la 10. En los
+  // dos casos manda la direccion. Se lee de window, que es la de este instante:
+  // searchParams puede llegar un render tarde y solo sirve de aviso.
+  useEffect(() => {
+    const pedida = leerVistaDeProductos(
+      new URLSearchParams(window.location.search),
+    );
+    if (rutaDeProductos(pedida) === rutaActual.current) {
+      recordarRutaDeProductos(businessId, rutaActual.current);
+      return;
+    }
+    void podarA(pedida.filtro);
+    catalogo.irAVista(pedida);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+  useEffect(
+    () => () => {
+      // Al salir se descarta lo que venia en camino: si se vuelve a montar, se pide de nuevo.
+      rutaActual.current = rutaInicial;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const total = datos.total;
   const totalPaginas = Math.max(1, Math.ceil(total / catalogo.size));
   const sinFiltros = !filtrando(filtro);

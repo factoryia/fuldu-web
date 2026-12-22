@@ -16,7 +16,7 @@ vi.mock("@/lib/actions/productos", () => ({
   idsDeProductosAction: (...args: unknown[]) => ids(...args),
 }));
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }), useSearchParams: () => null }));
 vi.mock("@/components/productos/importar-catalogo", () => ({ ImportarCatalogo: () => null }));
 
 const { ProductosAdmin } = await import("./productos-admin");
@@ -77,6 +77,8 @@ function categoria(valor: string) {
 }
 
 beforeEach(() => {
+  // La tabla anota la pagina y los filtros en la direccion: cada prueba empieza limpia.
+  window.history.replaceState(null, "", "/admin/productos");
   enLote.mockReset();
   enLote.mockImplementation(async (_b: string, _a: string, lote: string[]) => ({
     resultado: { hechos: lote.length, fallidos: [] },
