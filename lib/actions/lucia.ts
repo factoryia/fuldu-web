@@ -8,12 +8,20 @@ import {
   crearClaveDeStockLucia,
   elegirSedeWebLucia,
   encenderLucia,
+  getInformeDeStockLucia,
   getPedidoEnLucia,
+  pedirInformeDeStockLucia,
   reenviarPedidoALucia,
   saveConexionLucia,
   type ConexionLuciaInput,
 } from "@/lib/api";
-import type { ClaveDeStockLucia, ConexionLucia, PedidoEnLucia, StockDesdeLucia } from "@/types";
+import type {
+  ClaveDeStockLucia,
+  ConexionLucia,
+  EstadoDelInformeDeStockLucia,
+  PedidoEnLucia,
+  StockDesdeLucia,
+} from "@/types";
 
 export type LuciaResult<T> = { ok: true; valor: T } | { ok: false; message: string };
 
@@ -91,5 +99,27 @@ export async function elegirSedeWebLuciaAction(
     return { ok: true, valor };
   } catch (e) {
     return fallo(e, "No se pudo guardar la sede");
+  }
+}
+
+/** Empieza el cruce del stock de mezzi contra Lucia. Solo lee: no cambia ningun producto. */
+export async function pedirInformeDeStockLuciaAction(
+  businessId: string,
+): Promise<LuciaResult<EstadoDelInformeDeStockLucia>> {
+  try {
+    return { ok: true, valor: await pedirInformeDeStockLucia(businessId) };
+  } catch (e) {
+    return fallo(e, "No se pudo empezar la comparacion con Lucia");
+  }
+}
+
+/** Como va el cruce (o el ultimo que se hizo). null = no se ha hecho ninguno. */
+export async function consultarInformeDeStockLuciaAction(
+  businessId: string,
+): Promise<LuciaResult<EstadoDelInformeDeStockLucia | null>> {
+  try {
+    return { ok: true, valor: await getInformeDeStockLucia(businessId) };
+  } catch (e) {
+    return fallo(e, "No se pudo consultar la comparacion con Lucia");
   }
 }

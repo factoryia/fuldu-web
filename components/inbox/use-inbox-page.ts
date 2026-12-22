@@ -10,6 +10,7 @@ export type CargarPagina = (opts: {
   channelId?: string;
   tagId?: string;
   estado?: InboxEstado;
+  pruebas?: boolean;
   before?: string;
   beforeId?: string;
 }) => Promise<
@@ -32,8 +33,10 @@ export function claveDeBandeja(
   numero: string | undefined,
   etiqueta?: string,
   estado?: InboxEstado,
+  pruebas = false,
 ) {
-  return `${businessId}:${numero ?? "todos"}:${etiqueta ?? "todas"}:${estado ?? "ambos"}`;
+  const clave = `${businessId}:${numero ?? "todos"}:${etiqueta ?? "todas"}:${estado ?? "ambos"}`;
+  return pruebas ? `${clave}:pruebas` : clave;
 }
 
 /** La primera pagina de un canal, tal como la devolvio el servidor. */
@@ -96,12 +99,15 @@ function sinRepetidos(primera: Conversation[], extra: Conversation[]) {
  *   vuelve a pedir con los mismos filtros. Un aviso de otro canal solo cuesta
  *   una peticion; no puede meter hilos ajenos en esta lista.
  * - Las paginas siguientes se piden siempre con los mismos filtros.
+ * - Los chats de prueba son otra lista: se piden siempre al servidor, que no
+ *   los manda en la del negocio.
  */
 export function useInboxPage({
   businessId,
   numero,
   etiqueta,
   estado: lista,
+  pruebas = false,
   inicial,
   cargar,
 }: {
@@ -115,19 +121,21 @@ export function useInboxPage({
    * igual que en el servidor; la bandeja siempre manda uno.
    */
   estado?: InboxEstado;
+  /** Los chats de prueba del agente en vez de los de clientes. */
+  pruebas?: boolean;
   /** La bandeja del negocio que trajo el servidor en esta respuesta. */
   inicial: InboxPage;
   /** Quien pide paginas al servidor. Tiene que ser estable entre renders. */
   cargar: CargarPagina;
 }) {
-  const clave = claveDeBandeja(businessId, numero, etiqueta, lista);
+  const clave = claveDeBandeja(businessId, numero, etiqueta, lista, pruebas);
 
   // Si lo que se mira lo tiene que resolver el servidor. Sin filtros, la
   // bandeja del negocio ya viene con la respuesta y pedirla otra vez seria un
   // viaje para traer lo mismo. Archivados nunca: lo que trae el layout son
   // las abiertas.
   const alServidor =
-    numero !== undefined || etiqueta !== undefined || lista === "archivadas";
+    pruebas || numero !== undefined || etiqueta !== undefined || lista === "archivadas";
   const [estado, setEstado] = useState<Estado>(() => vacio(clave));
   const [cargandoMas, setCargandoMas] = useState(false);
 
@@ -147,7 +155,12 @@ export function useInboxPage({
     if (!alServidor) return;
     const mia = ++version.current;
     let cancelado = false;
-    void cargar({ channelId: numero, tagId: etiqueta, estado: lista }).then((r) => {
+    void cargar({
+      channelId: numero,
+      tagId: etiqueta,
+      estado: lista,
+      pruebas: pruebas || undefined,
+    }).then((r) => {
       if (cancelado || mia !== version.current) return;
       setEstado((prev) => {
         if (prev.clave !== clave) return prev;
@@ -161,7 +174,7 @@ export function useInboxPage({
     return () => {
       cancelado = true;
     };
-  }, [alServidor, numero, etiqueta, lista, clave, inicial, cargar]);
+  }, [alServidor, numero, etiqueta, lista, pruebas, clave, inicial, cargar]);
 
   // Sin filtros, la bandeja del negocio se lee tal cual de lo que trajo el
   // servidor: no pasa por el estado, asi que un refresco la actualiza sola.
@@ -188,6 +201,7 @@ export function useInboxPage({
       channelId: numero,
       tagId: etiqueta,
       estado: lista,
+      pruebas: pruebas || undefined,
       before: ultimo.lastMessageAt,
       beforeId: ultimo.id,
     });
@@ -199,7 +213,7 @@ export function useInboxPage({
       return { ...prev, extra: [...prev.extra, ...nuevos], hasMoreExtra: r.hasMore && nuevos.length > 0 };
     });
     setCargandoMas(false);
-  }, [hasMore, cargandoMas, items, cargar, numero, etiqueta, lista, clave, primera]);
+  }, [hasMore, cargandoMas, items, cargar, numero, etiqueta, lista, pruebas, clave, primera]);
 
   return {
     clave,

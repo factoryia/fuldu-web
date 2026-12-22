@@ -71,6 +71,14 @@ import type {
   AjustesDeAbastecimiento,
   MetodoDelSugerido,
   MiSedeDeAbastecimiento,
+  MisSedesDeRecepcion,
+  SedeDeRecepcion,
+  ProveedorParaGuardar,
+  ProveedorDeRecepcion,
+  InsumoDeRecepcion,
+  RecepcionDeProveedor,
+  FacturaDeRecepcion,
+  LineaParaRecepcion,
   PedidoSugerido,
   ResumenDelPedido,
   SedeDeUsuario,
@@ -591,6 +599,8 @@ export function listConversationsPage(
     counts?: boolean;
     /** Texto a buscar DENTRO de los mensajes. Con el, el resto de filtros sobra. */
     texto?: string;
+    /** Los chats de prueba en vez de los de clientes. El servidor pide PUT_AGENTES. */
+    pruebas?: boolean;
   } = {},
 ) {
   const q = new URLSearchParams({
@@ -598,6 +608,7 @@ export function listConversationsPage(
     limit: String(opts.limit ?? 10),
   });
   if (opts.texto) q.set("q", opts.texto);
+  if (opts.pruebas) q.set("pruebas", "true");
   if (opts.channelId) q.set("channelId", opts.channelId);
   if (opts.tagId) q.set("tagId", opts.tagId);
   if (opts.estado) q.set("estado", opts.estado);
@@ -2371,6 +2382,47 @@ export function sendDocument(conversationId: string, documentId: string, caption
   return request<Message>(`/api/inbox/conversations/${conversationId}/documents`, {
     method: "POST",
     body: JSON.stringify({ documentId, caption: caption?.trim() || null }),
+  });
+}
+
+/** Un producto del catalogo en el selector de la bandeja. */
+export interface ProductoParaEnviar {
+  id: string;
+  nombre: string;
+  /** Ya formateado, sin el signo: "1.397.000". */
+  precio: string | null;
+  precioAnterior: string | null;
+  disponible: boolean;
+  porConfirmar: boolean;
+  marca: string | null;
+  /** URL firmada de la foto principal, o null. */
+  foto: string | null;
+  enlace: string | null;
+}
+
+/**
+ * El catalogo del negocio del hilo. Con `q`, la misma busqueda del agente; sin
+ * ella, lo publicado por nombre.
+ */
+export function searchProductsForConversation(
+  conversationId: string,
+  q: string,
+  opciones: { limit?: number; offset?: number } = {},
+) {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  params.set("limit", String(opciones.limit ?? 20));
+  if (opciones.offset) params.set("offset", String(opciones.offset));
+  return request<ProductoParaEnviar[]>(
+    `/api/inbox/conversations/${conversationId}/products?${params.toString()}`,
+  );
+}
+
+/** Manda esos productos, cada uno en su mensaje (foto con la ficha de pie). */
+export function sendProducts(conversationId: string, productIds: string[]) {
+  return request<Message[]>(`/api/inbox/conversations/${conversationId}/products`, {
+    method: "POST",
+    body: JSON.stringify({ productIds }),
   });
 }
 
@@ -4704,6 +4756,30 @@ export function setProductImages(businessId: string, productId: string, keys: st
   });
 }
 
+/** Lo que se leyo de la ficha tecnica de un archivo: el texto propuesto, o por que no hay. No guarda nada. */
+export interface FichaLeida {
+  text: string | null;
+  notice: string | null;
+}
+
+export function readTechnicalSheet(businessId: string, file: File, producto: string) {
+  const body = new FormData();
+  body.append("file", file);
+  if (producto) body.append("product", producto);
+  return enviarFormulario<FichaLeida>(
+    `/api/businesses/${businessId}/products/technical-sheet/read`, body, "No se pudo leer el archivo");
+}
+
+export async function uploadTechnicalSheetFile(businessId: string, productId: string, file: File) {
+  return multipart<Product>(`/api/businesses/${businessId}/products/${productId}/technical-sheet-file`, file);
+}
+
+export function deleteTechnicalSheetFile(businessId: string, productId: string) {
+  return request<Product>(`/api/businesses/${businessId}/products/${productId}/technical-sheet-file`, {
+    method: "DELETE",
+  });
+}
+
 export async function uploadProductImage(businessId: string, productId: string, file: File) {
   return multipart<Product>(
     `/api/businesses/${businessId}/products/${productId}/image`, file);
@@ -5389,6 +5465,134 @@ export function getConsolidadoDeAbastecimiento(businessId: string, fecha: string
   return request<ConsolidadoDelPedido>(
     `/api/businesses/${businessId}/pedidos-de-abastecimiento/consolidado?fecha=${encodeURIComponent(fecha)}`,
   );
+}
+
+// ---------- Recepcion de proveedor (spec recepcion-de-proveedor.md) ----------
+
+function rutaDeRecepciones(businessId: string, resto = "") {
+  return `/api/businesses/${businessId}/recepciones-de-proveedor${resto}`;
+}
+
+/** Las sedes donde quien entra puede recibir proveedor (REC-03). */
+export function getMisSedesDeRecepcion(businessId: string) {
+  return request<MisSedesDeRecepcion>(rutaDeRecepciones(businessId, "/mis-sedes"));
+}
+
+/** Las sedes habilitadas para recibir proveedor (REC-03). */
+export function getSedesDeRecepcion(businessId: string) {
+  return request<SedeDeRecepcion[]>(rutaDeRecepciones(businessId, "/sedes"));
+}
+
+/** Habilitar o quitar una sede para recibir proveedor. Lo hace quien edita Abastecimiento. */
+export function habilitarSedeDeRecepcion(
+  businessId: string,
+  sede: string,
+  sedeName: string,
+  recibe: boolean,
+) {
+  return request<SedeDeRecepcion[]>(
+    rutaDeRecepciones(businessId, `/sedes/${encodeURIComponent(sede)}`),
+    { method: "PUT", body: JSON.stringify({ sedeName, recibe }) },
+  );
+}
+
+/** Crear (sin id) o cambiar un proveedor (REC-02). */
+export function guardarProveedorDeRecepcion(
+  businessId: string,
+  proveedor: ProveedorParaGuardar,
+  id?: string,
+) {
+  return request<ProveedorDeRecepcion>(
+    rutaDeRecepciones(businessId, id ? `/proveedores/${id}` : "/proveedores"),
+    { method: id ? "PUT" : "POST", body: JSON.stringify(proveedor) },
+  );
+}
+
+export function getProveedoresDeRecepcion(businessId: string) {
+  return request<ProveedorDeRecepcion[]>(rutaDeRecepciones(businessId, "/proveedores"));
+}
+
+export function getInsumosDeRecepcion(businessId: string) {
+  return request<InsumoDeRecepcion[]>(rutaDeRecepciones(businessId, "/insumos"));
+}
+
+export function getRecepcionesRecientes(businessId: string, sede?: string) {
+  return request<RecepcionDeProveedor[]>(
+    rutaDeRecepciones(businessId, sede ? `?sede=${encodeURIComponent(sede)}` : ""),
+  );
+}
+
+/** La foto o el PDF de la factura: crea la recepcion y Mezzi la lee (REC-04, REC-05). */
+export function subirFacturaDeRecepcion(businessId: string, sede: string, file: File) {
+  const body = new FormData();
+  body.append("sede", sede);
+  body.append("file", file);
+  return enviarFormulario<RecepcionDeProveedor>(rutaDeRecepciones(businessId), body,
+    "No se pudo subir la factura");
+}
+
+export function getRecepcionDeProveedor(businessId: string, id: string) {
+  return request<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}`));
+}
+
+export function guardarFacturaDeRecepcion(businessId: string, id: string, factura: FacturaDeRecepcion) {
+  return request<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}/factura`), {
+    method: "PUT",
+    body: JSON.stringify(factura),
+  });
+}
+
+export function agregarLineaDeRecepcion(businessId: string, id: string, linea: LineaParaRecepcion) {
+  return request<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}/lineas`), {
+    method: "POST",
+    body: JSON.stringify(linea),
+  });
+}
+
+export function corregirLineaDeRecepcion(
+  businessId: string,
+  id: string,
+  lineaId: string,
+  linea: LineaParaRecepcion,
+) {
+  return request<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}/lineas/${lineaId}`), {
+    method: "PUT",
+    body: JSON.stringify(linea),
+  });
+}
+
+export function quitarLineaDeRecepcion(businessId: string, id: string, lineaId: string) {
+  return request<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}/lineas/${lineaId}`), {
+    method: "DELETE",
+  });
+}
+
+/** Recibir (REC-12): no pasa si queda una linea que necesita atencion. */
+export function recibirRecepcionDeProveedor(businessId: string, id: string) {
+  return request<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}/recibir`), {
+    method: "POST",
+  });
+}
+
+/** El numero de la entrada que dio el POS y la foto del desprendible (REC-14). */
+export function registrarRecepcionEnElPos(businessId: string, id: string, posNumber: string, file: File) {
+  const body = new FormData();
+  body.append("posNumber", posNumber);
+  body.append("file", file);
+  return enviarFormulario<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}/registro-pos`), body,
+    "No se pudo registrar la compra");
+}
+
+/** Un enlace temporal al PDF de soporte de la compra (REC-15). */
+export function getSoporteDeRecepcion(businessId: string, id: string) {
+  return request<{ url: string }>(rutaDeRecepciones(businessId, `/${id}/soporte`));
+}
+
+export function anularRecepcionDeProveedor(businessId: string, id: string, reason: string) {
+  return request<RecepcionDeProveedor>(rutaDeRecepciones(businessId, `/${id}/anular`), {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
 }
 
 /** El catalogo de Meta del negocio (tambien con catalogo propio): el agente manda productos del catalogo. */
@@ -6526,6 +6730,24 @@ export function elegirSedeWebLucia(businessId: string, sedeWeb: string | null) {
     method: "PUT",
     body: JSON.stringify({ sedeWeb }),
   });
+}
+
+const RUTA_INFORME_DE_STOCK_LUCIA = (businessId: string) =>
+  `/api/businesses/${businessId}/products/lucia/stock/sincronizacion/informe`;
+
+/** Empieza el cruce con Lucia (no escribe nada). Tarda: se consulta despues con getInformeDeStockLucia. */
+export function pedirInformeDeStockLucia(businessId: string) {
+  return request<import("@/types").EstadoDelInformeDeStockLucia>(RUTA_INFORME_DE_STOCK_LUCIA(businessId), {
+    method: "POST",
+  });
+}
+
+/** El ultimo cruce, o null si no se ha hecho ninguno desde que arranco el servidor (204). */
+export async function getInformeDeStockLucia(businessId: string) {
+  const r = await request<import("@/types").EstadoDelInformeDeStockLucia | null | undefined>(
+    RUTA_INFORME_DE_STOCK_LUCIA(businessId),
+  );
+  return r ?? null;
 }
 
 // ---------------------------------------------------------------- catalogo desde Lucia (V241)

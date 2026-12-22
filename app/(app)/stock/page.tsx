@@ -6,6 +6,8 @@ import {
   getAbastecimientoEstado,
   getAjustesDeAbastecimiento,
   getLimitesDeStock,
+  getProveedoresDeRecepcion,
+  getSedesDeRecepcion,
   listarSedesDeUsuarios,
   listTeam,
 } from "@/lib/api";
@@ -22,9 +24,12 @@ import { CaminoDePasos } from "@/components/abastecimiento/camino-de-pasos";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InventarioSemanal } from "@/components/inventario/inventario-semanal";
 import { SedesYAjustes } from "@/components/abastecimiento/sedes-y-ajustes";
+import { ConfiguracionDeRecepcion } from "@/components/abastecimiento/configuracion-de-recepcion";
 import type {
   InventarioDeLaSemana,
   LimiteDeStock,
+  ProveedorDeRecepcion,
+  SedeDeRecepcion,
   SedeDeUsuario,
   SedePos,
   TeamMember,
@@ -72,6 +77,10 @@ export default async function StockPage() {
   let equipo: TeamMember[] = [];
   let asignaciones: SedeDeUsuario[] = [];
   let umbral = 30;
+  // Recepcion de proveedor (REC-02, REC-03): que sedes reciben y los proveedores.
+  const configuraRecepcion = can(acceso, "PUT_ABASTECIMIENTO");
+  let sedesQueReciben: SedeDeRecepcion[] = [];
+  let proveedores: ProveedorDeRecepcion[] = [];
   try {
     const { configurado } = await withValidSession(() =>
       getAbastecimientoEstado(businessId),
@@ -107,6 +116,12 @@ export default async function StockPage() {
           withValidSession(() => getAjustesDeAbastecimiento(businessId))
             .then((a) => a.umbralJustificacionPct)
             .catch(() => 30),
+        ]);
+      }
+      if (configuraRecepcion) {
+        [sedesQueReciben, proveedores] = await Promise.all([
+          withValidSession(() => getSedesDeRecepcion(businessId)).catch(() => []),
+          withValidSession(() => getProveedoresDeRecepcion(businessId)).catch(() => []),
         ]);
       }
     }
@@ -146,6 +161,14 @@ export default async function StockPage() {
           equipo={equipo}
           asignaciones={asignaciones}
           umbralInicial={umbral}
+        />
+      )}
+      {!error && configuraRecepcion && (
+        <ConfiguracionDeRecepcion
+          businessId={businessId}
+          sedes={sedes.filter((s) => !/planta|bodega/i.test(s.sede))}
+          sedesQueReciben={sedesQueReciben}
+          proveedores={proveedores}
         />
       )}
     </PageContainer>

@@ -10,6 +10,7 @@ import type { Product } from "@/types";
  */
 vi.mock("@/lib/actions/productos", () => ({
   guardarProductoAction: vi.fn(),
+  leerFichaTecnicaAction: vi.fn(),
   borrarProductoAction: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));

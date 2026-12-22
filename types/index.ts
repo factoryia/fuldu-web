@@ -34,7 +34,7 @@ export type ProductModule =
   /** Venta de kits y combos (V307): solo la enciende la plataforma. */
   | "KITS"
   | "PERSONAL_ASSISTANTS"
-  /** La pantalla de Analitica (V329): solo la enciende la plataforma. */
+  /** La pantalla de Analitica (V338): solo la enciende la plataforma. */
   | "ANALYTICS";
 
 /** Un evento que organiza el negocio. La foto llega como URL firmada, ya lista. */
@@ -644,7 +644,9 @@ export type MessageChannel =
   | "gmail"
   | "telegram"
   | "facebook"
-  | "messenger";
+  | "messenger"
+  /** El chat de prueba del agente (Agentes): no es un cliente. */
+  | "prueba";
 
 export interface Conversation {
   id: string;
@@ -2617,6 +2619,10 @@ export interface Product {
   weightGrams?: number | null;
   /** Como se usa, con las palabras del negocio; el agente lo dice solo si lo preguntan. */
   usageInstructions?: string | null;
+  /** Sus caracteristicas (medidas, potencia...); el agente las usa si preguntan. La tienda no la muestra. */
+  technicalSheet?: string | null;
+  /** El archivo original de la ficha tecnica; el agente lo manda si la piden. `url` es temporal. */
+  technicalSheetFile?: { name: string; contentType: string; size: number; url: string | null } | null;
   /**
    * Lo que le cuesta una unidad al negocio, en centavos de su moneda. Null = no
    * se sabe. Solo llega a quien administra el catalogo; nunca a la tienda.
@@ -2771,6 +2777,8 @@ export interface ProductInput {
   weightGrams: number | null;
   /** Como se usa (para el agente). Vacio lo quita. */
   usageInstructions?: string;
+  /** La ficha tecnica (para el agente). Vacio la quita. */
+  technicalSheet?: string;
   /** Solo si se decide algo sobre la promocion; sin el, KEEP. */
   promotionAction?: AccionDePromocion;
   /** Solo con SET. */
@@ -6632,6 +6640,44 @@ export interface StockDesdeLucia {
   sedes: SedeDeStockLucia[];
 }
 
+/** Un producto del cruce de stock con Lucia. Lo que no aplica llega null. */
+export interface ItemDelCruceDeStock {
+  codigo: string | null;
+  nombre: string | null;
+  enMezzi: number | null;
+  enLucia: number | null;
+}
+
+/** Cuantos son y sus productos (el backend manda hasta 5.000). */
+export interface GrupoDelCruceDeStock {
+  total: number;
+  ejemplos: ItemDelCruceDeStock[];
+}
+
+/** El cruce de mezzi contra lo que dice Lucia. No escribe nada. */
+export interface InformeDeStockLucia {
+  hecho: string;
+  /** Se leyo todo el catalogo de Lucia; si no, "sin stock en Lucia" no se puede afirmar. */
+  completo: boolean;
+  paginasLeidas: number;
+  lineasDeLucia: number;
+  productosDeLucia: number;
+  coinciden: number;
+  distintos: GrupoDelCruceDeStock;
+  noEstanEnMezzi: GrupoDelCruceDeStock;
+  sinCodigo: GrupoDelCruceDeStock;
+  sinStockEnLucia: GrupoDelCruceDeStock;
+  repetidos: GrupoDelCruceDeStock;
+}
+
+/** El informe de un negocio: en curso, el ultimo o el error. */
+export interface EstadoDelInformeDeStockLucia {
+  enCurso: boolean;
+  empezo: string | null;
+  informe: InformeDeStockLucia | null;
+  error: string | null;
+}
+
 /** La clave en claro: solo llega al crearla. */
 export interface ClaveDeStockLucia {
   clave: string;
@@ -7037,4 +7083,131 @@ export interface CustomersFromChats {
   yaEstaban: number;
   sinTelefono: number;
   noDisponibles: number;
+}
+
+// ---------- Recepcion de proveedor (spec recepcion-de-proveedor.md) ----------
+
+/** Una sede donde quien entra puede recibir proveedor (REC-03). */
+export interface SedeDeRecepcion {
+  sede: string;
+  sedeName: string;
+}
+
+/** Donde recibe quien entra; administra = recibe en cualquier sede habilitada. */
+export interface MisSedesDeRecepcion {
+  sedes: SedeDeRecepcion[];
+  administra: boolean;
+}
+
+/** Lo que se manda al crear o cambiar un proveedor (REC-02). */
+export interface ProveedorParaGuardar {
+  name: string;
+  nit: string | null;
+  posCode: string | null;
+  enabled: boolean;
+}
+
+export interface ProveedorDeRecepcion {
+  id: string;
+  name: string;
+  nit: string | null;
+  posCode: string | null;
+  enabled: boolean;
+}
+
+/** Un insumo del maestro como se recibe: unidad de la factura, del POS y su factor (REC-01). */
+export interface InsumoDeRecepcion {
+  id: string;
+  name: string;
+  origin: string | null;
+  invoiceUnit: string | null;
+  posUnit: string | null;
+  factor: number | null;
+  weighed: boolean;
+  enabled: boolean;
+}
+
+export type EstadoDeRecepcion = "POR_REVISAR" | "RECIBIDA" | "REGISTRADA" | "ANULADA";
+export type LecturaDeRecepcion = "LEIDA" | "NO_LEIDA";
+
+export interface LineaDeRecepcion {
+  id: string;
+  position: number;
+  /** Lo que se leyo de la factura; null en una linea escrita a mano. */
+  readDescription: string | null;
+  readQuantity: number | null;
+  readUnit: string | null;
+  readUnitPrice: number | null;
+  proposedItemId: string | null;
+  itemId: string | null;
+  itemName: string | null;
+  invoiceUnit: string | null;
+  posUnit: string | null;
+  weighed: boolean;
+  quantity: number | null;
+  unitPrice: number | null;
+  /** La cantidad en la unidad del POS; null si falta el insumo o su factor. */
+  posQuantity: number | null;
+  correctedByName: string | null;
+  correctedAt: string | null;
+  /** Por que la linea necesita atencion; null si esta lista. */
+  attention: string | null;
+  /** El codigo del insumo en el POS (pos_ref del maestro); null si se busca por nombre. */
+  posCode: string | null;
+  /** El costo de una unidad del POS: el precio de la factura repartido por el factor (REC-13). */
+  posUnitCost: number | null;
+}
+
+/** La compra ya digitada en el POS (REC-14) y su soporte en PDF (REC-15). */
+export interface RegistroDeRecepcionEnElPos {
+  posNumber: string;
+  slipUrl: string | null;
+  slipMime: string;
+  registeredByName: string | null;
+  registeredAt: string;
+  /** null si el soporte no se pudo armar al registrar: se pide aparte. */
+  supportUrl: string | null;
+}
+
+export interface RecepcionDeProveedor {
+  id: string;
+  sede: string;
+  sedeName: string;
+  status: EstadoDeRecepcion;
+  reading: LecturaDeRecepcion;
+  /** Enlace temporal a la foto o el PDF; null en la lista de recientes. */
+  invoiceUrl: string | null;
+  invoiceMime: string | null;
+  supplier: ProveedorDeRecepcion | null;
+  readSupplier: string | null;
+  readNit: string | null;
+  invoiceNumber: string | null;
+  invoiceDate: string | null;
+  createdByName: string | null;
+  createdAt: string;
+  receivedByName: string | null;
+  receivedAt: string | null;
+  voidedByName: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+  lines: LineaDeRecepcion[];
+  /** Lo que falta para recibir, en palabras. Vacio = se puede recibir. */
+  missing: string[];
+  /** Solo en una registrada en el POS, y no en la lista de recientes. */
+  posEntry: RegistroDeRecepcionEnElPos | null;
+}
+
+/** El encabezado de la factura, como se corrige. */
+export interface FacturaDeRecepcion {
+  supplierId: string | null;
+  invoiceNumber: string | null;
+  /** AAAA-MM-DD. */
+  invoiceDate: string | null;
+}
+
+/** Una linea como se escribe o corrige. */
+export interface LineaParaRecepcion {
+  itemId: string | null;
+  quantity: number | null;
+  unitPrice: number | null;
 }

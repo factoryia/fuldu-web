@@ -22,6 +22,22 @@ import {
   getPedidoDeAbastecimiento,
   getPedidoSugerido,
   saveLimitesDeStock,
+  agregarLineaDeRecepcion,
+  anularRecepcionDeProveedor,
+  corregirLineaDeRecepcion,
+  getInsumosDeRecepcion,
+  getProveedoresDeRecepcion,
+  getSedesDeRecepcion,
+  guardarProveedorDeRecepcion,
+  habilitarSedeDeRecepcion,
+  getRecepcionDeProveedor,
+  getRecepcionesRecientes,
+  guardarFacturaDeRecepcion,
+  quitarLineaDeRecepcion,
+  recibirRecepcionDeProveedor,
+  subirFacturaDeRecepcion,
+  registrarRecepcionEnElPos,
+  getSoporteDeRecepcion,
   type AjusteDeLinea,
   type PedidoParaEnviar,
 } from "@/lib/api";
@@ -37,6 +53,13 @@ import type {
   PedidoSugerido,
   SedePos,
   TrasladoDelPedido,
+  FacturaDeRecepcion,
+  InsumoDeRecepcion,
+  LineaParaRecepcion,
+  ProveedorDeRecepcion,
+  ProveedorParaGuardar,
+  SedeDeRecepcion,
+  RecepcionDeProveedor,
 } from "@/types";
 
 type Resultado<T> = { ok: true; datos: T } | { ok: false; message: string };
@@ -441,4 +464,197 @@ export async function guardarCategoriaDeSedeAction(
   } catch (e) {
     return { ok: false, message: motivo(e) };
   }
+}
+
+// ---------- Recepcion de proveedor (spec recepcion-de-proveedor.md) ----------
+
+async function deRecepcion<T>(
+  llamada: () => Promise<T>,
+  porDefecto: string,
+): Promise<Resultado<T>> {
+  try {
+    const datos = await llamada();
+    return { ok: true, datos };
+  } catch (e) {
+    return { ok: false, message: e instanceof BackendError ? e.message : porDefecto };
+  }
+}
+
+export async function proveedoresDeRecepcionAction(
+  businessId: string,
+): Promise<Resultado<ProveedorDeRecepcion[]>> {
+  return deRecepcion(() => getProveedoresDeRecepcion(businessId), "No se pudieron leer los proveedores.");
+}
+
+export async function insumosDeRecepcionAction(
+  businessId: string,
+): Promise<Resultado<InsumoDeRecepcion[]>> {
+  return deRecepcion(() => getInsumosDeRecepcion(businessId), "No se pudieron leer los insumos.");
+}
+
+export async function recepcionesRecientesAction(
+  businessId: string,
+  sede: string,
+): Promise<Resultado<RecepcionDeProveedor[]>> {
+  return deRecepcion(
+    () => getRecepcionesRecientes(businessId, sede),
+    "No se pudieron leer las recepciones.",
+  );
+}
+
+/** La foto o el PDF de la factura: crea la recepcion y Mezzi la lee (REC-04). */
+export async function subirFacturaDeRecepcionAction(
+  businessId: string,
+  formulario: FormData,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  const sede = formulario.get("sede");
+  const archivo = formulario.get("file");
+  if (typeof sede !== "string" || !sede) return { ok: false, message: "Elige la sede." };
+  if (!(archivo instanceof File) || archivo.size === 0)
+    return { ok: false, message: "Elige una foto o un PDF." };
+  return deRecepcion(
+    () => subirFacturaDeRecepcion(businessId, sede, archivo),
+    "No se pudo subir la factura.",
+  );
+}
+
+/** REC-14: el numero de la entrada del POS con la foto del desprendible. */
+export async function registrarRecepcionEnElPosAction(
+  businessId: string,
+  id: string,
+  formulario: FormData,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  const numero = formulario.get("posNumber");
+  const archivo = formulario.get("file");
+  if (typeof numero !== "string" || !numero.trim())
+    return { ok: false, message: "Escribe el número de la entrada que dio el POS." };
+  if (!(archivo instanceof File) || archivo.size === 0)
+    return { ok: false, message: "Sube la foto del desprendible del POS." };
+  return deRecepcion(
+    () => registrarRecepcionEnElPos(businessId, id, numero.trim(), archivo),
+    "No se pudo registrar la compra.",
+  );
+}
+
+/** REC-15: el enlace al PDF de soporte; si no se armó al registrar, el servidor lo arma ahora. */
+export async function soporteDeRecepcionAction(
+  businessId: string,
+  id: string,
+): Promise<Resultado<{ url: string }>> {
+  return deRecepcion(() => getSoporteDeRecepcion(businessId, id), "No se pudo armar el soporte.");
+}
+
+export async function verRecepcionAction(
+  businessId: string,
+  id: string,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  return deRecepcion(() => getRecepcionDeProveedor(businessId, id), "No se pudo abrir la recepción.");
+}
+
+export async function guardarFacturaDeRecepcionAction(
+  businessId: string,
+  id: string,
+  factura: FacturaDeRecepcion,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  return deRecepcion(
+    () => guardarFacturaDeRecepcion(businessId, id, factura),
+    "No se pudo guardar la factura.",
+  );
+}
+
+export async function agregarLineaDeRecepcionAction(
+  businessId: string,
+  id: string,
+  linea: LineaParaRecepcion,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  return deRecepcion(
+    () => agregarLineaDeRecepcion(businessId, id, linea),
+    "No se pudo agregar la línea.",
+  );
+}
+
+export async function corregirLineaDeRecepcionAction(
+  businessId: string,
+  id: string,
+  lineaId: string,
+  linea: LineaParaRecepcion,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  return deRecepcion(
+    () => corregirLineaDeRecepcion(businessId, id, lineaId, linea),
+    "No se pudo guardar la línea.",
+  );
+}
+
+export async function quitarLineaDeRecepcionAction(
+  businessId: string,
+  id: string,
+  lineaId: string,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  return deRecepcion(
+    () => quitarLineaDeRecepcion(businessId, id, lineaId),
+    "No se pudo quitar la línea.",
+  );
+}
+
+/** Recibir (REC-12). */
+export async function recibirRecepcionAction(
+  businessId: string,
+  id: string,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  return deRecepcion(
+    () => recibirRecepcionDeProveedor(businessId, id),
+    "No se pudo recibir. Intenta de nuevo.",
+  );
+}
+
+export async function anularRecepcionAction(
+  businessId: string,
+  id: string,
+  razon: string,
+): Promise<Resultado<RecepcionDeProveedor>> {
+  if (!razon.trim()) return { ok: false, message: "Escribe por qué se anula." };
+  return deRecepcion(
+    () => anularRecepcionDeProveedor(businessId, id, razon.trim()),
+    "No se pudo anular.",
+  );
+}
+
+// ---------- Configuracion de la recepcion de proveedor (REC-02, REC-03) ----------
+
+export async function sedesDeRecepcionAction(
+  businessId: string,
+): Promise<Resultado<SedeDeRecepcion[]>> {
+  return deRecepcion(() => getSedesDeRecepcion(businessId), "No se pudieron leer las sedes que reciben.");
+}
+
+/** Habilitar o quitar una sede para recibir proveedor con foto de la factura. */
+export async function habilitarSedeDeRecepcionAction(
+  businessId: string,
+  sede: string,
+  sedeName: string,
+  recibe: boolean,
+): Promise<Resultado<SedeDeRecepcion[]>> {
+  const r = await deRecepcion(
+    () => habilitarSedeDeRecepcion(businessId, sede, sedeName, recibe),
+    "No se pudo cambiar la sede.",
+  );
+  if (r.ok) {
+    revalidatePath("/stock");
+    revalidatePath("/abastecimiento");
+  }
+  return r;
+}
+
+/** Crear (sin id) o cambiar un proveedor. */
+export async function guardarProveedorDeRecepcionAction(
+  businessId: string,
+  proveedor: ProveedorParaGuardar,
+  id?: string,
+): Promise<Resultado<ProveedorDeRecepcion>> {
+  const r = await deRecepcion(
+    () => guardarProveedorDeRecepcion(businessId, proveedor, id),
+    "No se pudo guardar el proveedor.",
+  );
+  if (r.ok) revalidatePath("/stock");
+  return r;
 }

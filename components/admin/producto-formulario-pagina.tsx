@@ -21,6 +21,7 @@ import { GaleriaDeFotos } from "@/components/ui/galeria-de-fotos";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { SelectNative } from "@/components/ui/select-native";
 import { AtributosEditor } from "@/components/admin/ficha-de-producto";
+import { FichaTecnicaDelProducto } from "@/components/admin/ficha-tecnica-del-producto";
 import {
   PRODUCT_UNIT_LABEL,
   type DisponibilidadDePromociones,
@@ -84,6 +85,8 @@ export function ProductoFormularioPagina({
   );
 
   const [, startTransition] = useTransition();
+  // Mientras se lee el archivo de la ficha tecnica no se guarda: el texto llega al final.
+  const [leyendoFicha, setLeyendoFicha] = useState(false);
   // El formulario tal como se intento guardar, mientras se decide que pasa con
   // la promocion de este producto (F5). Mientras tanto el formulario sigue
   // montado detras: nada de lo escrito se pierde.
@@ -147,7 +150,7 @@ export function ProductoFormularioPagina({
                 Descartar
               </AdminButton>
             </Link>
-            <AdminButton type="submit" form="producto-form" loading={guardando}>
+            <AdminButton type="submit" form="producto-form" loading={guardando} disabled={leyendoFicha}>
               {modo === "crear" ? "Agregar" : "Guardar"}
             </AdminButton>
           </>
@@ -214,6 +217,13 @@ export function ProductoFormularioPagina({
                     defaultValue={producto?.usageInstructions ?? ""}
                   />
                 </Field>
+
+                <FichaTecnicaDelProducto
+                  businessId={businessId}
+                  producto={producto}
+                  error={state.fieldErrors?.technicalSheet}
+                  onLeyendo={setLeyendoFicha}
+                />
               </AdminFieldGroup>
             </AdminSection>
 
@@ -400,19 +410,7 @@ export function ProductoFormularioPagina({
                 htmlFor="category"
                 hint="Una sola por producto. Si tienes subcategorias (Base bajo Maquillaje), elige la hoja."
               >
-                <Input
-                  id="category"
-                  name="category"
-                  list="categorias-del-catalogo"
-                  placeholder="Base, Contorno, Shampoo..."
-                  defaultValue={producto?.category ?? ""}
-                  className="admin-control h-10"
-                />
-                <datalist id="categorias-del-catalogo">
-                  {categorias.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
+                <CategoriaDelProducto inicial={producto?.category ?? ""} categorias={categorias} />
                 <p className="mt-1 text-xs text-muted-foreground">
                   <Link href="/admin/categorias" className="underline underline-offset-2 hover:text-foreground">
                     Gestionar arbol de categorias
@@ -474,5 +472,67 @@ export function ProductoFormularioPagina({
         </div>
       </form>
     </AdminScroll>
+  );
+}
+
+const OTRA_CATEGORIA = "__otra__";
+
+/**
+ * La categoria del producto: se elige de una lista con TODAS las del catalogo, o se escribe una nueva. Antes era un
+ * texto con sugerencias (datalist) y el navegador solo sugeria las que se parecian a lo ya escrito: con "Neveras" en
+ * el campo, la flecha solo ofrecia "Neveras" y no se podia cambiar sin borrar el texto (Punto Hogar, 20 dic 2026).
+ */
+function CategoriaDelProducto({ inicial, categorias }: { inicial: string; categorias: string[] }) {
+  const opciones = Array.from(new Set([...categorias, inicial].map((c) => c.trim()).filter(Boolean))).sort((a, b) =>
+    a.localeCompare(b, "es", { sensitivity: "base" }),
+  );
+  const [categoria, setCategoria] = useState(inicial.trim());
+  const [escribiendo, setEscribiendo] = useState(opciones.length === 0);
+  const [nueva, setNueva] = useState("");
+
+  if (escribiendo) {
+    return (
+      <div className="flex gap-2">
+        <Input
+          id="category"
+          name="category"
+          placeholder="Nombre de la categoria nueva"
+          value={nueva}
+          onChange={(e) => setNueva(e.target.value)}
+          autoFocus={opciones.length > 0}
+          className="admin-control h-10"
+        />
+        {opciones.length > 0 && (
+          <AdminButton type="button" variant="secondary" className="shrink-0" onClick={() => setEscribiendo(false)}>
+            Elegir de la lista
+          </AdminButton>
+        )}
+      </div>
+    );
+  }
+  return (
+    <>
+      <input type="hidden" name="category" value={categoria} />
+      <SelectNative
+        id="category"
+        value={categoria}
+        onChange={(e) => {
+          if (e.target.value === OTRA_CATEGORIA) {
+            setNueva("");
+            setEscribiendo(true);
+          } else {
+            setCategoria(e.target.value);
+          }
+        }}
+      >
+        <option value="">Sin categoria</option>
+        {opciones.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+        <option value={OTRA_CATEGORIA}>+ Otra categoria...</option>
+      </SelectNative>
+    </>
   );
 }

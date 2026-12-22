@@ -932,6 +932,30 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "Ajustes de abastecimiento",
     frase: (r) => r.prefijo ?? "cambio los ajustes de abastecimiento",
   },
+  SUPPLY_SUPPLIER_SAVED: {
+    etiqueta: "Proveedor de abastecimiento",
+    frase: (r) => r.prefijo ?? "creo o cambio un proveedor",
+  },
+  SUPPLY_RECEPTION_CREATED: {
+    etiqueta: "Factura de proveedor subida",
+    frase: (r) => r.prefijo ?? "subio la factura de un proveedor",
+  },
+  SUPPLY_RECEPTION_CORRECTED: {
+    etiqueta: "Recepción de proveedor corregida",
+    frase: (r) => r.prefijo ?? "corrigio lo leido de la factura de un proveedor",
+  },
+  SUPPLY_RECEPTION_RECEIVED: {
+    etiqueta: "Proveedor recibido",
+    frase: (r) => r.prefijo ?? "recibio la factura de un proveedor",
+  },
+  SUPPLY_RECEPTION_VOIDED: {
+    etiqueta: "Recepción de proveedor anulada",
+    frase: (r) => r.prefijo ?? "anulo una recepcion de proveedor",
+  },
+  SUPPLY_RECEPTION_REGISTERED: {
+    etiqueta: "Compra a proveedor registrada en el POS",
+    frase: (r) => r.prefijo ?? "registro en el POS la compra a un proveedor",
+  },
   // El campo ya nombra que cambio: "marca Kaba" o "prioridad de SKU-1 Labial".
   BRAND_PRIORITY_CHANGED: {
     etiqueta: "Prioridad de marca",

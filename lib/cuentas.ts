@@ -41,6 +41,7 @@ export const CHANNEL_LOGO: Record<InboxCanal, string> = {
   telegram: "/logos/channels/telegram.svg",
   facebook: "/logos/channels/facebook.svg",
   messenger: "/logos/channels/messenger.svg",
+  prueba: "/logos/channels/prueba.svg",
 };
 
 export const INBOX_CANALES: { value: InboxCanal; label: string }[] = [
@@ -50,10 +51,12 @@ export const INBOX_CANALES: { value: InboxCanal; label: string }[] = [
   { value: "telegram", label: "Telegram" },
   { value: "facebook", label: "Facebook" },
   { value: "messenger", label: "Facebook" },
+  { value: "prueba", label: "Prueba" },
 ];
 
 /**
- * Filtros de canal en la bandeja. El correo no esta: es un complemento.
+ * Filtros de canal en la bandeja. El correo no esta: es un complemento. El
+ * chat de prueba tampoco: tiene su propia entrada en el menu ("Pruebas").
  */
 export const INBOX_FILTROS: { value: InboxCanal; label: string }[] = [
   { value: "whatsapp", label: "WhatsApp" },

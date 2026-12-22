@@ -16,6 +16,7 @@ import {
   getPendientesConciliacionLucia,
   getResumenIdentificacionLucia,
   getSombraIdentificacionLucia,
+  getInformeDeStockLucia,
   getStockDesdeLucia,
   getStockRechazadoConciliacionLucia,
   getUnionesConciliacionLucia,
@@ -36,6 +37,7 @@ import { HistorialDeConciliacionLucia } from "@/components/productos/lucia/histo
 import { IdentificacionEnLucia } from "@/components/productos/lucia/identificacion-en-lucia";
 import { KitsDesdeLucia } from "@/components/productos/lucia/kits-desde-lucia";
 import { PanelDeVariantes } from "@/components/productos/lucia/panel-de-variantes";
+import { InformeDeStockLucia } from "@/components/productos/lucia/informe-de-stock-lucia";
 import { StockDesdeLucia } from "@/components/productos/lucia/stock-desde-lucia";
 import { VistasDeLucia, type VistaDeLucia } from "@/components/productos/lucia/vistas-de-lucia";
 
@@ -161,11 +163,14 @@ async function Sincronizacion({ businessId, conStock }: { businessId: string; co
   ]).catch((e) => mensaje(e, "No se pudo cargar la sincronizacion con Lucia."));
   // El stock que manda Lucia es carga de inventario: IMPORT_INVENTARIO (V247).
   const stockLucia = conStock ? await opcional(() => getStockDesdeLucia(businessId)) : null;
+  // El ultimo cruce con Lucia, si el servidor lo tiene: asi no se pierde al recargar la pagina.
+  const informeDeStock = stockLucia ? await opcional(() => getInformeDeStockLucia(businessId)) : null;
   return (
     <>
       {stockLucia ? (
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
           <StockDesdeLucia businessId={businessId} inicial={stockLucia} />
+          <InformeDeStockLucia businessId={businessId} inicial={informeDeStock} />
         </div>
       ) : null}
       {typeof datos === "string" ? (

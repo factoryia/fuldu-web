@@ -20,6 +20,9 @@ import {
   setProductCollections,
   setProductImages,
   uploadProductImage,
+  uploadTechnicalSheetFile,
+  deleteTechnicalSheetFile,
+  readTechnicalSheet,
 } from "@/lib/api";
 import {
   descripcionParaGuardar,
@@ -49,6 +52,9 @@ const RUTAS = ["/productos", "/admin/productos"];
 
 /** El tope del modo de uso, el mismo que el backend (Product.MAX_MODO_DE_USO, V224). */
 const MAX_MODO_DE_USO = 2000;
+
+/** El tope de la ficha tecnica, el mismo que el backend (Product.MAX_FICHA_TECNICA, V342). */
+const MAX_FICHA_TECNICA = 5000;
 
 function revalidarProductos() {
   for (const r of RUTAS) revalidatePath(r);
@@ -222,6 +228,16 @@ function cuerpoDelFormulario(
     };
   }
 
+  // Igual que el modo de uso.
+  const fichaTecnica = String(formData.get("technicalSheet") ?? "").replace(/\r\n?/g, "\n").trim();
+  if (fichaTecnica.length > MAX_FICHA_TECNICA) {
+    return {
+      fieldErrors: {
+        technicalSheet: `La ficha técnica es muy larga: maximo ${MAX_FICHA_TECNICA} caracteres contando el formato`,
+      },
+    };
+  }
+
   const decision = decisionDePromocion(formData);
   if (decision === "invalido") {
     return { fieldErrors: { promotion: "Revisa la promocion: no se pudo leer" } };
@@ -242,6 +258,7 @@ function cuerpoDelFormulario(
     weightGrams: peso,
     // Siempre se manda: vacio lo quita (null en el backend es "no tocar").
     usageInstructions: modoDeUso,
+    technicalSheet: fichaTecnica,
     ...decision,
     ...(conCosto ? { unitCostCents: costo, unitCostProvided: true } : {}),
     // Informado aunque sea null: la ficha se abrio sin control. Asi, si
@@ -274,6 +291,11 @@ export async function guardarProductoAction(
     return { error: "No se pudo guardar. Intenta de nuevo." };
   }
 
+  // El archivo de la ficha tecnica, despues de guardar por lo mismo que las
+  // fotos. Si falla se sigue con lo demas y se avisa al final.
+  const avisoDeLaFicha = await guardarArchivoDeFicha(businessId, guardado.id, formData);
+  const conLaFicha = (aviso: string) => (avisoDeLaFicha ? `${aviso} ${avisoDeLaFicha}` : aviso);
+
   // La foto va DESPUES de guardar: al crear todavia no hay id al que pegarla.
   // Si falla, el producto YA quedo: devolver un error a secas hacia que el
   // reintento creara otro igual. Se avisa y se manda a editarlo, donde
@@ -292,7 +314,7 @@ export async function guardarProductoAction(
       return {
         guardadoAt: Date.now(),
         productoId: guardado.id,
-        aviso: `El producto se guardo, pero las fotos no del todo: ${e instanceof BackendError ? e.message : "no se pudieron subir."}`,
+        aviso: conLaFicha(`El producto se guardo, pero las fotos no del todo: ${e instanceof BackendError ? e.message : "no se pudieron subir."}`),
       };
     }
   } else {
@@ -305,7 +327,7 @@ export async function guardarProductoAction(
         return {
           guardadoAt: Date.now(),
           productoId: guardado.id,
-          aviso: `El producto se guardo, pero la foto no: ${e instanceof BackendError ? e.message : "no se pudo subir."}`,
+          aviso: conLaFicha(`El producto se guardo, pero la foto no: ${e instanceof BackendError ? e.message : "no se pudo subir."}`),
         };
       }
     }
@@ -328,13 +350,57 @@ export async function guardarProductoAction(
       return {
         guardadoAt: Date.now(),
         productoId: guardado.id,
-        aviso: `El producto se guardo, pero sus colecciones no: ${e instanceof BackendError ? e.message : "intenta de nuevo."}`,
+        aviso: conLaFicha(`El producto se guardo, pero sus colecciones no: ${e instanceof BackendError ? e.message : "intenta de nuevo."}`),
       };
     }
   }
 
   revalidarProductos();
+  if (avisoDeLaFicha) return { guardadoAt: Date.now(), productoId: guardado.id, aviso: avisoDeLaFicha };
   return { guardadoAt: Date.now(), resultado: resultadoDe(guardado) };
+}
+
+/** Sube el archivo nuevo de la ficha tecnica, o quita el que habia. El aviso si no se pudo. */
+async function guardarArchivoDeFicha(
+  businessId: string,
+  productId: string,
+  formData: FormData,
+): Promise<string | null> {
+  const archivo = formData.get("technicalSheetFile");
+  try {
+    if (archivo instanceof File && archivo.size > 0) {
+      await uploadTechnicalSheetFile(businessId, productId, archivo);
+    } else if (formData.get("technicalSheetFileRemoved") === "1") {
+      await deleteTechnicalSheetFile(businessId, productId);
+    }
+    return null;
+  } catch (e) {
+    return `El producto se guardo, pero el archivo de la ficha técnica no: ${e instanceof BackendError ? e.message : "intenta de nuevo."}`;
+  }
+}
+
+/**
+ * Lee la ficha tecnica de un archivo y devuelve el texto que se propone para el
+ * campo. No guarda nada: el negocio lo revisa y guarda el producto.
+ */
+export async function leerFichaTecnicaAction(
+  businessId: string,
+  formData: FormData,
+): Promise<{ texto: string | null; aviso: string | null; error?: string }> {
+  const archivo = formData.get("file");
+  if (!(archivo instanceof File) || archivo.size === 0) {
+    return { texto: null, aviso: null, error: "El archivo está vacío." };
+  }
+  try {
+    const leida = await readTechnicalSheet(businessId, archivo, String(formData.get("product") ?? "").trim());
+    return { texto: descripcionParaGuardar(leida.text), aviso: leida.notice };
+  } catch (e) {
+    return {
+      texto: null,
+      aviso: null,
+      error: e instanceof BackendError ? e.message : "No se pudo leer el archivo. Intenta de nuevo.",
+    };
+  }
 }
 
 export type Simulacion =

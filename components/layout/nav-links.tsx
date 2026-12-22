@@ -23,6 +23,7 @@ import {
   Cpu,
   FileLock2,
   FileText,
+  FlaskConical,
   GraduationCap,
   Images,
   KeyRound,
@@ -55,7 +56,7 @@ import { TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pan
 import { cn } from "@/lib/utils";
 import { CHANNEL_LOGO, INBOX_FILTROS, type InboxCanal } from "@/lib/cuentas";
 import { hasModule, type ProductModule } from "@/lib/modulos";
-import { ARCHIVADAS, estadoDe, inboxListHref } from "@/lib/inbox-nav";
+import { ARCHIVADAS, enPruebas, estadoDe, inboxListHref, PRUEBAS } from "@/lib/inbox-nav";
 import { SUPERADMIN_NAV, seccionActiva } from "@/lib/superadmin/nav";
 import type { Role } from "@/types";
 import { BrandMark } from "./brand-mark";
@@ -189,6 +190,7 @@ export function NavLinks({
   const filtro = params.get("filtro");
   const canal = params.get("canal");
   const verArchivadas = estadoDe(params) === "archivadas";
+  const verPruebas = enPruebas(params);
   // El mismo enlace que en el menu de escritorio: cambia el estado y respeta
   // la etiqueta y el canal desde los que se pulsa.
   const archivadasHref = inboxListHref({
@@ -438,7 +440,7 @@ export function NavLinks({
                     href={p.href}
                     label={p.label}
                     icon={p.icon}
-                    current={enInbox && !verArchivadas && !canal}
+                    current={enInbox && !verArchivadas && !canal && !verPruebas}
                     badge={sinLeer}
                     onNavigate={onNavigate}
                   />
@@ -473,6 +475,16 @@ export function NavLinks({
                     onNavigate={onNavigate}
                   />
                 </div>
+              )}
+              {/* Los chats de prueba del agente, aparte de los de clientes. */}
+              {puede("PUT_AGENTES") && (
+                <Fila
+                  href={inboxListHref({ pruebas: PRUEBAS })}
+                  label="Pruebas"
+                  icon={FlaskConical}
+                  current={enInbox && verPruebas}
+                  onNavigate={onNavigate}
+                />
               )}
             </div>
           );

@@ -1,5 +1,18 @@
 import {
+  agregarLineaDeRecepcionAction,
+  anularRecepcionAction,
   consolidadoAction,
+  corregirLineaDeRecepcionAction,
+  guardarFacturaDeRecepcionAction,
+  insumosDeRecepcionAction,
+  proveedoresDeRecepcionAction,
+  quitarLineaDeRecepcionAction,
+  recepcionesRecientesAction,
+  recibirRecepcionAction,
+  registrarRecepcionEnElPosAction,
+  soporteDeRecepcionAction,
+  subirFacturaDeRecepcionAction,
+  verRecepcionAction,
   decidirPedidoAction,
   despacharPedidoAction,
   enviarPedidoAction,
@@ -16,7 +29,12 @@ import type { AjusteDeLinea, PedidoParaEnviar } from "@/lib/api";
 import type {
   ConsolidadoDelPedido,
   DocumentoDelTraslado,
+  FacturaDeRecepcion,
+  InsumoDeRecepcion,
+  LineaParaRecepcion,
   MetodoDelSugerido,
+  ProveedorDeRecepcion,
+  RecepcionDeProveedor,
   PasoDelTraslado,
   PedidoDeAbastecimiento,
   PedidoSugerido,
@@ -124,4 +142,70 @@ export const ACCIONES_DE_TRASLADO: AccionesDeTraslado = {
     return subirDocumentoDelTrasladoAction(businessId, pedidoId, tipo, formulario);
   },
   enviarTraslado: (businessId, pedidoId) => enviarTrasladoAction(businessId, pedidoId),
+};
+
+/** Lo que la sede le pide al servidor para recibir proveedor (spec recepcion-de-proveedor.md). */
+export interface AccionesDeRecepcion {
+  proveedores(businessId: string): Promise<Resultado<ProveedorDeRecepcion[]>>;
+  insumos(businessId: string): Promise<Resultado<InsumoDeRecepcion[]>>;
+  recientes(businessId: string, sede: string): Promise<Resultado<RecepcionDeProveedor[]>>;
+  /** Sube la foto o el PDF; el servidor la lee y puede tardar hasta un minuto. */
+  subirFactura(businessId: string, sede: string, archivo: File): Promise<Resultado<RecepcionDeProveedor>>;
+  ver(businessId: string, id: string): Promise<Resultado<RecepcionDeProveedor>>;
+  guardarFactura(
+    businessId: string,
+    id: string,
+    factura: FacturaDeRecepcion,
+  ): Promise<Resultado<RecepcionDeProveedor>>;
+  agregarLinea(
+    businessId: string,
+    id: string,
+    linea: LineaParaRecepcion,
+  ): Promise<Resultado<RecepcionDeProveedor>>;
+  corregirLinea(
+    businessId: string,
+    id: string,
+    lineaId: string,
+    linea: LineaParaRecepcion,
+  ): Promise<Resultado<RecepcionDeProveedor>>;
+  quitarLinea(businessId: string, id: string, lineaId: string): Promise<Resultado<RecepcionDeProveedor>>;
+  recibir(businessId: string, id: string): Promise<Resultado<RecepcionDeProveedor>>;
+  anular(businessId: string, id: string, razon: string): Promise<Resultado<RecepcionDeProveedor>>;
+  /** REC-14: el numero de la entrada del POS con la foto del desprendible. */
+  registrarEnElPos(
+    businessId: string,
+    id: string,
+    numero: string,
+    desprendible: File,
+  ): Promise<Resultado<RecepcionDeProveedor>>;
+  /** REC-15: un enlace temporal al PDF de soporte. */
+  soporte(businessId: string, id: string): Promise<Resultado<{ url: string }>>;
+}
+
+export const ACCIONES_DE_RECEPCION: AccionesDeRecepcion = {
+  // En funciones, como las del traslado: una prueba que simula las acciones de servidor no tiene que nombrar estas.
+  proveedores: (businessId) => proveedoresDeRecepcionAction(businessId),
+  insumos: (businessId) => insumosDeRecepcionAction(businessId),
+  recientes: (businessId, sede) => recepcionesRecientesAction(businessId, sede),
+  subirFactura: (businessId, sede, archivo) => {
+    const formulario = new FormData();
+    formulario.append("sede", sede);
+    formulario.append("file", archivo);
+    return subirFacturaDeRecepcionAction(businessId, formulario);
+  },
+  ver: (businessId, id) => verRecepcionAction(businessId, id),
+  guardarFactura: (businessId, id, factura) => guardarFacturaDeRecepcionAction(businessId, id, factura),
+  agregarLinea: (businessId, id, linea) => agregarLineaDeRecepcionAction(businessId, id, linea),
+  corregirLinea: (businessId, id, lineaId, linea) =>
+    corregirLineaDeRecepcionAction(businessId, id, lineaId, linea),
+  quitarLinea: (businessId, id, lineaId) => quitarLineaDeRecepcionAction(businessId, id, lineaId),
+  recibir: (businessId, id) => recibirRecepcionAction(businessId, id),
+  anular: (businessId, id, razon) => anularRecepcionAction(businessId, id, razon),
+  registrarEnElPos: (businessId, id, numero, desprendible) => {
+    const formulario = new FormData();
+    formulario.append("posNumber", numero);
+    formulario.append("file", desprendible);
+    return registrarRecepcionEnElPosAction(businessId, id, formulario);
+  },
+  soporte: (businessId, id) => soporteDeRecepcionAction(businessId, id),
 };

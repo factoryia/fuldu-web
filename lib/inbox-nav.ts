@@ -25,7 +25,7 @@
  */
 
 /** Lo que define la lista. El resto de la URL no describe de donde se viene. */
-const CONTEXTO = ["estado", "filtro", "canal", "numero", "q"] as const;
+const CONTEXTO = ["estado", "filtro", "canal", "numero", "q", "pruebas"] as const;
 
 /** Cada uno de los parametros que definen la lista. */
 export type ClaveDeContexto = (typeof CONTEXTO)[number];
@@ -46,6 +46,20 @@ export type InboxEstado = "abiertas" | "archivadas";
 
 /** El valor con el que Archivados viaja en `?estado=`. */
 export const ARCHIVADAS = "archivadas";
+
+/** El valor con el que la lista de chats de prueba viaja en `?pruebas=`. */
+export const PRUEBAS = "1";
+
+/**
+ * Si se estan mirando los chats de prueba y no los de los clientes.
+ *
+ * Es otra lista, no un filtro de la bandeja: los hilos de prueba no salen en
+ * ninguna otra. Que la persona pueda verla lo decide su permiso
+ * (PUT_AGENTES), no la URL.
+ */
+export function enPruebas(params: InboxParams | undefined): boolean {
+  return params !== undefined && leer(params, "pruebas") === PRUEBAS;
+}
 
 function leer(params: InboxParams, clave: string): string | undefined {
   if (typeof (params as { get?: unknown }).get === "function") {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { cookieDeApp, estadoDeApp, vueltaALaApp } from "@/lib/entrada-de-la-app";
 import { RETO_COOKIE, esProveedor, origenDe, redirectUri } from "@/lib/oauth";
 import { createSession } from "@/lib/session";
 import type { LoginResponse } from "@/types";
@@ -54,8 +55,19 @@ async function manejar(
   // redireccion construida sobre ella manda el navegador a una direccion que
   // no existe fuera de Docker: la pantalla se queda en un error de red y no
   // hay ni rastro de por que.
-  const volver = (motivo: string) =>
-    NextResponse.redirect(`${origenDe(req)}/login?error=${motivo}`);
+  const app = esProveedor(provider) ? estadoDeApp(cookie(req, cookieDeApp(provider))) : null;
+
+  // 303 para la app: Apple vuelve por POST y la siguiente debe ser un GET.
+  const aLaApp = (datos: Record<string, string>) => {
+    const res = NextResponse.redirect(vueltaALaApp(origenDe(req), { ...datos, estado: app! }), 303);
+    res.cookies.delete(cookieDeApp(provider));
+    res.cookies.delete(`oauth_state_${provider}`);
+    return res;
+  };
+
+  const volver = (motivo: string) => app
+    ? aLaApp({ error: motivo })
+    : NextResponse.redirect(`${origenDe(req)}/login?error=${motivo}`);
 
   if (!esProveedor(provider)) return volver("proveedor");
 
@@ -66,6 +78,9 @@ async function manejar(
 
   const esperado = cookie(req, `oauth_state_${provider}`);
   if (!esperado || !state || esperado !== state) return volver("state");
+
+  // La app canjea el codigo ella misma: aqui no se abre sesion en el navegador.
+  if (app) return aLaApp({ proveedor: provider, code, redirectUri: redirectUri(provider, origenDe(req)) });
 
   let respuesta: Response;
   try {

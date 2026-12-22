@@ -16,6 +16,7 @@ import type { PackPermissions, Role } from "@/types";
  */
 export const PERMISSIONS = [
   "GET_CHATS", "POST_CHATS", "PUT_CHATS", "DELETE_CHATS", "IMPORT_CHATS",
+  "VIEW_EQUIPO_CHATS",
   "GET_ETIQUETAS", "POST_ETIQUETAS", "PUT_ETIQUETAS", "DELETE_ETIQUETAS",
   "GET_RESPUESTAS_RAPIDAS", "POST_RESPUESTAS_RAPIDAS", "PUT_RESPUESTAS_RAPIDAS", "DELETE_RESPUESTAS_RAPIDAS",
   "GET_SEGUIMIENTO", "POST_SEGUIMIENTO", "DELETE_SEGUIMIENTO",
@@ -206,6 +207,7 @@ export const SECCION_LABEL: Record<string, string> = {
 /** Las especiales: su seccion y como se leen. */
 export const ESPECIAL: Record<string, { seccion: string; label: string }> = {
   IMPORT_CHATS: { seccion: "CHATS", label: "Importar conversaciones de Meta" },
+  VIEW_EQUIPO_CHATS: { seccion: "CHATS", label: "Ver los chats del equipo con el asistente" },
   STATUS_RESERVAS: { seccion: "RESERVAS", label: "Cambiar estado, mesa y asistencia" },
   IMPORT_RESERVAS: { seccion: "RESERVAS", label: "Importar del formulario" },
   RESEND_PQRS: { seccion: "PQRS", label: "Reenviar el aviso al area" },

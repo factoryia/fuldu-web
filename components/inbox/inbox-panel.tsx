@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { Archive, ChevronLeft, Inbox } from "lucide-react";
+import { Archive, ChevronLeft, FlaskConical, Inbox } from "lucide-react";
 
 import { ConversationRow } from "./conversation-row";
 import { InboxFilters, matchesFilter, resolverFiltro, valorDeFiltro } from "./inbox-filters";
@@ -13,7 +13,7 @@ import { INBOX_LEIDO, anotarLeida, leidasEnEstaPestana } from "./mark-read";
 import { comoSeLee, NumberFilter, type NumeroDelNegocio } from "./number-filter";
 import { useInboxPage, type CargarPagina } from "./use-inbox-page";
 import { conversationCanal, INBOX_CANALES, mismoCanal, type InboxCanal } from "@/lib/cuentas";
-import { ARCHIVADAS, estadoDe, inboxHref, inboxListHref } from "@/lib/inbox-nav";
+import { ARCHIVADAS, enPruebas, estadoDe, inboxHref, inboxListHref } from "@/lib/inbox-nav";
 import { agenteContestaEnElChat, SIN_AGENTES, type AgentesDeLaBandeja } from "@/lib/inbox-agente";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -86,6 +86,7 @@ export function InboxPanel({
   correoConectado = false,
   numeros = [],
   etiquetas = [],
+  puedeVerPruebas = false,
 }: {
   conversations: Conversation[];
   hasMore?: boolean;
@@ -112,8 +113,15 @@ export function InboxPanel({
    * etiqueta de otra empresa no encuentra nada aqui y ni se pide al servidor.
    */
   etiquetas?: Tag[];
+  /** Si la persona puede probar el agente (PUT_AGENTES) y ver esos chats. */
+  puedeVerPruebas?: boolean;
 }) {
   const params = useSearchParams();
+
+  // Los chats de prueba son otra lista, sin numero, sin canal y con las
+  // abiertas y las archivadas juntas: se mira que contesto el agente, no que
+  // falta por atender. Sin el permiso, `?pruebas=` no hace nada.
+  const pruebas = puedeVerPruebas && enPruebas(params);
 
   // Lo que pide la URL, resuelto contra las etiquetas de ESTE negocio. Todo lo
   // que no se reconozca -un valor inventado, uno de los filtros que se
@@ -124,14 +132,14 @@ export function InboxPanel({
   // El otro eje: si se mira la bandeja o los archivados. Es independiente de
   // la etiqueta -son dos preguntas distintas- y por eso vive en su propio
   // parametro; cruzarlos es cosa de matchesFilter.
-  const estado = estadoDe(params);
+  const estado = pruebas ? "abiertas" : estadoDe(params);
   const archivadas = estado === "archivadas";
 
   const q = params.get("q") ?? "";
   const termino = q.trim().toLowerCase();
   const digitos = digitosDeTelefono(q.trim());
   const canalParam = params.get("canal");
-  const canal = INBOX_CANALES.some((c) => c.value === canalParam)
+  const canal = !pruebas && INBOX_CANALES.some((c) => c.value === canalParam)
     ? (canalParam as InboxCanal)
     : undefined;
   const canalLabel = canal ? INBOX_CANALES.find((c) => c.value === canal)?.label : undefined;
@@ -140,7 +148,7 @@ export function InboxPanel({
   // un enlace guardado apuntaria a un canal que ya no esta y la lista saldria
   // vacia sin explicar por que. Sin numero valido se ven todos.
   const numeroParam = params.get("numero");
-  const numero = numeros.some((n) => n.id === numeroParam) ? numeroParam! : undefined;
+  const numero = !pruebas && numeros.some((n) => n.id === numeroParam) ? numeroParam! : undefined;
   const numeroLabel = numero ? comoSeLee(numeros.find((n) => n.id === numero)!.label) : undefined;
 
   // La bandeja del negocio tal como la trajo el servidor en ESTA respuesta.
@@ -154,7 +162,15 @@ export function InboxPanel({
     (opts) => loadInboxPageAction(businessId, opts),
     [businessId],
   );
-  const bandeja = useInboxPage({ businessId, numero, etiqueta, estado, inicial, cargar });
+  const bandeja = useInboxPage({
+    businessId,
+    numero,
+    etiqueta,
+    estado: pruebas ? undefined : estado,
+    pruebas,
+    inicial,
+    cargar,
+  });
 
   /*
     Lo que se marco como leido en esta pestana, con la hora en que se marco.
@@ -207,7 +223,9 @@ export function InboxPanel({
 
   const enPantalla = hilos
     .filter((c) => !soloNoLeidos || noLeido(c) || rutaActual === `/inbox/${c.id}`)
-    .filter((c) => matchesFilter(c, activo, estado))
+    .filter((c) =>
+      matchesFilter(c, activo, pruebas && c.status === "RESOLVED" ? "archivadas" : estado),
+    )
     .filter((c) => !canal || mismoCanal(conversationCanal(c), canal))
     .filter(
       (c) =>
@@ -236,10 +254,15 @@ export function InboxPanel({
     mientras el servidor contesta, y lo del servidor trae lo que no estaba
     cargado. Sin duplicados, y en el orden en que ya venian.
   */
-  const [delServidor, setDelServidor] = useState<Conversation[]>([]);
+  const [hallados, setHallados] = useState<{ pruebas: boolean; items: Conversation[] }>({
+    pruebas,
+    items: [],
+  });
+  // Lo hallado entre los clientes no se pinta entre las pruebas, ni al reves.
+  const delServidor = hallados.pruebas === pruebas ? hallados.items : [];
   useEffect(() => {
     if (termino.length < 3) {
-      setDelServidor([]);
+      setHallados({ pruebas, items: [] });
       return;
     }
     let vigente = true;
@@ -247,14 +270,14 @@ export function InboxPanel({
     // respiro corto para no disparar dos veces si Enter y el debounce llegan
     // casi juntos. Cada busqueda puede recorrer mensajes del negocio.
     const t = setTimeout(async () => {
-      const r = await buscarEnLaBandejaAction(businessId, termino);
-      if (vigente && r.ok) setDelServidor(r.items);
+      const r = await buscarEnLaBandejaAction(businessId, termino, pruebas);
+      if (vigente && r.ok) setHallados({ pruebas, items: r.items });
     }, 200);
     return () => {
       vigente = false;
       clearTimeout(t);
     };
-  }, [businessId, termino]);
+  }, [businessId, termino, pruebas]);
 
   // Sin useMemo, a proposito. Estuvo memorizado por los ids de los hilos, y
   // un hilo que pasaba a leido conservaba su id: la lista seguia pintando la
@@ -276,7 +299,7 @@ export function InboxPanel({
   // Al cambiar de lista -filtro, canal, numero o busqueda- la seleccion se
   // vacia en el mismo render, antes de pintar: lo seleccionado era de la
   // lista anterior, y arrastrarlo un render mas es marcar hilos que no se ven.
-  const lista = `${estado}|${valorDeFiltro(activo)}|${canal ?? ""}|${numero ?? ""}|${q}`;
+  const lista = `${estado}|${valorDeFiltro(activo)}|${canal ?? ""}|${numero ?? ""}|${q}|${pruebas}`;
   const [listaAnterior, setListaAnterior] = useState(lista);
   if (listaAnterior !== lista) {
     setListaAnterior(lista);
@@ -428,17 +451,20 @@ export function InboxPanel({
           query={q || undefined}
           canal={canal}
           numero={numero}
+          pruebas={pruebas}
         />
 
         {/* Solo cuando hay mas de un numero: el propio componente lo decide. */}
-        <NumberFilter
-          numeros={numeros}
-          activo={numero}
-          estado={estado}
-          filtro={valorDeFiltro(activo)}
-          query={q || undefined}
-          canal={canal}
-        />
+        {!pruebas && (
+          <NumberFilter
+            numeros={numeros}
+            activo={numero}
+            estado={estado}
+            filtro={valorDeFiltro(activo)}
+            query={q || undefined}
+            canal={canal}
+          />
+        )}
       </div>
 
       {/* Archivados: la primera fila de la lista, y su salida cuando se esta dentro. */}
@@ -487,12 +513,20 @@ export function InboxPanel({
           // La pagina de esta lista aun no llego. No se pinta la anterior
           // mientras tanto: mejor un hueco que una lista que no es.
           <p className="py-10 text-center text-sm text-muted-foreground" aria-busy="true">
-            {numeroLabel
+            {pruebas
+              ? "Cargando los chats de prueba..."
+              : numeroLabel
               ? `Cargando los mensajes del ${numeroLabel}...`
               : activo.tipo === "etiqueta"
                 ? `Cargando las conversaciones de ${activo.nombre}...`
                 : "Cargando los mensajes..."}
           </p>
+        ) : visibles.length === 0 && pruebas && !termino ? (
+          <EmptyState
+            icon={FlaskConical}
+            title={activo.tipo === "etiqueta" ? `Sin pruebas con ${activo.nombre}` : "Sin chats de prueba"}
+            description="Aqui quedan las conversaciones que hagas en Agentes, Chat de prueba. No avisan al equipo ni cuentan en los indicadores."
+          />
         ) : visibles.length === 0 ? (
           <EmptyState
             icon={Inbox}

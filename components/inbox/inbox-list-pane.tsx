@@ -140,6 +140,7 @@ export async function InboxListPane({
         correoConectado={correoConectado}
         numeros={numeros}
         etiquetas={filtros}
+        puedeVerPruebas={can(access, "PUT_AGENTES")}
       />
 
       {/* Al pie, la puerta a los canales y las plantillas, como en la app. */}

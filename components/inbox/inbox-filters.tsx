@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { ScrollRow } from "@/components/ui/scroll-row";
-import { inboxListHref, type InboxEstado } from "@/lib/inbox-nav";
+import { inboxListHref, PRUEBAS, type InboxEstado } from "@/lib/inbox-nav";
 import { cn } from "@/lib/utils";
 import type { Conversation, Tag } from "@/types";
 
@@ -146,6 +146,7 @@ export function InboxFilters({
   canal,
   numero,
   noLeidos,
+  pruebas = false,
 }: {
   active: InboxFilter;
   /** Bandeja o archivados. Los enlaces de la barra no lo cambian. */
@@ -160,6 +161,8 @@ export function InboxFilters({
   numero?: string;
   /** El filtro "No leídos": vive en la pantalla porque el servidor no lo tiene. */
   noLeidos?: { activo: boolean; cuantos: number; cambiar: (activo: boolean) => void };
+  /** Se miran los chats de prueba: los enlaces siguen dentro de esa lista. */
+  pruebas?: boolean;
 }) {
   const opciones: { filtro: InboxFilter; label: string; color?: string }[] = [
     { filtro: TODAS, label: "Todos" },
@@ -184,6 +187,7 @@ export function InboxFilters({
           canal,
           numero,
           q: query,
+          pruebas: pruebas ? PRUEBAS : undefined,
         });
 
         const seleccionado = valor === valorDeFiltro(active) && !noLeidos?.activo;

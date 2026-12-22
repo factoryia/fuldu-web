@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowLeft, Bot } from "lucide-react";
+import { Bot } from "lucide-react";
 
 import { getBusiness, getSelectableAgentTools, listAgentActions } from "@/lib/api";
 import { getAccess, requirePage } from "@/lib/access";
@@ -8,6 +7,7 @@ import { getUser } from "@/lib/session";
 import { withValidSession } from "@/lib/session-guard";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NuevoAgente } from "@/components/agentes/nuevo-agente";
 import { PLANTILLAS_DE_AGENTE } from "@/lib/plantillas-de-agente";
@@ -73,13 +73,7 @@ export default async function NuevoAgentePage({
 
   return (
     <PageContainer>
-      <Link
-        href="/agentes"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Agentes
-      </Link>
+      <Breadcrumb items={[{ label: "Agentes", href: "/agentes" }, { label: "Nuevo agente" }]} />
 
       <PageHeader
         title="Nuevo agente"

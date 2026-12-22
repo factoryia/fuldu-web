@@ -7,6 +7,7 @@ import {
   getAbastecimientoEstado,
   getMaestroDeInsumos,
   getMiSedeDeAbastecimiento,
+  getMisSedesDeRecepcion,
   getPedidoSugerido,
 } from "@/lib/api";
 import { getUser } from "@/lib/session";
@@ -19,7 +20,13 @@ import { Alert } from "@/components/ui/alert";
 import { CaminoDePasos } from "@/components/abastecimiento/camino-de-pasos";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AbastecimientoDeSede } from "@/components/abastecimiento/abastecimiento-de-sede";
-import type { InsumoDelMaestro, PedidoSugerido, SedePos } from "@/types";
+import { ConRecibirProveedor } from "@/components/abastecimiento/recepcion-de-proveedor";
+import type {
+  InsumoDelMaestro,
+  PedidoSugerido,
+  SedePos,
+  SedeDeRecepcion,
+} from "@/types";
 
 export const metadata = { title: "Abastecimiento" };
 
@@ -58,6 +65,13 @@ export default async function AbastecimientoPage() {
   let sinSede = false;
   let frecuencias: InsumoDelMaestro[] = [];
   let secciones: Record<string, string> = {};
+  // REC-03: «Recibir proveedor» solo donde quien entra puede recibir. No depende
+  // del POS: si no carga (o no tiene permiso), la pestana no aparece.
+  const sedesQueRecibe: SedeDeRecepcion[] = await withValidSession(() =>
+    getMisSedesDeRecepcion(businessId),
+  )
+    .then((m) => m.sedes)
+    .catch(() => []);
   try {
     const { configurado } = await withValidSession(() =>
       getAbastecimientoEstado(businessId),
@@ -79,10 +93,16 @@ export default async function AbastecimientoPage() {
       sinSede = !mia.administra && sedes.length === 0;
       // El calendario de los de frecuencia y las secciones del conteo: si el
       // maestro no carga, el pedido igual sale.
-      const maestro = await withValidSession(() => getMaestroDeInsumos(businessId)).catch(() => []);
-      frecuencias = maestro.map((x) => x.insumo).filter((i) => i.modalidad === "FRECUENCIA");
+      const maestro = await withValidSession(() =>
+        getMaestroDeInsumos(businessId),
+      ).catch(() => []);
+      frecuencias = maestro
+        .map((x) => x.insumo)
+        .filter((i) => i.modalidad === "FRECUENCIA");
       secciones = Object.fromEntries(
-        maestro.flatMap((x) => (x.insumo.seccion ? [[x.referencia, x.insumo.seccion]] : [])),
+        maestro.flatMap((x) =>
+          x.insumo.seccion ? [[x.referencia, x.insumo.seccion]] : [],
+        ),
       );
       const sede = sedePorDefecto(sedes);
       if (sede) {
@@ -111,23 +131,26 @@ export default async function AbastecimientoPage() {
         }
       />
       <CaminoDePasos actual="abastecimiento" />
-      {error ? (
-        <Alert variant="error">{error}</Alert>
-      ) : sinSede ? (
-        <Alert variant="warning" title="Todavía no tienes una sede asignada">
-          Cada persona envía el pedido de su sede. Pídele a quien administra el
-          negocio que te asigne la tuya en Stock, en «Quién pide por cada sede».
-        </Alert>
-      ) : (
-        <AbastecimientoDeSede
-          businessId={businessId}
-          sedes={sedes}
-          sedeInicial={String(sedePorDefecto(sedes)?.idalmacen ?? "")}
-          inicial={inicial}
-          frecuencias={frecuencias}
-          secciones={secciones}
-        />
-      )}
+      <ConRecibirProveedor businessId={businessId} sedes={sedesQueRecibe}>
+        {error ? (
+          <Alert variant="error">{error}</Alert>
+        ) : sinSede ? (
+          <Alert variant="warning" title="Todavía no tienes una sede asignada">
+            Cada persona envía el pedido de su sede. Pídele a quien administra
+            el negocio que te asigne la tuya en Stock, en «Quién pide por cada
+            sede».
+          </Alert>
+        ) : (
+          <AbastecimientoDeSede
+            businessId={businessId}
+            sedes={sedes}
+            sedeInicial={String(sedePorDefecto(sedes)?.idalmacen ?? "")}
+            inicial={inicial}
+            frecuencias={frecuencias}
+            secciones={secciones}
+          />
+        )}
+      </ConRecibirProveedor>
     </PageContainer>
   );
 }

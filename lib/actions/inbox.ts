@@ -23,6 +23,9 @@ import {
   clearConversation,
   deleteConversation,
   sendDocument,
+  sendProducts,
+  searchProductsForConversation,
+  type ProductoParaEnviar,
   sendReply,
   sendReplyWithMedia,
   composeEmail,
@@ -383,6 +386,47 @@ export async function sendDocumentAction(
 }
 
 /**
+ * Busca en el catalogo del negocio para el selector de productos del chat.
+ * Es la misma busqueda del agente: "nevecon" encuentra lo que el agente le
+ * mostraria al cliente.
+ */
+export async function searchProductsAction(
+  conversationId: string,
+  q: string,
+  offset = 0,
+): Promise<{ ok: true; productos: ProductoParaEnviar[] } | { ok: false; message: string }> {
+  try {
+    const productos = await searchProductsForConversation(conversationId, q, { limit: 20, offset });
+    return { ok: true, productos };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof BackendError ? e.message : "No se pudo cargar el catalogo.",
+    };
+  }
+}
+
+/**
+ * Manda productos del catalogo, cada uno en su mensaje: su foto con la ficha
+ * de pie, la misma que manda el agente. Como con los documentos, la
+ * conversacion pasa a quien los manda.
+ */
+export async function sendProductsAction(conversationId: string, productIds: string[]) {
+  try {
+    await sendProducts(conversationId, productIds);
+  } catch (e) {
+    return {
+      ok: false as const,
+      message: e instanceof BackendError ? e.message : "No se pudieron enviar los productos.",
+    };
+  }
+
+  revalidatePath(`/inbox/${conversationId}`);
+  revalidatePath("/inbox");
+  return { ok: true as const };
+}
+
+/**
  * Quita la conversacion de esta bandeja.
  *
  * No borra el correo del buzon. Si `volverA` es la lista (`/inbox` o
@@ -451,6 +495,7 @@ export async function loadInboxPageAction(
     estado?: InboxEstado;
     before?: string;
     beforeId?: string;
+    pruebas?: boolean;
   },
 ) {
   try {
@@ -479,12 +524,12 @@ export async function loadInboxPageAction(
  * este entre los cincuenta cargados. El backend mira nombre, numero, texto de
  * mensajes, transcripcion de audios y asunto de correos.
  */
-export async function buscarEnLaBandejaAction(businessId: string, texto: string) {
+export async function buscarEnLaBandejaAction(businessId: string, texto: string, pruebas = false) {
   const termino = texto.trim();
   if (termino.length < 3) return { ok: true as const, items: [] };
 
   try {
-    const page = await listConversationsPage(businessId, { texto: termino, limit: 50 });
+    const page = await listConversationsPage(businessId, { texto: termino, limit: 50, pruebas });
     return { ok: true as const, items: page.items };
   } catch (e) {
     return {

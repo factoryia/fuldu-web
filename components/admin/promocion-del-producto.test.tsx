@@ -16,6 +16,7 @@ const guardar = vi.fn();
 const simular = vi.fn();
 vi.mock("@/lib/actions/productos", () => ({
   guardarProductoAction: (...a: unknown[]) => guardar(...a),
+  leerFichaTecnicaAction: vi.fn(),
   simularProductoAction: (...a: unknown[]) => simular(...a),
   borrarProductoAction: vi.fn(),
 }));

@@ -67,6 +67,7 @@ export function ProductoDetalleAdmin({
   const descripcion = descripcionAHtml(producto.description);
   // El modo de uso sale del mismo editor: igual que la descripcion.
   const modoDeUso = descripcionAHtml(producto.usageInstructions);
+  const fichaTecnica = descripcionAHtml(producto.technicalSheet);
 
   return (
     <AdminScroll>
@@ -187,6 +188,31 @@ export function ProductoDetalleAdmin({
                   Sin modo de uso: si un cliente pregunta como se usa, el agente no lo explica.
                 </p>
               )}
+            </div>
+            {/* Lo que el agente usa si preguntan por las caracteristicas (V342). La tienda no la muestra. */}
+            <div className="space-y-1">
+              <p className="font-medium">Ficha técnica</p>
+              {fichaTecnica ? (
+                <div
+                  className="descripcion-producto text-muted-foreground"
+                  dangerouslySetInnerHTML={{ __html: fichaTecnica }}
+                />
+              ) : (
+                <p className="text-muted-foreground">Sin ficha técnica.</p>
+              )}
+              {producto.technicalSheetFile &&
+                (producto.technicalSheetFile.url ? (
+                  <a
+                    href={producto.technicalSheetFile.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-primary hover:underline"
+                  >
+                    {producto.technicalSheetFile.name}
+                  </a>
+                ) : (
+                  <p className="text-muted-foreground">{producto.technicalSheetFile.name}</p>
+                ))}
             </div>
           </div>
         )}

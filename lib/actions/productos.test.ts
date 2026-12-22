@@ -13,6 +13,9 @@ const simularNuevoApi = vi.fn();
 const revalidar = vi.fn();
 const fijarFotos = vi.fn();
 const agregarFoto = vi.fn();
+const subirFicha = vi.fn();
+const quitarFicha = vi.fn();
+const leerFicha = vi.fn();
 
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => revalidar(...a) }));
 vi.mock("@/lib/api", () => {
@@ -38,10 +41,13 @@ vi.mock("@/lib/api", () => {
     setProductImages: (...a: unknown[]) => fijarFotos(...a),
     addProductImage: (...a: unknown[]) => agregarFoto(...a),
     setProductCollections: vi.fn(),
+    uploadTechnicalSheetFile: (...a: unknown[]) => subirFicha(...a),
+    deleteTechnicalSheetFile: (...a: unknown[]) => quitarFicha(...a),
+    readTechnicalSheet: (...a: unknown[]) => leerFicha(...a),
   };
 });
 
-const { guardarProductoAction, simularProductoAction } = await import("./productos");
+const { guardarProductoAction, leerFichaTecnicaAction, simularProductoAction } = await import("./productos");
 
 afterEach(() => {
   crearApi.mockReset();
@@ -49,6 +55,9 @@ afterEach(() => {
   simularApi.mockReset();
   simularNuevoApi.mockReset();
   revalidar.mockReset();
+  subirFicha.mockReset();
+  quitarFicha.mockReset();
+  leerFicha.mockReset();
 });
 
 function formulario(campos: Record<string, string>): FormData {
@@ -267,6 +276,123 @@ describe("guardar un producto: el modo de uso (V224)", () => {
 
     expect(r.fieldErrors?.usageInstructions).toMatch(/maximo 2000/);
     expect(crearApi).not.toHaveBeenCalled();
+  });
+});
+
+describe("guardar un producto: la ficha tecnica (V342)", () => {
+  const conFichaTecnica = (technicalSheet: string) =>
+    formulario({ title: "Licuadora Oster", priceCents: "57.000", technicalSheet });
+
+  it("crear con ficha tecnica: viaja sin espacios de sobra y con sus renglones", async () => {
+    crearApi.mockResolvedValue({ id: "p1" });
+
+    await guardarProductoAction("b1", null, {}, conFichaTecnica("  Potencia: 1200 W\nCapacidad: 1,5 litros  "));
+
+    expect(crearApi).toHaveBeenCalledWith("b1", expect.objectContaining({
+      technicalSheet: "Potencia: 1200 W\nCapacidad: 1,5 litros",
+    }));
+  });
+
+  it("crear sin ficha tecnica: viaja vacio y el producto se guarda igual", async () => {
+    crearApi.mockResolvedValue({ id: "p1" });
+
+    const r = await guardarProductoAction("b1", null, {}, conFichaTecnica(""));
+
+    expect(r.error).toBeUndefined();
+    expect(crearApi).toHaveBeenCalledWith("b1", expect.objectContaining({ technicalSheet: "" }));
+  });
+
+  it("editar: el texto nuevo reemplaza al guardado", async () => {
+    actualizarApi.mockResolvedValue({ id: "p1" });
+
+    await guardarProductoAction("b1", "p1", {}, conFichaTecnica("Potencia: 900 W"));
+
+    expect(actualizarApi).toHaveBeenCalledWith("b1", "p1", expect.objectContaining({
+      technicalSheet: "Potencia: 900 W",
+    }));
+  });
+
+  it("borrarlo: el campo vacio viaja como \"\" (lo quita), no como null (que el backend lee como no tocar)", async () => {
+    actualizarApi.mockResolvedValue({ id: "p1" });
+
+    await guardarProductoAction("b1", "p1", {}, conFichaTecnica("   "));
+
+    const cuerpo = actualizarApi.mock.calls[0][2];
+    expect(cuerpo.technicalSheet).toBe("");
+  });
+
+  it("los saltos del navegador (\\r\\n) se guardan como \\n y no cuentan doble para el limite", async () => {
+    crearApi.mockResolvedValue({ id: "p1" });
+    // 4990 letras y 9 saltos: con \n son 4999 y caben; con \r\n serian 5008.
+    const lleno = Array.from({ length: 10 }, () => "a".repeat(499)).join("\r\n");
+
+    const r = await guardarProductoAction("b1", null, {}, conFichaTecnica(lleno));
+
+    expect(r.fieldErrors).toBeUndefined();
+    const enviado = crearApi.mock.calls[0][1].technicalSheet as string;
+    expect(enviado).not.toContain("\r");
+    expect(enviado.length).toBeLessThanOrEqual(5000);
+  });
+
+  it("pasado del limite lo dice en el campo y no sale nada", async () => {
+    const r = await guardarProductoAction("b1", null, {}, conFichaTecnica("a".repeat(5001)));
+
+    expect(r.fieldErrors?.technicalSheet).toMatch(/maximo 5000/);
+    expect(crearApi).not.toHaveBeenCalled();
+  });
+});
+
+describe("el archivo de la ficha tecnica (V343)", () => {
+  const PDF = new File(["%PDF-1.7"], "licuadora.pdf", { type: "application/pdf" });
+  const conArchivo = (campos: Record<string, string> = {}, archivo?: File) => {
+    const f = formulario({ title: "Licuadora Oster", priceCents: "57.000", ...campos });
+    if (archivo) f.set("technicalSheetFile", archivo);
+    return f;
+  };
+
+  it("se sube despues de guardar, al producto que quedo", async () => {
+    crearApi.mockResolvedValue({ id: "p1" });
+    const r = await guardarProductoAction("b1", null, {}, conArchivo({}, PDF));
+    expect(subirFicha).toHaveBeenCalledWith("b1", "p1", PDF);
+    expect(quitarFicha).not.toHaveBeenCalled();
+    expect(r.aviso).toBeUndefined();
+  });
+
+  it("sin tocarlo no se sube ni se quita (el input vacio viaja como un archivo de cero bytes)", async () => {
+    actualizarApi.mockResolvedValue({ id: "p1" });
+    await guardarProductoAction("b1", "p1", {}, conArchivo({ technicalSheetFileRemoved: "" }, new File([], "")));
+    expect(subirFicha).not.toHaveBeenCalled();
+    expect(quitarFicha).not.toHaveBeenCalled();
+  });
+
+  it("quitarlo lo borra; con uno nuevo, se reemplaza y ya", async () => {
+    actualizarApi.mockResolvedValue({ id: "p1" });
+    await guardarProductoAction("b1", "p1", {}, conArchivo({ technicalSheetFileRemoved: "1" }));
+    expect(quitarFicha).toHaveBeenCalledWith("b1", "p1");
+    quitarFicha.mockReset();
+    await guardarProductoAction("b1", "p1", {}, conArchivo({ technicalSheetFileRemoved: "1" }, PDF));
+    expect(subirFicha).toHaveBeenCalledTimes(1);
+    expect(quitarFicha).not.toHaveBeenCalled();
+  });
+
+  it("si no se pudo subir, el producto quedo guardado y se dice", async () => {
+    crearApi.mockResolvedValue({ id: "p1" });
+    subirFicha.mockRejectedValue(new Error("red"));
+    const r = await guardarProductoAction("b1", null, {}, conArchivo({}, PDF));
+    expect(r.error).toBeUndefined();
+    expect(r.productoId).toBe("p1");
+    expect(r.aviso).toMatch(/El producto se guardo, pero el archivo de la ficha técnica no/);
+  });
+
+  it("leerla propone el texto limpio y no guarda nada", async () => {
+    leerFicha.mockResolvedValue({ text: "<ul><li>Potencia: 1200 W</li></ul><script>x()</script>", notice: null });
+    const f = new FormData();
+    f.set("file", PDF);
+    f.set("product", " Licuadora Oster ");
+    expect(await leerFichaTecnicaAction("b1", f)).toEqual({ texto: "<ul><li>Potencia: 1200 W</li></ul>", aviso: null });
+    expect(leerFicha).toHaveBeenCalledWith("b1", PDF, "Licuadora Oster");
+    expect(subirFicha).not.toHaveBeenCalled();
+    expect(actualizarApi).not.toHaveBeenCalled();
   });
 });
 

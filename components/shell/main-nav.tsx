@@ -13,6 +13,7 @@ import {
   CreditCard,
   FileCheck2,
   FileText,
+  FlaskConical,
   GraduationCap,
   KeyRound,
   LifeBuoy,
@@ -33,7 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 import { CHANNEL_LOGO, INBOX_FILTROS, type InboxCanal } from "@/lib/cuentas";
 import { hasModule, type ProductModule } from "@/lib/modulos";
-import { ARCHIVADAS, estadoDe, inboxListHref } from "@/lib/inbox-nav";
+import { ARCHIVADAS, enPruebas, estadoDe, inboxListHref, PRUEBAS } from "@/lib/inbox-nav";
 import { hasPermission, type Permission } from "@/lib/permissions";
 import { puedeVerAjuste } from "@/lib/pantallas";
 import { esAjustes, esCuentas } from "@/lib/shell";
@@ -64,6 +65,8 @@ interface Item {
   tone?: "brand" | "warn";
   soon?: boolean;
 }
+
+const PRUEBAS_HREF = inboxListHref({ pruebas: PRUEBAS });
 
 const SIDEBAR_W = "w-[200px]";
 
@@ -110,6 +113,7 @@ export function MainNav({
 
   const verArchivadas = estadoDe(params) === "archivadas";
   const canal = params.get("canal");
+  const verPruebas = enPruebas(params);
   // Archivadas es otro ESTADO de la misma lista, no otra lista: se conservan
   // la etiqueta y el canal desde los que se pulsa, igual que la barra de
   // filtros conserva el estado al cambiar de etiqueta.
@@ -122,6 +126,11 @@ export function MainNav({
 
   const principales: Item[] = [
     { href: "/inbox", label: "Chats", icon: MessageCircle, badge: sinLeer, tone: "warn" },
+    // Los chats de prueba del agente, aparte de los de clientes y solo para
+    // quien puede probarlo. Sin insignia: nadie espera al otro lado.
+    ...(puede("PUT_AGENTES")
+      ? [{ href: PRUEBAS_HREF, label: "Pruebas", icon: FlaskConical }]
+      : []),
     // Sitios vive bajo Tienda (/admin/sitios), no en la bandeja.
     // Se ocultan en vez de llevar a un 403: una fila que no se puede pulsar
     // solo sirve para recordarle al asesor lo que no le dejan hacer.
@@ -167,6 +176,7 @@ export function MainNav({
       <ul className="space-y-0.5">
         {principales.map((item) => {
           const esChats = item.href === "/inbox";
+          if (item.href === PRUEBAS_HREF) return fila(item, enInbox && verPruebas);
           if (!esChats) {
             return fila(item, pathname === item.href || pathname.startsWith(`${item.href}/`));
           }
@@ -176,7 +186,7 @@ export function MainNav({
             <NavRow
               key={item.href}
               item={item}
-              activo={enInbox && !verArchivadas && !canal}
+              activo={enInbox && !verArchivadas && !canal && !verPruebas}
               accion={
                 hayArchivadas ? (
                   <button

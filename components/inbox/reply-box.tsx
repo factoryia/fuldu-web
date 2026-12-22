@@ -19,6 +19,7 @@ import { CamposCorreo } from "./campos-correo";
 import { ComposerActions } from "./composer-actions";
 import { TemplatePicker } from "./template-picker";
 import { DocumentPicker } from "./document-picker";
+import { ProductPicker } from "./product-picker";
 import { PlantillasGuardadas } from "./plantillas-guardadas";
 import { SugerirRespuesta } from "./sugerir-respuesta";
 import {
@@ -466,11 +467,16 @@ export function ReplyBox({
               }
               documents={
                 correo ? undefined : (
-                <DocumentPicker
-                  conversationId={conversationId}
-                  documents={documents}
-                  disabled={note || (!!correo && pending)}
-                />
+                <>
+                  <DocumentPicker
+                    conversationId={conversationId}
+                    documents={documents}
+                    disabled={note || (!!correo && pending)}
+                  />
+                  {/* El catalogo del negocio: mandar productos a mano, con su
+                      foto y su ficha, como los manda el agente. */}
+                  <ProductPicker conversationId={conversationId} disabled={note} />
+                </>
                 )
               }
             />

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { cookieDeApp, estadoDeApp } from "@/lib/entrada-de-la-app";
 import { esProveedor, origenDe, urlDelDialogo } from "@/lib/oauth";
 
 /**
@@ -46,5 +47,20 @@ export async function GET(
     path: "/",
     maxAge: 600,
   });
+  // Si quien abre es la app del celular, la vuelta se le devuelve a ella. Si no,
+  // se borra la marca: un intento cancelado desde la app no puede desviar la
+  // siguiente entrada por la web en el mismo navegador.
+  const app = estadoDeApp(new URL(req.url).searchParams.get("app"));
+  if (app) {
+    res.cookies.set(cookieDeApp(provider), app, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: provider === "apple" ? "none" : "lax",
+      path: "/",
+      maxAge: 600,
+    });
+  } else {
+    res.cookies.delete(cookieDeApp(provider));
+  }
   return res;
 }

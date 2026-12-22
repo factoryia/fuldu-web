@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   conversationHref,
+  enPruebas,
   estadoDe,
   inboxHref,
   inboxListHref,
@@ -98,6 +99,13 @@ describe("el contexto viaja con el hilo", () => {
       "/inbox/h-1?estado=archivadas&filtro=t-lead",
     );
     expect(inboxHref(params)).toBe("/inbox?estado=archivadas&filtro=t-lead");
+  });
+
+  it("un chat de prueba se abre sin salir de Pruebas", () => {
+    expect(conversationHref("h-1", url("pruebas=1"))).toBe("/inbox/h-1?pruebas=1");
+    expect(enPruebas(url("pruebas=1"))).toBe(true);
+    expect(enPruebas(url("pruebas=otra"))).toBe(false);
+    expect(enPruebas(url(""))).toBe(false);
   });
 
   it("sin contexto no se anade nada", () => {

@@ -7,6 +7,7 @@ import type { Product } from "@/types";
 const guardar = vi.fn();
 vi.mock("@/lib/actions/productos", () => ({
   guardarProductoAction: (...args: unknown[]) => guardar(...args),
+  leerFichaTecnicaAction: vi.fn(),
 }));
 
 const { FormularioProducto } = await import("./formulario-producto");
