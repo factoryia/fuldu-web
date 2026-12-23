@@ -75,6 +75,18 @@ describe("Maestro de insumos (Al Carbón, spec v1.0)", () => {
   });
 });
 
+describe("Pestañas del maestro (Al Carbón, 23 dic 2026)", () => {
+  it("abre en los insumos; las sedes y el calendario van en su pestaña", () => {
+    render(<MaestroDeInsumos businessId="b1" insumos={[polvo]} categorias={cats} sedesDelPos={["AL CARBON UNICENTRO"]} puedeEditar />);
+    expect(screen.getByRole("searchbox", { name: "Buscar insumo" })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: "Categoría de AL CARBON UNICENTRO" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Categoría de las sedes" }));
+    expect(screen.getByRole("combobox", { name: "Categoría de AL CARBON UNICENTRO" })).toBeTruthy();
+    expect(screen.queryByRole("searchbox", { name: "Buscar insumo" })).toBeNull();
+  });
+});
+
 describe("Calendario de frecuencia en el maestro (Camilo, 11 nov 2026)", () => {
   it("muestra en qué domingo de pedido cae cada insumo por frecuencia y avisa los que no tienen fecha", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -84,7 +96,7 @@ describe("Calendario de frecuencia en el maestro (Camilo, 11 nov 2026)", () => {
       insumo: { ...polvo.insumo, id, nombre, modalidad: "FRECUENCIA", frecuenciaDias: dias, fechaBase: base,
         cantidadPorEntrega: 1, unidad: "Tarro, entra 1 sale 1" },
     });
-    render(<MaestroDeInsumos businessId="b1" categorias={cats} sedesDelPos={[]} puedeEditar={false}
+    render(<MaestroDeInsumos businessId="b1" categorias={cats} sedesDelPos={[]} puedeEditar={false} pestana="calendario"
       insumos={[polvo, freq("2", "Ácido peracético", 21, "2026-10-12"), freq("3", "Jabón para platos", null, null)]} />);
     vi.useRealTimers();
 

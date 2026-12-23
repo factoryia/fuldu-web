@@ -7,6 +7,7 @@ import {
   guardarInsumoDelMaestroAction,
 } from "@/lib/actions/abastecimiento";
 import { CalendarioDeFrecuencia } from "@/components/abastecimiento/calendario-de-frecuencia";
+import { SeccionesConPestanas } from "@/components/abastecimiento/secciones-con-pestanas";
 import { soloCantidad, soloEntero } from "@/lib/pedido-de-abastecimiento";
 import { cn } from "@/lib/utils";
 import { Alert } from "@/components/ui/alert";
@@ -78,12 +79,15 @@ export function MaestroDeInsumos({
   categorias: categoriasIniciales,
   sedesDelPos,
   puedeEditar,
+  pestana,
 }: {
   businessId: string;
   insumos: InsumoDelMaestroConEntrega[];
   categorias: { nombre: string; categoria: CategoriaDeSede }[];
   sedesDelPos: string[];
   puedeEditar: boolean;
+  /** La pestana con la que abre: insumos, sedes o calendario. */
+  pestana?: string;
 }) {
   const [categorias, setCategorias] = useState(categoriasIniciales);
   const [insumos, setInsumos] = useState(iniciales);
@@ -127,156 +131,177 @@ export function MaestroDeInsumos({
     <div className="space-y-8">
       {error && <Alert variant="error">{error}</Alert>}
 
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-sm font-medium">Categoría de cada sede</h2>
-          <p className="text-sm text-muted-foreground">
-            Con la categoría (AAA, AA o A) salen el mínimo y el máximo de los insumos manuales. Criterio del Excel:
-            AAA = 100 % de la base, AA = 75 %, A = 50 %.
-          </p>
-        </div>
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
-          <ul className="divide-y divide-border">
-            {sedesDelPos.map((sede) => {
-              const r = categoriaDe(categorias, sede);
-              return (
-                <li key={sede} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
-                  <span className="min-w-0 flex-1 truncate font-medium">{sede}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {r ? (normalizar(r.por) === normalizar(sede) ? "asignada aquí" : `por «${r.por}» del Excel`) : "sin categoría"}
-                  </span>
+      <SeccionesConPestanas
+        inicial={pestana}
+        secciones={[
+          {
+            id: "insumos",
+            label: "Insumos",
+            contenido: (
+              <section className="space-y-3">
+                <div>
+                  <h2 className="text-sm font-medium">Insumos ({insumos.length})</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Kardex: el sugerido sale del POS. Manual: la sede escribe lo que tiene y se pide hasta el máximo si llegó al
+                    mínimo. Frecuencia: entra solo la semana que le toca la entrega (cada cuántos días, desde la última
+                    entrega, en el lunes de esa semana).
+                  </p>
+                </div>
+
+                {puedeEditar && (
+                  <NuevoInsumo
+                    businessId={businessId}
+                    orden={insumos.reduce((m, x) => Math.max(m, x.insumo.orden), 0) + 1}
+                    alCrear={(i) => {
+                      setInsumos((todos) => [{ insumo: i, referencia: `m:${i.id}`, siguienteEntrega: null }, ...todos]);
+                      setBusqueda(i.nombre);
+                    }}
+                  />
+                )}
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    type="search"
+                    placeholder="Buscar insumo"
+                    aria-label="Buscar insumo"
+                    className="w-64"
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                  />
                   <SelectNative
-                    aria-label={`Categoría de ${sede}`}
-                    className="w-28"
-                    value={r?.categoria ?? ""}
-                    disabled={!puedeEditar}
-                    onChange={(e) => guardarCategoria(sede, e.target.value)}
+                    aria-label="Forma del pedido"
+                    className="w-44"
+                    value={modalidad}
+                    onChange={(e) => setModalidad(e.target.value as ModalidadDelInsumo | "")}
                   >
-                    <option value="">—</option>
-                    {CATEGORIAS.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
+                    <option value="">Todas las formas</option>
+                    {MODALIDADES.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.titulo} ({cuantos[m.id]})
                       </option>
                     ))}
                   </SelectNative>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer underline underline-offset-4">
-            Categorías cargadas del Excel ({categoriasIniciales.length})
-          </summary>
-          <p className="mt-2">
-            {categorias.map((c) => `${c.nombre}: ${c.categoria}`).join(" · ")}
-          </p>
-        </details>
-      </section>
+                  <SelectNative
+                    aria-label="Origen"
+                    className="w-48"
+                    value={origen}
+                    onChange={(e) => setOrigen(e.target.value as "" | "PLANTA" | "PROVEEDOR")}
+                  >
+                    <option value="">Planta y proveedor</option>
+                    <option value="PLANTA">Planta / bodega</option>
+                    <option value="PROVEEDOR">Proveedor directo</option>
+                  </SelectNative>
+                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <input type="checkbox" checked={soloConNota} onChange={(e) => setSoloConNota(e.target.checked)} />
+                    Solo los que hay que confirmar ({cuantos.nota})
+                  </label>
+                </div>
 
-      <CalendarioDeFrecuencia insumos={insumos.map((x) => x.insumo)} />
-
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-sm font-medium">Insumos ({insumos.length})</h2>
-          <p className="text-sm text-muted-foreground">
-            Kardex: el sugerido sale del POS. Manual: la sede escribe lo que tiene y se pide hasta el máximo si llegó al
-            mínimo. Frecuencia: entra solo la semana que le toca la entrega (cada cuántos días, desde la última
-            entrega, en el lunes de esa semana).
-          </p>
-        </div>
-
-        {puedeEditar && (
-          <NuevoInsumo
-            businessId={businessId}
-            orden={insumos.reduce((m, x) => Math.max(m, x.insumo.orden), 0) + 1}
-            alCrear={(i) => {
-              setInsumos((todos) => [{ insumo: i, referencia: `m:${i.id}`, siguienteEntrega: null }, ...todos]);
-              setBusqueda(i.nombre);
-            }}
-          />
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            type="search"
-            placeholder="Buscar insumo"
-            aria-label="Buscar insumo"
-            className="w-64"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
-          <SelectNative
-            aria-label="Forma del pedido"
-            className="w-44"
-            value={modalidad}
-            onChange={(e) => setModalidad(e.target.value as ModalidadDelInsumo | "")}
-          >
-            <option value="">Todas las formas</option>
-            {MODALIDADES.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.titulo} ({cuantos[m.id]})
-              </option>
-            ))}
-          </SelectNative>
-          <SelectNative
-            aria-label="Origen"
-            className="w-48"
-            value={origen}
-            onChange={(e) => setOrigen(e.target.value as "" | "PLANTA" | "PROVEEDOR")}
-          >
-            <option value="">Planta y proveedor</option>
-            <option value="PLANTA">Planta / bodega</option>
-            <option value="PROVEEDOR">Proveedor directo</option>
-          </SelectNative>
-          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <input type="checkbox" checked={soloConNota} onChange={(e) => setSoloConNota(e.target.checked)} />
-            Solo los que hay que confirmar ({cuantos.nota})
-          </label>
-        </div>
-
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full min-w-[1100px] text-sm">
-            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 font-medium">Insumo</th>
-                <th className="px-2 py-2 font-medium">Forma</th>
-                <th className="px-2 py-2 font-medium">Origen</th>
-                <th className="px-2 py-2 text-center font-medium" colSpan={2}>
-                  AAA máx / mín
-                </th>
-                <th className="px-2 py-2 text-center font-medium" colSpan={2}>
-                  AA máx / mín
-                </th>
-                <th className="px-2 py-2 text-center font-medium" colSpan={2}>
-                  A máx / mín
-                </th>
-                <th className="px-2 py-2 font-medium">Frecuencia</th>
-                <th className="px-2 py-2 font-medium">Bodega</th>
-                <th className="px-2 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {filas.map((f) => (
-                <FilaDelMaestro
-                  key={f.insumo.id}
-                  businessId={businessId}
-                  fila={f}
-                  puedeEditar={puedeEditar}
-                  alGuardar={(i) =>
-                    setInsumos((todos) =>
-                      todos.map((x) => (x.insumo.id === i.id ? { ...x, insumo: i } : x)),
-                    )
-                  }
-                />
-              ))}
-            </tbody>
-          </table>
-          {filas.length === 0 && (
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Ningún insumo con ese filtro.</p>
-          )}
-        </div>
-      </section>
+                <div className="overflow-x-auto rounded-xl border border-border bg-card">
+                  <table className="w-full min-w-[1100px] text-sm">
+                    <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                      <tr>
+                        <th className="px-3 py-2 font-medium">Insumo</th>
+                        <th className="px-2 py-2 font-medium">Forma</th>
+                        <th className="px-2 py-2 font-medium">Origen</th>
+                        <th className="px-2 py-2 text-center font-medium" colSpan={2}>
+                          AAA máx / mín
+                        </th>
+                        <th className="px-2 py-2 text-center font-medium" colSpan={2}>
+                          AA máx / mín
+                        </th>
+                        <th className="px-2 py-2 text-center font-medium" colSpan={2}>
+                          A máx / mín
+                        </th>
+                        <th className="px-2 py-2 font-medium">Frecuencia</th>
+                        <th className="px-2 py-2 font-medium">Bodega</th>
+                        <th className="px-2 py-2" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filas.map((f) => (
+                        <FilaDelMaestro
+                          key={f.insumo.id}
+                          businessId={businessId}
+                          fila={f}
+                          puedeEditar={puedeEditar}
+                          alGuardar={(i) =>
+                            setInsumos((todos) =>
+                              todos.map((x) => (x.insumo.id === i.id ? { ...x, insumo: i } : x)),
+                            )
+                          }
+                        />
+                      ))}
+                    </tbody>
+                  </table>
+                  {filas.length === 0 && (
+                    <p className="px-4 py-8 text-center text-sm text-muted-foreground">Ningún insumo con ese filtro.</p>
+                  )}
+                </div>
+              </section>
+            ),
+          },
+          {
+            id: "sedes",
+            label: "Categoría de las sedes",
+            contenido: (
+              <section className="space-y-3">
+                <div>
+                  <h2 className="text-sm font-medium">Categoría de cada sede</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Con la categoría (AAA, AA o A) salen el mínimo y el máximo de los insumos manuales. Criterio del Excel:
+                    AAA = 100 % de la base, AA = 75 %, A = 50 %.
+                  </p>
+                </div>
+                <div className="overflow-hidden rounded-xl border border-border bg-card">
+                  <ul className="divide-y divide-border">
+                    {sedesDelPos.map((sede) => {
+                      const r = categoriaDe(categorias, sede);
+                      return (
+                        <li key={sede} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
+                          <span className="min-w-0 flex-1 truncate font-medium">{sede}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {r ? (normalizar(r.por) === normalizar(sede) ? "asignada aquí" : `por «${r.por}» del Excel`) : "sin categoría"}
+                          </span>
+                          <SelectNative
+                            aria-label={`Categoría de ${sede}`}
+                            className="w-28"
+                            value={r?.categoria ?? ""}
+                            disabled={!puedeEditar}
+                            onChange={(e) => guardarCategoria(sede, e.target.value)}
+                          >
+                            <option value="">—</option>
+                            {CATEGORIAS.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                          </SelectNative>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+                <details className="text-xs text-muted-foreground">
+                  <summary className="cursor-pointer underline underline-offset-4">
+                    Categorías cargadas del Excel ({categoriasIniciales.length})
+                  </summary>
+                  <p className="mt-2">
+                    {categorias.map((c) => `${c.nombre}: ${c.categoria}`).join(" · ")}
+                  </p>
+                </details>
+              </section>
+            ),
+          },
+          {
+            id: "calendario",
+            label: "Calendario",
+            contenido: (
+              <CalendarioDeFrecuencia insumos={insumos.map((x) => x.insumo)} />
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { InventarioSemanal } from "@/components/inventario/inventario-semanal";
 import { SedesYAjustes } from "@/components/abastecimiento/sedes-y-ajustes";
 import { ConfiguracionDeRecepcion } from "@/components/abastecimiento/configuracion-de-recepcion";
+import { SeccionesConPestanas, type Seccion } from "@/components/abastecimiento/secciones-con-pestanas";
 import type {
   InventarioDeLaSemana,
   LimiteDeStock,
@@ -48,7 +49,12 @@ function sedePorDefecto(sedes: SedePos[]): SedePos | undefined {
  * POS del restaurante por el orquestador de integraciones. Solo lo activa la
  * plataforma (modulo SUPPLY).
  */
-export default async function StockPage() {
+export default async function StockPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ver?: string }>;
+}) {
+  const { ver } = await searchParams;
   const user = await getUser();
   const businessId = user?.businessId;
 
@@ -130,6 +136,53 @@ export default async function StockPage() {
       e instanceof BackendError ? e.message : "No se pudo consultar el POS.";
   }
 
+  const sedesDeRestaurante = sedes.filter((s) => !/planta|bodega/i.test(s.sede));
+  const secciones: Seccion[] = [
+    {
+      id: "inventario",
+      label: "Inventario",
+      contenido: (
+        <InventarioSemanal
+          businessId={businessId}
+          sedes={sedes}
+          sedeInicial={String(sedePorDefecto(sedes)?.idalmacen ?? "")}
+          inicial={inicial}
+          limitesIniciales={limites}
+          puedeEditar={can(acceso, "PUT_LIMITES_STOCK")}
+        />
+      ),
+    },
+  ];
+  if (administra) {
+    secciones.push({
+      id: "pedidos",
+      label: "Pedidos",
+      contenido: (
+        <SedesYAjustes
+          businessId={businessId}
+          sedes={sedesDeRestaurante}
+          equipo={equipo}
+          asignaciones={asignaciones}
+          umbralInicial={umbral}
+        />
+      ),
+    });
+  }
+  if (configuraRecepcion) {
+    secciones.push({
+      id: "recepcion",
+      label: "Recepción de proveedor",
+      contenido: (
+        <ConfiguracionDeRecepcion
+          businessId={businessId}
+          sedes={sedesDeRestaurante}
+          sedesQueReciben={sedesQueReciben}
+          proveedores={proveedores}
+        />
+      ),
+    });
+  }
+
   return (
     <PageContainer>
       <PageHeader
@@ -145,31 +198,7 @@ export default async function StockPage() {
       {error ? (
         <Alert variant="error">{error}</Alert>
       ) : (
-        <InventarioSemanal
-          businessId={businessId}
-          sedes={sedes}
-          sedeInicial={String(sedePorDefecto(sedes)?.idalmacen ?? "")}
-          inicial={inicial}
-          limitesIniciales={limites}
-          puedeEditar={can(acceso, "PUT_LIMITES_STOCK")}
-        />
-      )}
-      {!error && administra && (
-        <SedesYAjustes
-          businessId={businessId}
-          sedes={sedes.filter((s) => !/planta|bodega/i.test(s.sede))}
-          equipo={equipo}
-          asignaciones={asignaciones}
-          umbralInicial={umbral}
-        />
-      )}
-      {!error && configuraRecepcion && (
-        <ConfiguracionDeRecepcion
-          businessId={businessId}
-          sedes={sedes.filter((s) => !/planta|bodega/i.test(s.sede))}
-          sedesQueReciben={sedesQueReciben}
-          proveedores={proveedores}
-        />
+        <SeccionesConPestanas secciones={secciones} inicial={ver} />
       )}
     </PageContainer>
   );
