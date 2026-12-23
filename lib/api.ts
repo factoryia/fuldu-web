@@ -5774,10 +5774,10 @@ export function getSocialSetup(businessId: string) {
  * Devuelve varias de una vez: cada pagina da un Messenger y, si tiene
  * Instagram enlazado, tambien un Instagram.
  */
-export function connectSocialChannels(businessId: string, code: string) {
+export function connectSocialChannels(businessId: string, code: string, redirectUri?: string) {
   return request<SocialChannel[]>(`/api/businesses/${businessId}/channels/meta/social`, {
     method: "POST",
-    body: JSON.stringify({ code }),
+    body: JSON.stringify({ code, redirectUri }),
   });
 }
 
@@ -6077,7 +6077,13 @@ export function getWhatsAppNumbers(businessId: string) {
  */
 export function connectMetaChannel(
   businessId: string,
-  body: { code: string; wabaId: string | null; phoneNumberId: string | null; coexistence: boolean },
+  body: {
+    code: string;
+    wabaId: string | null;
+    phoneNumberId: string | null;
+    coexistence: boolean;
+    redirectUri?: string;
+  },
 ) {
   return request<MetaConnected>(`/api/businesses/${businessId}/channels/meta`, {
     method: "POST",
@@ -7643,7 +7649,13 @@ export function verEnlaceDeConexion(token: string) {
 
 export function conectarConEnlace(
   token: string,
-  datos: { code: string; wabaId: string | null; phoneNumberId: string | null; coexistence: boolean },
+  datos: {
+    code: string;
+    wabaId: string | null;
+    phoneNumberId: string | null;
+    coexistence: boolean;
+    redirectUri?: string;
+  },
 ) {
   return request<{ displayNumber: string | null }>(`/api/conexion/${encodeURIComponent(token)}`, {
     auth: false,
