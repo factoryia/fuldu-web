@@ -18,6 +18,9 @@ vi.mock("@/lib/api", () => ({
   soltarCuentaDeWhatsapp: (...a: unknown[]) => soltar(...a),
   BackendError,
 }));
+let origen: string | null = "https://www.fuldu.com";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(origen ? { origin: origen } : {}) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const { connectMetaAction, soltarCuentaDeWhatsappAction } = await import("./meta");
@@ -48,5 +51,28 @@ describe("Cambiar de cuenta de WhatsApp Business (Urbrands, 6 nov 2026)", () => 
 
     soltar.mockRejectedValueOnce(new BackendError(409, "meta_account_in_use", "Desconectalos primero"));
     expect(await soltarCuentaDeWhatsappAction("b1")).toEqual({ ok: false, error: "Desconectalos primero" });
+  });
+});
+
+describe("Conectar desde fuldu o desde Mezzi (Equivida, 22 dic 2026)", () => {
+  it("manda la direccion con la que se abrio la ventana de Meta", async () => {
+    conectar.mockResolvedValue({ displayNumber: "+57 300" });
+    await connectMetaAction("b1", datos);
+    expect(conectar).toHaveBeenCalledWith("b1", {
+      ...datos,
+      redirectUri: "https://www.fuldu.com/meta/callback",
+    });
+  });
+
+  it("sin Origin no inventa una: decide el servidor", async () => {
+    origen = null;
+    conectar.mockResolvedValue({ displayNumber: null });
+    await connectMetaAction("b1", datos);
+    expect(conectar.mock.calls[0][1].redirectUri).toBeUndefined();
+  });
+
+  it("dice el motivo del servidor y no siempre que el codigo caduco", async () => {
+    conectar.mockRejectedValue(new BackendError(502, "provider_error", "Reintentar no lo arregla"));
+    expect(await connectMetaAction("b1", datos)).toEqual({ error: "Reintentar no lo arregla" });
   });
 });
