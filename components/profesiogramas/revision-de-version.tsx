@@ -2,12 +2,14 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 
 import { procesarVersionAction, rechazarVersionAction, validarVersionAction } from "@/lib/actions/profesiogramas";
 import { ESTADO_DE_VERSION, NOMBRE_DEL_TIPO, fechaCorta, fuenteDelDato } from "@/lib/profesiogramas";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { coincideOpcion } from "@/components/ui/select-con-busqueda";
 import type { DetalleDeVersion, TipoDeEvaluacion } from "@/types";
@@ -20,6 +22,7 @@ import type { DetalleDeVersion, TipoDeEvaluacion } from "@/types";
 export function RevisionDeVersion({ businessId, detalle: d }: { businessId: string; detalle: DetalleDeVersion }) {
   const router = useRouter();
   const [motivo, setMotivo] = useState("");
+  const [rechazando, setRechazando] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pendiente, start] = useTransition();
@@ -43,69 +46,84 @@ export function RevisionDeVersion({ businessId, detalle: d }: { businessId: stri
     });
   }
 
+  const porRevisar = v.estado === "REVIEW_REQUIRED" && esLaUltima;
+  const sePuedeLeer = v.estado === "PROCESSING" || v.estado === "FAILED" || v.estado === "REVIEW_REQUIRED";
+  const sePuedeRechazar = v.estado === "PROCESSING" || v.estado === "REVIEW_REQUIRED";
+
   return (
-    <div className="space-y-5">
-      <section className="space-y-2 rounded-xl border border-border bg-card p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="mr-auto text-base font-semibold">{d.documento.empresa}</h2>
+    <div className="space-y-6">
+      <Card className="space-y-3 p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <h2 className="min-w-0 text-lg font-semibold leading-snug">{d.documento.empresa}</h2>
           <Badge variant={estado.variant}>{estado.label}</Badge>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {v.nombreArchivo} · {d.documento.origen === "MANUAL" ? "cargado a mano" : "intranet"} · bajado{" "}
-          {fechaCorta(v.creadaEn)} · leído {fechaCorta(v.procesadaEn)}
-          {v.validadaEn && ` · validado ${fechaCorta(v.validadaEn)}`} · huella {v.sha256.slice(0, 12)}
-        </p>
+        {porRevisar && (
+          <p className="text-sm text-muted-foreground">
+            Abre el archivo original, compara los cargos y sus exámenes con los de abajo y, si coinciden, valídalo. Desde
+            ahí el bot lo puede usar.
+          </p>
+        )}
         {!esLaUltima && (
           <Alert variant="warning">Hay una versión más nueva de este profesiograma: esta ya no se usa.</Alert>
         )}
         {v.error && <Alert variant="error">{v.error}</Alert>}
-      </section>
+        <details className="text-sm text-muted-foreground">
+          <summary className="w-fit cursor-pointer hover:text-foreground">Datos del archivo</summary>
+          <p className="mt-2 break-words">
+            {v.nombreArchivo} · {d.documento.origen === "MANUAL" ? "subido a mano" : "de la intranet"} · bajado{" "}
+            {fechaCorta(v.creadaEn)} · leído {fechaCorta(v.procesadaEn)}
+            {v.validadaEn && ` · validado ${fechaCorta(v.validadaEn)}`} · huella {v.sha256.slice(0, 12)}
+          </p>
+        </details>
+      </Card>
 
       {v.avisos.length > 0 && (
-        <section className="space-y-2">
-          <h3 className="text-sm font-medium">Revisa esto contra el archivo ({v.avisos.length})</h3>
-          <ul className="space-y-1">
+        <Alert variant="warning" title={`Míralo con cuidado (${v.avisos.length})`}>
+          <ul className="mt-1 list-disc space-y-1 pl-4">
             {v.avisos.map((a) => (
-              <li key={a} className="rounded-lg border border-amber-500/40 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-                {a}
-              </li>
+              <li key={a}>{a}</li>
             ))}
           </ul>
-        </section>
+        </Alert>
       )}
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="mr-auto text-sm font-medium">
-            Lo que se extrajo: {d.cargos.length} cargos, {totalExamenes} datos
-          </h3>
-          <Input
-            type="search"
-            aria-label="Buscar cargo"
-            placeholder="Buscar cargo"
-            className="w-56"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
-        </div>
-        <ul className="space-y-2">
-          {cargos.map((c) => (
-            <li key={c.id} className="rounded-xl border border-border bg-card">
-              <details>
-                <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-2.5 text-sm">
-                  <span className="font-medium">{c.nombre}</span>
-                  {c.grupo && <span className="text-xs text-muted-foreground">{c.grupo}</span>}
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {c.hoja} {c.celda} · {c.examenes.length} datos
-                  </span>
-                </summary>
+      {d.cargos.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-semibold">
+              {d.cargos.length} cargos <span className="font-normal text-muted-foreground">· {totalExamenes} datos</span>
+            </h3>
+            <Input
+              type="search"
+              aria-label="Buscar cargo"
+              placeholder="Buscar cargo"
+              className="w-full sm:w-56"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
+          <Card className="overflow-hidden">
+            <ul className="divide-y divide-border">
+              {cargos.map((c) => (
+                <li key={c.id}>
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted sm:px-5 [&::-webkit-details-marker]:hidden">
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium">{c.nombre}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {[c.grupo, c.celda && `${c.hoja ?? ""} ${c.celda}`.trim()].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{c.examenes.length} datos</span>
+                    </summary>
                 <div className="space-y-3 border-t border-border px-4 py-3">
                   {(Object.keys(NOMBRE_DEL_TIPO) as TipoDeEvaluacion[]).map((t) => {
                     const xs = c.examenes.filter((x) => x.tipo === t);
                     if (xs.length === 0) return null;
                     return (
                       <div key={t}>
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        <p className="text-xs font-medium text-muted-foreground">
                           {NOMBRE_DEL_TIPO[t]}
                         </p>
                         <ul className="mt-1 space-y-0.5 text-sm">
@@ -130,51 +148,72 @@ export function RevisionDeVersion({ businessId, detalle: d }: { businessId: stri
                   })}
                   {c.examenes.length === 0 && <p className="text-sm text-muted-foreground">Sin exámenes leídos.</p>}
                 </div>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </section>
+                  </details>
+                </li>
+              ))}
+            </ul>
+            {cargos.length === 0 && (
+              <p className="px-4 py-10 text-center text-sm text-muted-foreground">Ningún cargo con ese nombre.</p>
+            )}
+          </Card>
+        </section>
+      )}
 
       {error && <Alert variant="error">{error}</Alert>}
 
-      <section className="flex flex-wrap items-end gap-2 rounded-xl border border-border p-4">
-        {v.estado === "REVIEW_REQUIRED" && esLaUltima && (
-          <Button
-            onClick={() => {
-              if (!window.confirm("¿Revisaste lo extraído contra el archivo? Al validarlo, la auxiliar lo podrá consultar.")) return;
-              hacer(() => validarVersionAction(businessId, v.id));
-            }}
-            loading={pendiente}
-          >
-            Validar: coincide con el archivo
-          </Button>
-        )}
-        {(v.estado === "PROCESSING" || v.estado === "FAILED" || v.estado === "REVIEW_REQUIRED") && (
-          <Button variant="outline" disabled={pendiente} onClick={() => hacer(() => procesarVersionAction(businessId, v.id))}>
-            {v.estado === "PROCESSING" ? "Leer con IA" : "Leer otra vez"}
-          </Button>
-        )}
-        {(v.estado === "PROCESSING" || v.estado === "REVIEW_REQUIRED") && (
-          <>
-            <Input
-              aria-label="Motivo del rechazo"
-              placeholder="Motivo del rechazo"
-              className="w-full sm:w-72"
-              value={motivo}
-              onChange={(e) => setMotivo(e.target.value)}
-              maxLength={500}
-            />
-            <Button
-              variant="outline"
-              disabled={pendiente || !motivo.trim()}
-              onClick={() => hacer(() => rechazarVersionAction(businessId, v.id, motivo.trim()))}
-            >
-              Rechazar
-            </Button>
-          </>
-        )}
-      </section>
+      {(porRevisar || sePuedeLeer || sePuedeRechazar) && (
+        <Card className="sticky bottom-0 space-y-3 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {porRevisar && (
+              <Button
+                onClick={() => {
+                  if (!window.confirm("¿Ya lo comparaste con el archivo? Al validarlo, el bot lo empieza a usar.")) return;
+                  hacer(() => validarVersionAction(businessId, v.id));
+                }}
+                loading={pendiente}
+              >
+                Validar: coincide con el archivo
+              </Button>
+            )}
+            {sePuedeLeer && (
+              <Button
+                variant={v.estado === "PROCESSING" ? "primary" : "outline"}
+                disabled={pendiente}
+                onClick={() => hacer(() => procesarVersionAction(businessId, v.id))}
+              >
+                {v.estado === "PROCESSING" ? "Leer con IA" : "Leer otra vez"}
+              </Button>
+            )}
+            {sePuedeRechazar && !rechazando && (
+              <Button variant="ghost" disabled={pendiente} onClick={() => setRechazando(true)}>
+                Está mal
+              </Button>
+            )}
+          </div>
+          {sePuedeRechazar && rechazando && (
+            <div className="flex flex-wrap gap-2">
+              <Input
+                aria-label="Motivo del rechazo"
+                placeholder="Qué está mal"
+                className="w-full sm:w-80"
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                maxLength={500}
+              />
+              <Button
+                variant="outline"
+                disabled={pendiente || !motivo.trim()}
+                onClick={() => hacer(() => rechazarVersionAction(businessId, v.id, motivo.trim()))}
+              >
+                Rechazar
+              </Button>
+              <Button variant="ghost" onClick={() => setRechazando(false)}>
+                Cancelar
+              </Button>
+            </div>
+          )}
+        </Card>
+      )}
     </div>
   );
 }

@@ -4878,6 +4878,7 @@ export type NotificationType =
   | "PEDIDO_PAGADO"
   | "ASESORIA_SOLICITADA"
   | "STOCK_POR_CONFIRMAR"
+  | "PROFESIOGRAMA_ESCALADO"
   | "DESCONOCIDA";
 
 /**

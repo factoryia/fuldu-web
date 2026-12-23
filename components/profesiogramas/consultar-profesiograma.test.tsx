@@ -76,4 +76,18 @@ describe("Consultar profesiograma", () => {
     expect(await screen.findByText("Escribe por qué lo escalas.")).toBeTruthy();
     expect(escalar).not.toHaveBeenCalled();
   });
+
+  it("si algo no cuadra se escala con el motivo, sin confirmar", async () => {
+    consultar.mockResolvedValue({ ok: true, valor: base });
+    escalar.mockResolvedValue({ ok: true, valor: true });
+    llenar();
+
+    const noCuadra = (await screen.findByRole("button", { name: "Algo no cuadra" })) as HTMLButtonElement;
+    await waitFor(() => expect(noCuadra.disabled).toBe(false));
+    fireEvent.click(noCuadra);
+    fireEvent.change(screen.getByLabelText("Motivo para escalar"), { target: { value: "Falta la edad" } });
+    fireEvent.click(screen.getByRole("button", { name: "Escalar" }));
+    await waitFor(() => expect(escalar).toHaveBeenCalledWith("b1", "c1", "Falta la edad"));
+    expect(confirmar).not.toHaveBeenCalled();
+  });
 });

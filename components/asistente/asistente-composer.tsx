@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { BotonFoto } from "@/components/asistente/boton-foto";
 import { COMPLEMENTOS, type ComplementoId } from "@/lib/complementos";
 import { sugerenciasPara } from "@/lib/asistente/capacidades";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ type Props = {
   valor: string;
   onChange: (v: string) => void;
   onEnviar: () => void;
+  onFoto: (foto: File) => void;
   pensando: boolean;
   instalados: ComplementoId[];
   inputRef?: React.RefObject<HTMLTextAreaElement | null>;
@@ -40,6 +42,7 @@ export function AsistenteComposer({
   valor,
   onChange,
   onEnviar,
+  onFoto,
   pensando,
   instalados,
   inputRef,
@@ -321,6 +324,8 @@ export function AsistenteComposer({
           aria-label="Mensaje para el asistente"
           className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2.5 text-[15px] leading-snug text-foreground outline-none placeholder:text-subtle sm:px-2"
         />
+
+        <BotonFoto onFoto={onFoto} disabled={pensando} className="mb-0.5" />
 
         <button
           type="submit"

@@ -13,6 +13,7 @@ const {
   changeSuperAdmin,
   listAssistantChannels,
   listSuperAdminActivity,
+  readAssistantPhoto,
   removeAssistantChannel,
 } = await import("./api");
 
@@ -157,5 +158,18 @@ describe("las cuentas de superadministrador", () => {
     );
     expect(sinFiltro).toContain("/api/platform/super-admins/activity?page=0&size=20");
     expect(sinFiltro).not.toContain("action=");
+  });
+});
+
+describe("la foto de la orden", () => {
+  it("viaja como formulario, no como JSON: si no, el servidor no encuentra el archivo", async () => {
+    const enviado = responde(200, JSON.stringify({ lectura: "Empresa: UNO" }));
+    const r = await readAssistantPhoto("b1", new File(["x"], "orden.jpg", { type: "image/jpeg" }));
+    expect(r.lectura).toBe("Empresa: UNO");
+    const [url, init] = enviado.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain("/api/businesses/b1/assistant/photo");
+    expect(init.body).toBeInstanceOf(FormData);
+    expect(new Headers(init.headers).get("Content-Type")).toBeNull();
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer un-token");
   });
 });

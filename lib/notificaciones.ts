@@ -38,6 +38,7 @@ export const AVISO_TONO: Record<NotificationType, Tono> = {
   PEDIDO_PAGADO: "success",
   ASESORIA_SOLICITADA: "warning",
   STOCK_POR_CONFIRMAR: "warning",
+  PROFESIOGRAMA_ESCALADO: "warning",
   DESCONOCIDA: "neutral",
 };
 
@@ -61,5 +62,6 @@ export const AVISO_ORIGEN: Record<NotificationType, string> = {
   PEDIDO_PAGADO: "Pedidos",
   ASESORIA_SOLICITADA: "Bandeja",
   STOCK_POR_CONFIRMAR: "Bandeja",
+  PROFESIOGRAMA_ESCALADO: "Profesiogramas",
   DESCONOCIDA: "Notificaciones",
 };

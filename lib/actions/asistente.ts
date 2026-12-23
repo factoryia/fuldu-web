@@ -1,6 +1,6 @@
 "use server";
 
-import { askAssistant, BackendError, renewAssistantImageUrl } from "@/lib/api";
+import { askAssistant, BackendError, readAssistantPhoto, renewAssistantImageUrl } from "@/lib/api";
 import { esMensaje, type ImagenDelAsistente, type Turno } from "@/lib/asistente/memoria";
 
 export type { ImagenDelAsistente, Turno, TurnoMensaje, TurnoMarker } from "@/lib/asistente/memoria";
@@ -51,6 +51,21 @@ export async function preguntarAlAsistente(
       return { error: e.message };
     }
     return { error: "No se pudo hablar con el asistente." };
+  }
+}
+
+/** Lee la foto de una orden (o cualquier otra) para mandarla como texto al asistente. */
+export async function leerFotoParaElAsistente(
+  businessId: string,
+  datos: FormData,
+): Promise<{ error?: string; lectura?: string }> {
+  const foto = datos.get("foto");
+  if (!(foto instanceof File) || foto.size === 0) return { error: "La foto llegó vacía." };
+  try {
+    return { lectura: (await readAssistantPhoto(businessId, foto)).lectura };
+  } catch (e) {
+    if (e instanceof BackendError && e.status === 400) return { error: e.message };
+    return { error: "No se pudo leer la foto. Inténtalo de nuevo o escribe los datos." };
   }
 }
 

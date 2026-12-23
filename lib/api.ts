@@ -5802,6 +5802,15 @@ export function askAssistant(
   );
 }
 
+/** Lo que dice una foto adjunta en el chat del asistente. El backend la lee y no la guarda. */
+export function readAssistantPhoto(businessId: string, foto: File) {
+  const body = new FormData();
+  body.append("file", foto);
+  // request() marca todo como JSON y el servidor no encontraria el archivo.
+  return enviarFormulario<{ lectura: string }>(`/api/businesses/${businessId}/assistant/photo`, body,
+    "No se pudo leer la foto");
+}
+
 /**
  * Una URL nueva para una imagen que el asistente ya enseno. La clave sale del
  * historial del navegador; el servidor comprueba que sea de este negocio.
@@ -7198,11 +7207,6 @@ export function subirProfesiograma(businessId: string, file: File, empresa: stri
   body.append("empresa", empresa);
   return enviarFormulario<import("@/types").VersionDeProfesiograma>(`${RUTA_PROF(businessId)}/documentos`, body,
     "No se pudo subir el profesiograma");
-}
-
-export function procesarPendientesDeProfesiogramas(businessId: string, maximo: number) {
-  return request<{ procesadas: number }>(`${RUTA_PROF(businessId)}/procesar-pendientes?maximo=${maximo}`,
-    { method: "POST" });
 }
 
 export function getVersionDeProfesiograma(businessId: string, versionId: string) {
