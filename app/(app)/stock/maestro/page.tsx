@@ -28,7 +28,12 @@ export const metadata = { title: "Maestro de insumos" };
  * Nada de esto esta fijo en el codigo: se cambia aqui y vale en el siguiente
  * calculo.
  */
-export default async function MaestroPage() {
+export default async function MaestroPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ver?: string }>;
+}) {
+  const { ver } = await searchParams;
   const user = await getUser();
   const businessId = user?.businessId;
   if (!businessId || !(await businessHasModule(businessId, "SUPPLY"))) {
@@ -75,6 +80,7 @@ export default async function MaestroPage() {
           categorias={categorias}
           sedesDelPos={sedes.filter((s) => !/planta|bodega/i.test(s.sede)).map((s) => s.sede)}
           puedeEditar={can(acceso, "PUT_ABASTECIMIENTO")}
+          pestana={ver}
         />
       )}
     </PageContainer>
