@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 
-import { guardarFuenteAction, procesarPendientesAction, sincronizarAction } from "@/lib/actions/profesiogramas";
+import { guardarFuenteAction, sincronizarAction } from "@/lib/actions/profesiogramas";
 import { fechaCorta } from "@/lib/profesiogramas";
 import { cn } from "@/lib/utils";
 import { Alert } from "@/components/ui/alert";
@@ -14,8 +15,8 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { DocumentoDeProfesiograma, FuenteDeProfesiogramas } from "@/types";
 
-/** De a pocos por llamada: cada documento es una lectura de la IA y asi el avance se ve. */
-const POR_TANDA = 2;
+/** Los lee el servidor, con o sin esta pantalla abierta; aqui solo se mira cuantos van. */
+const CADA_CUANTO_SE_MIRA = 10_000;
 
 type Aviso = { tipo: "success" | "error"; texto: string } | null;
 
@@ -35,11 +36,7 @@ export function PasosDeProfesiogramas({
   const [cambiando, setCambiando] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [trayendo, traer] = useTransition();
-  const [leidos, setLeidos] = useState<number | null>(null);
-  const seguir = useRef(false);
-
-  // Al salir de la pantalla no se piden mas lecturas.
-  useEffect(() => () => void (seguir.current = false), []);
+  const router = useRouter();
 
   const activos = documentos.filter((d) => d.activoEnFuente && d.estadoUltima);
   const cuantos = (e: DocumentoDeProfesiograma["estadoUltima"]) => activos.filter((d) => d.estadoUltima === e).length;
@@ -50,9 +47,16 @@ export function PasosDeProfesiogramas({
 
   const conectada = Boolean(fuente?.configurada);
   const hayDocumentos = activos.length > 0;
-  const leyendo = leidos !== null;
   // Un archivo subido a mano deja seguir aunque la intranet no este conectada.
-  const actual = !conectada && !hayDocumentos ? 1 : !hayDocumentos ? 2 : porLeer > 0 || leyendo ? 3 : porRevisar > 0 ? 4 : 0;
+  const actual = !conectada && !hayDocumentos ? 1 : !hayDocumentos ? 2 : porLeer > 0 ? 3 : porRevisar > 0 ? 4 : 0;
+
+  useEffect(() => {
+    if (porLeer === 0) return;
+    const id = setInterval(() => {
+      if (!document.hidden) router.refresh();
+    }, CADA_CUANTO_SE_MIRA);
+    return () => clearInterval(id);
+  }, [porLeer, router]);
 
   function traerDocumentos() {
     setAviso(null);
@@ -60,31 +64,6 @@ export function PasosDeProfesiogramas({
       const r = await sincronizarAction(businessId);
       setAviso(r.ok ? { tipo: "success", texto: r.valor } : { tipo: "error", texto: r.message });
     });
-  }
-
-  async function leerTodos() {
-    setAviso(null);
-    seguir.current = true;
-    let van = 0;
-    setLeidos(0);
-    try {
-      while (seguir.current) {
-        const r = await procesarPendientesAction(businessId, POR_TANDA);
-        if (!r.ok) {
-          setAviso({ tipo: "error", texto: `${r.message}. Ya se leyeron ${van}; puedes seguir donde quedó.` });
-          return;
-        }
-        if (r.valor === 0) break;
-        van += r.valor;
-        setLeidos(van);
-      }
-      setAviso({ tipo: "success", texto: `Se leyeron ${van}. Ahora revísalos y valídalos.` });
-    } catch {
-      setAviso({ tipo: "error", texto: `Se cortó la conexión. Ya se leyeron ${van}; puedes seguir donde quedó.` });
-    } finally {
-      seguir.current = false;
-      setLeidos(null);
-    }
   }
 
   const ultima = fuente?.ultima;
@@ -141,7 +120,7 @@ export function PasosDeProfesiogramas({
           }
           accion={
             conectada && (
-              <Button size="sm" variant={actual === 2 ? "primary" : "outline"} loading={trayendo} disabled={leyendo} onClick={traerDocumentos}>
+              <Button size="sm" variant={actual === 2 ? "primary" : "outline"} loading={trayendo} onClick={traerDocumentos}>
                 {hayDocumentos ? "Buscar cambios" : "Traer documentos"}
               </Button>
             )
@@ -151,29 +130,14 @@ export function PasosDeProfesiogramas({
         <Paso
           n={3}
           titulo="Que la IA los lea"
-          hecho={hayDocumentos && porLeer === 0 && !leyendo}
+          hecho={hayDocumentos && porLeer === 0}
           actual={actual === 3}
           detalle={
-            leyendo
-              ? `Leyendo… van ${leidos}, faltan ${porLeer}. Deja esta página abierta.`
-              : !hayDocumentos
-                ? "Encuentra los cargos y sus exámenes en cada archivo."
-                : porLeer > 0
-                  ? `${porLeer === 1 ? "Falta" : "Faltan"} ${porLeer} de ${activos.length}. Puedes parar y seguir después.`
-                  : `${activos.length - fallaron} leídos${fallaron ? ` · ${fallaron} no se pudieron leer` : ""}`
-          }
-          accion={
-            leyendo ? (
-              <Button size="sm" variant="outline" onClick={() => (seguir.current = false)}>
-                Parar
-              </Button>
-            ) : (
-              porLeer > 0 && (
-                <Button size="sm" disabled={trayendo} onClick={leerTodos}>
-                  Leer {porLeer === 1 ? "el que falta" : `los ${porLeer}`}
-                </Button>
-              )
-            )
+            !hayDocumentos
+              ? "Encuentra los cargos y sus exámenes en cada archivo."
+              : porLeer > 0
+                ? `Leyendo: van ${activos.length - porLeer} de ${activos.length}. Sigue solo, puedes cerrar esta página.`
+                : `${activos.length - fallaron} leídos${fallaron ? ` · ${fallaron} no se pudieron leer` : ""}`
           }
         >
           {hayDocumentos && porLeer > 0 && <Avance hechos={activos.length - porLeer} total={activos.length} nombre="Leídos" />}

@@ -7209,11 +7209,6 @@ export function subirProfesiograma(businessId: string, file: File, empresa: stri
     "No se pudo subir el profesiograma");
 }
 
-export function procesarPendientesDeProfesiogramas(businessId: string, maximo: number) {
-  return request<{ procesadas: number }>(`${RUTA_PROF(businessId)}/procesar-pendientes?maximo=${maximo}`,
-    { method: "POST" });
-}
-
 export function getVersionDeProfesiograma(businessId: string, versionId: string) {
   return request<import("@/types").DetalleDeVersion>(`${RUTA_PROF(businessId)}/versiones/${versionId}`);
 }

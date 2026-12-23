@@ -5,11 +5,12 @@ import type { DocumentoDeProfesiograma, EstadoDeVersion, FuenteDeProfesiogramas 
 
 const guardar = vi.fn();
 const traer = vi.fn();
-const leer = vi.fn();
+const refrescar = vi.fn();
+const router = { refresh: refrescar, push: vi.fn(), replace: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/lib/actions/profesiogramas", () => ({
   guardarFuenteAction: (...a: unknown[]) => guardar(...a),
   sincronizarAction: (...a: unknown[]) => traer(...a),
-  procesarPendientesAction: (...a: unknown[]) => leer(...a),
   subirProfesiogramaAction: vi.fn(),
   consultarProfesiogramaAction: vi.fn(),
   confirmarConsultaAction: vi.fn(),
@@ -61,20 +62,28 @@ describe("Pantalla de profesiogramas", () => {
     expect(await screen.findByText("La intranet no respondió.")).toBeTruthy();
   });
 
-  it("lee por tandas hasta que no queda ninguno", async () => {
-    leer.mockResolvedValueOnce({ ok: true, valor: 2 }).mockResolvedValueOnce({ ok: true, valor: 1 }).mockResolvedValue({ ok: true, valor: 0 });
-    abrir([doc("a", "PROCESSING"), doc("b", "PROCESSING"), doc("c", "PROCESSING")], conectada);
-    fireEvent.click(screen.getByRole("button", { name: "Leer los 3" }));
-    expect(await screen.findByText(/Se leyeron 3/)).toBeTruthy();
-    expect(leer).toHaveBeenCalledTimes(3);
+  it("la lectura sigue sola: muestra cuántos van y se actualiza mientras falten", () => {
+    vi.useFakeTimers();
+    try {
+      abrir([doc("a", "REVIEW_REQUIRED"), doc("b", "PROCESSING"), doc("c", "PROCESSING")], conectada);
+      expect(screen.getByText(/van 1 de 3.*puedes cerrar esta página/)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /^Leer/ })).toBeNull();
+      vi.advanceTimersByTime(20_000);
+      expect(refrescar).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it("si una tanda falla se detiene y dice cuántos van", async () => {
-    leer.mockResolvedValueOnce({ ok: true, valor: 2 }).mockResolvedValue({ ok: false, message: "No se pudo" });
-    abrir([doc("a", "PROCESSING")], conectada);
-    fireEvent.click(screen.getByRole("button", { name: "Leer el que falta" }));
-    expect(await screen.findByText(/Ya se leyeron 2/)).toBeTruthy();
-    expect(leer).toHaveBeenCalledTimes(2);
+  it("con todo leído no se queda preguntando", () => {
+    vi.useFakeTimers();
+    try {
+      abrir([doc("a", "REVIEW_REQUIRED")], conectada);
+      vi.advanceTimersByTime(60_000);
+      expect(refrescar).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("con uno validado abre en Consultar; la lista pone primero lo que hay que revisar", () => {

@@ -9,7 +9,6 @@ import {
   consultarProfesiograma,
   escalarConsultaDeProfesiograma,
   guardarFuenteDeProfesiogramas,
-  procesarPendientesDeProfesiogramas,
   procesarVersionDeProfesiograma,
   rechazarVersionDeProfesiograma,
   sincronizarProfesiogramas,
@@ -94,16 +93,6 @@ export async function sincronizarAction(businessId: string): Promise<ResultadoPr
     };
   } catch (e) {
     return fallo(e, "No se pudo sincronizar");
-  }
-}
-
-export async function procesarPendientesAction(businessId: string, maximo: number): Promise<ResultadoProf<number>> {
-  try {
-    const r = await procesarPendientesDeProfesiogramas(businessId, maximo);
-    revalidatePath(RUTA);
-    return { ok: true, valor: r.procesadas };
-  } catch (e) {
-    return fallo(e, "No se pudieron leer los pendientes");
   }
 }
 
