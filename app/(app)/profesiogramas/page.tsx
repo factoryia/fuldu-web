@@ -10,8 +10,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ConsultarProfesiograma } from "@/components/profesiogramas/consultar-profesiograma";
-import { DocumentosDeProfesiogramas } from "@/components/profesiogramas/documentos-de-profesiogramas";
+import { PantallaDeProfesiogramas } from "@/components/profesiogramas/pantalla-de-profesiogramas";
 import type { DocumentoDeProfesiograma, FuenteDeProfesiogramas } from "@/types";
 
 export const metadata = { title: "Profesiogramas" };
@@ -49,23 +48,18 @@ export default async function ProfesiogramasPage() {
   }
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Profesiogramas"
-        description="Qué exámenes lleva un cargo según el profesiograma vigente de su empresa. Nada se inventa: cada dato dice de qué celda sale y lo confirmas antes de pasarlo a SGM."
-      />
+    <PageContainer content>
+      <PageHeader title="Profesiogramas" description="Qué exámenes lleva cada cargo, según su empresa." />
       {error ? (
         <Alert variant="error">{error}</Alert>
       ) : (
-        <div className="space-y-10">
-          {consulta && <ConsultarProfesiograma businessId={businessId} documentos={documentos} />}
-          {administra && (
-            <section className="space-y-3">
-              <h2 className="text-base font-semibold">Documentos y revisión</h2>
-              <DocumentosDeProfesiogramas businessId={businessId} documentos={documentos} fuente={fuente} />
-            </section>
-          )}
-        </div>
+        <PantallaDeProfesiogramas
+          businessId={businessId}
+          documentos={documentos}
+          fuente={fuente}
+          consulta={consulta}
+          administra={administra}
+        />
       )}
     </PageContainer>
   );

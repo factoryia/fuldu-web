@@ -38,10 +38,10 @@ export default async function VersionPage({ params }: { params: Promise<{ versio
   }
 
   return (
-    <PageContainer>
+    <PageContainer content>
       <PageHeader
         title="Revisar profesiograma"
-        description="Compara lo extraído con el archivo. Solo lo validado se usa en las consultas."
+        description="Compara lo que leyó la IA con el archivo."
         action={
           <ButtonLink href="/profesiogramas" variant="outline" size="sm">
             Volver
