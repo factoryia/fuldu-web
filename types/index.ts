@@ -499,8 +499,8 @@ export interface Wallet {
 }
 
 export const CHANNEL_LABEL: Record<ChannelChoice, string> = {
-  WHATSAPP_API: "WhatsApp API",
-  WHATSAPP_COEXISTENCE: "WhatsApp Coexistence",
+  WHATSAPP_API: "WhatsApp (número nuevo)",
+  WHATSAPP_COEXISTENCE: "WhatsApp (el del celular)",
   OWN_PROVIDER: "YCloud",
 };
 

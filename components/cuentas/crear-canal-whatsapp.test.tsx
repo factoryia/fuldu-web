@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Integration, MetaSetup } from "@/types";
 
 vi.mock("@/lib/actions/integration", () => ({ saveIntegrationAction: vi.fn(async () => ({})) }));
-vi.mock("@/components/cuentas/meta-signup-button", () => ({ MetaSignupButton: () => <button type="button">Comience</button> }));
+vi.mock("@/components/cuentas/meta-signup-button", () => ({ MetaSignupButton: ({ modo, etiqueta }: { modo: string; etiqueta: string }) => (
+    <button type="button" data-modo={modo}>{etiqueta}</button>
+  ),
+}));
 
 vi.mock("@/lib/actions/asistente", () => ({ preguntarAlAsistente: vi.fn() }));
 
@@ -49,4 +52,13 @@ describe("Crear canal: YCloud (Pachamama, 28-oct-2026)", () => {
     render(<CrearCanalWhatsApp businessId="b" setup={setup} onClose={vi.fn()} onConnected={vi.fn()} onAmbiguous={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Conectar con YCloud" })).toBeNull();
   });
+});
+
+it("pregunta por el numero con palabras del negocio y cada respuesta abre su camino", () => {
+  render(<CrearCanalWhatsApp businessId="b" setup={setup} integration={pachamama} onClose={vi.fn()} onConnected={vi.fn()} onAmbiguous={vi.fn()} />);
+
+  expect(screen.getByText("¿Qué número vas a conectar?")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Conectar número nuevo" }).dataset.modo).toBe("api");
+  expect(screen.getByRole("button", { name: "Conectar el de mi celular" }).dataset.modo).toBe("coexistencia");
+  expect(document.body.textContent).not.toMatch(/coexist|API de WhatsApp/i);
 });

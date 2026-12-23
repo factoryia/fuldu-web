@@ -61,7 +61,7 @@ export function IntegrationPanel({
 
       {isModeChange && (
         <Alert variant="info">
-          Cambiar entre WhatsApp API y Coexistence no toca tu bandeja: solo
+          Cambiar entre un número nuevo y el de tu celular no toca tu bandeja: solo
           indica como vas a registrar el numero en Meta.
         </Alert>
       )}

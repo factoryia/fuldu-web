@@ -8,6 +8,7 @@ import { IntegrationPanel } from "@/components/integracion/integration-panel";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { NUMERO_DEL_CELULAR, NUMERO_NUEVO } from "@/lib/channels";
 import type { Integration, MetaSetup } from "@/types";
 
 /**
@@ -61,62 +62,62 @@ export function CrearCanalWhatsApp({
   }
 
   return (
-    <Dialog title="Crear canal" onClose={onClose} size="xl">
-      {setup.ready && <EnlaceDeConexion businessId={businessId} />}
-      {integration && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logos/ycloud.png" alt="" className="h-6 w-auto" />
-            <p className="text-sm text-muted-foreground">
-              ¿El numero esta en YCloud? Conectalo con la API key de tu cuenta.
-            </p>
-          </div>
-          <Button variant="secondary" onClick={() => setYcloud(true)}>
-            Conectar con YCloud
-          </Button>
-        </div>
-      )}
+    <Dialog title="Conecta tu WhatsApp" onClose={onClose} size="xl">
       {!setup.ready ? (
         <Alert variant="info">
           Falta configurar las credenciales de la app de Meta en el servidor. Sin ellas no
           se puede conectar una cuenta de WhatsApp.
         </Alert>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Opcion
-            variante="api"
-            logo="/logos/whatsapp.svg"
-            titulo="API de WhatsApp Business"
-            detalle="Para empresas que atienden a clientes a escala desde Chats, con acceso programatico al numero."
-          >
-            <MetaSignupButton
-              businessId={businessId}
-              setup={setup}
-              modo="api"
-              etiqueta="Comience"
-              conFlecha
-              compacto
-              onConnected={onConnected}
-              onAmbiguous={onAmbiguous}
-            />
-          </Opcion>
-          <Opcion
-            variante="coexistencia"
-            logo="/logos/whatsapp-coexist.svg"
-            titulo="Coexistencia de la aplicacion WhatsApp Business"
-            detalle="Registrate con tu cuenta y numero de WhatsApp Business existentes. El celular sigue funcionando."
-          >
-            <MetaSignupButton
-              businessId={businessId}
-              setup={setup}
-              modo="coexistencia"
-              etiqueta="Comience"
-              compacto
-              onConnected={onConnected}
-              onAmbiguous={onAmbiguous}
-            />
-          </Opcion>
+        <>
+          <p className="mb-3 text-base font-medium">¿Qué número vas a conectar?</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Opcion logo="/logos/whatsapp.svg" {...NUMERO_NUEVO}>
+              <MetaSignupButton
+                businessId={businessId}
+                setup={setup}
+                modo="api"
+                etiqueta="Conectar número nuevo"
+                compacto
+                onConnected={onConnected}
+                onAmbiguous={onAmbiguous}
+              />
+            </Opcion>
+            <Opcion
+              logo="/logos/whatsapp-coexist.svg"
+              {...NUMERO_DEL_CELULAR}
+              nota="¿Lo tienes en el WhatsApp normal? Pásalo primero a la app WhatsApp Business."
+            >
+              <MetaSignupButton
+                businessId={businessId}
+                setup={setup}
+                modo="coexistencia"
+                etiqueta="Conectar el de mi celular"
+                compacto
+                onConnected={onConnected}
+                onAmbiguous={onAmbiguous}
+              />
+            </Opcion>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Se abre una ventana de Facebook: entra con la cuenta que administra tu empresa.
+          </p>
+        </>
+      )}
+      {setup.ready && (
+        <div className="mt-4">
+          <EnlaceDeConexion businessId={businessId} />
+        </div>
+      )}
+      {integration && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
+          <p className="text-sm">
+            <span className="font-medium">¿Tu número ya está en YCloud?</span>{" "}
+            <span className="text-muted-foreground">Conéctalo con la API key de esa cuenta.</span>
+          </p>
+          <Button variant="secondary" onClick={() => setYcloud(true)}>
+            Conectar con YCloud
+          </Button>
         </div>
       )}
     </Dialog>
@@ -124,67 +125,28 @@ export function CrearCanalWhatsApp({
 }
 
 function Opcion({
-  variante,
   logo,
   titulo,
   detalle,
+  nota,
   children,
 }: {
-  variante: "api" | "coexistencia";
   logo: string;
   titulo: string;
   detalle: string;
+  nota?: string;
   children: ReactNode;
 }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-border">
-      {variante === "api" ? <PortadaApi /> : <PortadaCoexistencia logo={logo} />}
-      <div className="flex flex-1 flex-col gap-4 p-5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} alt="" width={40} height={40} className="size-10 rounded-xl" />
-        <div>
-          <h3 className="text-sm font-semibold tracking-tight">{titulo}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{detalle}</p>
-        </div>
-        <div className="mt-auto">{children}</div>
-      </div>
-    </article>
-  );
-}
-
-function PortadaApi() {
-  return (
-    <div className="relative h-40 overflow-hidden bg-muted">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,currentColor_1px,transparent_1px)] bg-size-[14px_14px] text-foreground opacity-[0.07]" />
-      <div className="relative flex h-full items-end justify-center gap-2 px-4 pb-5">
-        <Chip>Chats</Chip>
-        <Chip>Plantillas</Chip>
-        <Chip>API</Chip>
-      </div>
-    </div>
-  );
-}
-
-function PortadaCoexistencia({ logo }: { logo: string }) {
-  return (
-    <div className="relative flex h-40 items-center justify-center overflow-hidden bg-muted">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,currentColor_1px,transparent_1px)] bg-size-[14px_14px] text-foreground opacity-[0.05]" />
+    <article className="flex flex-col gap-4 rounded-xl border border-border p-5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={logo}
-        alt=""
-        width={72}
-        height={72}
-        className="relative size-18 rounded-2xl"
-      />
-    </div>
-  );
-}
-
-function Chip({ children }: { children: string }) {
-  return (
-    <span className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-[11px] font-medium shadow-sm">
-      {children}
-    </span>
+      <img src={logo} alt="" width={40} height={40} className="size-10 rounded-xl" />
+      <div>
+        <h3 className="text-base font-semibold tracking-tight">{titulo}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{detalle}</p>
+        {nota && <p className="mt-2 text-xs text-muted-foreground">{nota}</p>}
+      </div>
+      <div className="mt-auto">{children}</div>
+    </article>
   );
 }
