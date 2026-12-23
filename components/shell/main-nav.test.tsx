@@ -56,3 +56,13 @@ describe.each(MENUS)("Pruebas en el menu de %s", (_nombre, pintar) => {
     expect(chats().getAttribute("aria-current")).toBe("page");
   });
 });
+
+it("en el celular Canales sale una vez, y solo para quien los administra", () => {
+  render(<NavLinks role="BUSINESS_OWNER" />);
+  expect(screen.getAllByRole("link", { name: "Canales" }).map((a) => a.getAttribute("href"))).toEqual([
+    "/ajustes/cuentas",
+  ]);
+  cleanup();
+  render(<NavLinks role="AGENT" permissions={["GET_CHATS"]} />);
+  expect(screen.queryByRole("link", { name: "Canales" })).toBeNull();
+});

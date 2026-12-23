@@ -13,6 +13,7 @@ import {
   House,
   MapPin,
   NotebookPen,
+  Plug,
   Settings2,
   BookOpen,
   Bot,
@@ -41,7 +42,7 @@ import { recordarRail } from "@/lib/shell-sidebar";
 
 import { SUPERADMIN_INICIO, SUPERADMIN_NAV, seccionActiva } from "@/lib/superadmin/nav";
 import type { Role } from "@/types";
-import { esBandeja, esAdmin, esAjustes } from "@/lib/shell";
+import { esBandeja, esAdmin, esAjustes, esCanales } from "@/lib/shell";
 import { RAIL_ACCOUNT_LINKS, RailAccountMenu } from "./rail-account-menu";
 import { TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pantallas";
 
@@ -59,6 +60,7 @@ import { TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pan
 const PRINCIPALES = [
   { href: "/inicio", label: "Inicio", icon: House },
   { href: "/inbox", label: "Bandeja", icon: MessagesSquare },
+  { href: "/ajustes/cuentas", label: "Canales", icon: Plug, permission: ["GET_CANALES"] as const },
   { href: "/seguimiento", label: "Seguimiento", icon: CornerUpRight, permission: ["GET_SEGUIMIENTO"] as const },
   { href: "/notas", label: "Notas e historial", icon: NotebookPen },
   { href: "/agentes", label: "Agentes", icon: Bot, permission: ["GET_AGENTES"] as const },
@@ -205,8 +207,9 @@ export function IconRail({
         !pathname.startsWith("/ajustes/soporte")
       );
     }
+    if (href === "/ajustes/cuentas") return esCanales(pathname);
     if (href === "/inbox") {
-      return esBandeja(pathname) && !FUERA_DE_BANDEJA.some((r) => pathname.startsWith(r));
+      return esBandeja(pathname) && !esCanales(pathname) && !FUERA_DE_BANDEJA.some((r) => pathname.startsWith(r));
     }
     if (href === "/admin") return esAdmin(pathname);
     return estaEn(href);

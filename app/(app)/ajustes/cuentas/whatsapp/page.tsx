@@ -26,7 +26,11 @@ import { whatsappAccountLimit } from "@/lib/cuentas";
 export const metadata = { title: "Cuentas · WhatsApp" };
 export const dynamic = "force-dynamic";
 
-export default async function WhatsAppCuentasPage() {
+export default async function WhatsAppCuentasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ conectar?: string }>;
+}) {
   const user = await getUser();
 
   if (!user?.businessId) {
@@ -59,6 +63,7 @@ export default async function WhatsAppCuentasPage() {
   }
 
   const businessId = user.businessId;
+  const { conectar } = await searchParams;
   const [integration, setup, meta, canales, numeros, candidatos] = await withValidSession(() =>
     Promise.all([
       getIntegration(),
@@ -108,6 +113,7 @@ export default async function WhatsAppCuentasPage() {
         plan={setup.plan}
         limit={limit}
         meta={meta}
+        abrirAlEntrar={conectar === "1"}
         puede={{
           crear: can(acceso, "POST_CANALES"),
           cambiar: can(acceso, "PUT_CANALES"),

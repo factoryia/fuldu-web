@@ -13,7 +13,7 @@ export function VolverACanales() {
       className="inline-flex shrink-0 items-center gap-0.5 self-start px-5 pt-4 text-[13px] font-medium hover:text-muted-foreground"
     >
       <ChevronLeft className="size-4" aria-hidden />
-      Ajustes de la bandeja
+      Canales
     </Link>
   );
 }

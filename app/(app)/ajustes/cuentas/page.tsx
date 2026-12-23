@@ -3,6 +3,7 @@ import { Plug } from "lucide-react";
 import { getAccess } from "@/lib/access";
 import { can } from "@/lib/permissions";
 import { ACCOUNT_CHANNELS, CHANNEL_LOGO } from "@/lib/cuentas";
+import { CANALES_DE_MENSAJES, estadoDelCanal, type EstadoDeCanal } from "@/lib/estado-de-canales";
 import { agenteContestaEnElChat, agentesDeLaBandeja } from "@/lib/inbox-agente";
 import { agentsOf, channelsOf } from "@/lib/server-data";
 import { getUser } from "@/lib/session";
@@ -10,7 +11,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { CanalesConectados } from "@/components/canales/canales-conectados";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export const metadata = { title: "Ajustes de la bandeja" };
+export const metadata = { title: "Canales" };
 
 const FICHA = {
   META: { nombre: "WhatsApp", slug: "whatsapp", logo: CHANNEL_LOGO.whatsapp },
@@ -54,10 +55,11 @@ export default async function CuentasPage() {
     );
   }
 
-  const [canales, agentes] = await Promise.all([
-    channelsOf(user.businessId).catch(() => []),
+  const [canalesLeidos, agentes] = await Promise.all([
+    channelsOf(user.businessId).catch(() => null),
     agentsOf(user.businessId).catch(() => []),
   ]);
+  const canales = canalesLeidos ?? [];
   const bandeja = agentesDeLaBandeja(agentes, canales);
 
   const conectados = canales.flatMap((c) => {
@@ -76,11 +78,17 @@ export default async function CuentasPage() {
         id: c.id,
         nombre: ficha.nombre,
         logo: ficha.logo,
+        estado: (c.tokenVencido ? "reconectar" : "conectado") as EstadoDeCanal,
         detalle: [quien, responde].filter(Boolean).join(" · "),
         href: `/ajustes/cuentas/${ficha.slug}`,
       },
     ];
   });
+
+  // Los que faltan salen en la misma lista, con su boton para conectarlos.
+  const faltan = CANALES_DE_MENSAJES.filter((c) => estadoDelCanal(canales, c.proveedores) === "sin-conectar").map(
+    (c) => ({ slug: c.slug, nombre: c.nombre, logo: c.logo, href: c.conectar }),
+  );
 
   const nuevos = [
     ...ACCOUNT_CHANNELS.filter((c) => !("soon" in c && c.soon)).map((c) => ({ label: c.label, href: c.href, logo: CHANNEL_LOGO[c.slug] })),
@@ -90,7 +98,13 @@ export default async function CuentasPage() {
   return (
     <PageContainer>
       <div className="mx-auto w-full max-w-[680px]">
-        <CanalesConectados canales={conectados} nuevos={nuevos} plantillas={can(access, "GET_PLANTILLAS")}
+        <CanalesConectados
+          canales={conectados}
+          faltan={faltan}
+          fallo={canalesLeidos === null}
+          puedeConectar={can(access, "POST_CANALES")}
+          nuevos={nuevos}
+          plantillas={can(access, "GET_PLANTILLAS")}
           automatico={can(access, "GET_AJUSTES_CONVERSACIONES")}
         />
       </div>

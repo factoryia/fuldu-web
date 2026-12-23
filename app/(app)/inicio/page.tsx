@@ -4,6 +4,7 @@ import { Inbox } from "lucide-react";
 import { getInboxNow, getModeloDeIa, listChannels, listConversationsPage, listIntegrations } from "@/lib/api";
 import { fichaDeIntegracion, fichaDelCanal, type ComplementoId } from "@/lib/complementos";
 import { getAccess } from "@/lib/access";
+import { faltaWhatsapp } from "@/lib/estado-de-canales";
 import { can } from "@/lib/permissions";
 import { agentsOf, channelsOf } from "@/lib/server-data";
 import { getUser } from "@/lib/session";
@@ -44,13 +45,15 @@ export default async function InicioPage() {
   }
 
   const businessId = user.businessId;
-  const [page, ahora, agentes, canales, access] = await Promise.all([
+  const [page, ahora, agentes, canalesLeidos, access] = await Promise.all([
     withValidSession(() => listConversationsPage(businessId, { limit: 50, counts: false })),
     getInboxNow(businessId).catch(() => null),
     agentsOf(businessId).catch(() => []),
-    channelsOf(businessId).catch(() => []),
+    channelsOf(businessId).catch(() => null),
     getAccess(),
   ]);
+
+  const canales = canalesLeidos ?? [];
 
   // Lo mas reciente que espera respuesta.
   const esperando = page.items
@@ -90,6 +93,7 @@ export default async function InicioPage() {
     puedePreguntar: can(access, "POST_ASISTENTE"),
     estadoDeChats,
     canalVencido: vencido ? CANAL[vencido.provider] : undefined,
+    pedirWhatsapp: can(access, "POST_CANALES") && faltaWhatsapp(canalesLeidos),
     esperando,
     agentes: agentes.slice(0, 3).map((a) => ({ id: a.id, nombre: a.name })),
     verAgentes: can(access, "GET_AGENTES"),

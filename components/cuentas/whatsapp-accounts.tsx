@@ -47,8 +47,11 @@ export function WhatsAppAccounts({
   meta,
   agentes,
   puede = TODO_EN_CANALES,
+  abrirAlEntrar = false,
 }: {
   puede?: PuedeEnCanales;
+  /** Llega desde "Conectar WhatsApp": la ventana sale abierta si aun no hay numero. */
+  abrirAlEntrar?: boolean;
   businessId: string;
   businessName: string;
   wabaId: string | null;
@@ -65,7 +68,7 @@ export function WhatsAppAccounts({
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [crear, setCrear] = useState(false);
+  const [crear, setCrear] = useState(abrirAlEntrar && puede.crear && channels.length === 0);
   const [error, setError] = useState<string | null>(null);
   const [fichas, setFichas] = useState(numbers);
   // true justo despues de que el dialogo dejara la eleccion del numero

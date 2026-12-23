@@ -3,14 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { COOKIE_SIDEBAR_PRINCIPAL, railContraido } from "@/lib/shell-sidebar";
 
+let RUTA = "/inicio";
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/inicio",
+  usePathname: () => RUTA,
 }));
 
 const { IconRail } = await import("./icon-rail");
 
 afterEach(() => {
   cleanup();
+  RUTA = "/inicio";
   document.cookie = `${COOKIE_SIDEBAR_PRINCIPAL}=; path=/; max-age=0`;
 });
 
@@ -113,5 +115,22 @@ describe("IconRail", () => {
     const nav = screen.getByRole("navigation", { name: "Navegacion principal" });
     expect(nav.hasAttribute("data-contraido")).toBe(true);
     expect(screen.getByRole("button", { name: "Expandir menú" })).toBeTruthy();
+  });
+});
+
+describe("Canales en el menu principal", () => {
+  it("la ve quien administra canales y no un asesor", () => {
+    renderRail();
+    expect(screen.getByRole("link", { name: "Canales" }).getAttribute("href")).toBe("/ajustes/cuentas");
+    cleanup();
+    renderRail({ role: "AGENT", permissions: ["GET_CHATS"] });
+    expect(screen.queryByRole("link", { name: "Canales" })).toBeNull();
+  });
+
+  it("dentro de un canal se marca ella y no Bandeja", () => {
+    RUTA = "/ajustes/cuentas/whatsapp";
+    renderRail();
+    expect(screen.getByRole("link", { name: "Canales" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Bandeja" }).getAttribute("aria-current")).toBeNull();
   });
 });
