@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  agregarCelularDeProfesiogramas,
   BackendError,
   buscarEmpresasConProfesiograma,
   confirmarConsultaDeProfesiograma,
@@ -10,6 +11,7 @@ import {
   escalarConsultaDeProfesiograma,
   guardarFuenteDeProfesiogramas,
   procesarVersionDeProfesiograma,
+  quitarCelularDeProfesiogramas,
   rechazarVersionDeProfesiograma,
   sincronizarProfesiogramas,
   subirProfesiograma,
@@ -17,6 +19,7 @@ import {
   type FuenteDeProfesiogramasInput,
 } from "@/lib/api";
 import type {
+  CelularDeProfesiogramas,
   DocumentoDeProfesiograma,
   FuenteDeProfesiogramas,
   RespuestaDeProfesiograma,
@@ -93,6 +96,30 @@ export async function sincronizarAction(businessId: string): Promise<ResultadoPr
     };
   } catch (e) {
     return fallo(e, "No se pudo sincronizar");
+  }
+}
+
+export async function agregarCelularAction(
+  businessId: string,
+  telefono: string,
+  nombre: string,
+): Promise<ResultadoProf<CelularDeProfesiogramas[]>> {
+  try {
+    const valor = await agregarCelularDeProfesiogramas(businessId, telefono, nombre.trim() || null);
+    revalidatePath(RUTA);
+    return { ok: true, valor };
+  } catch (e) {
+    return fallo(e, "No se pudo agregar el celular");
+  }
+}
+
+export async function quitarCelularAction(businessId: string, id: string): Promise<ResultadoProf<CelularDeProfesiogramas[]>> {
+  try {
+    const valor = await quitarCelularDeProfesiogramas(businessId, id);
+    revalidatePath(RUTA);
+    return { ok: true, valor };
+  } catch (e) {
+    return fallo(e, "No se pudo quitar el celular");
   }
 }
 

@@ -6767,6 +6767,13 @@ export interface SincronizacionDeProfesiogramas {
   resumen: string | null;
 }
 
+/** Un celular que puede consultar por el WhatsApp del negocio. */
+export interface CelularDeProfesiogramas {
+  id: string;
+  telefono: string;
+  nombre: string | null;
+}
+
 export interface FuenteDeProfesiogramas {
   configurada: boolean;
   baseUrl: string | null;

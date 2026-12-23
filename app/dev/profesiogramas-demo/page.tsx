@@ -59,6 +59,7 @@ export default async function ProfesiogramasDemoPage({ searchParams }: { searchP
             businessId="demo"
             documentos={vista === "lista" ? documentos : []}
             fuente={vista === "lista" ? conectada : null}
+            celulares={vista === "lista" ? [{ id: "c1", telefono: "+573000000001", nombre: "Auxiliar de prueba" }] : []}
             consulta
             administra
           />

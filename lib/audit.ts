@@ -583,6 +583,14 @@ const ACCION: Record<string, Accion> = {
     frase: (r) =>
       `le quito el acceso al asistente a:${sobre(r, "un numero de WhatsApp")}`,
   },
+  PROFESIOGRAMAS_PHONE_AUTHORIZED: {
+    etiqueta: "Celular autorizado en profesiogramas",
+    frase: (r) => `dejo consultar profesiogramas por WhatsApp a:${sobre(r, "un celular")}`,
+  },
+  PROFESIOGRAMAS_PHONE_REVOKED: {
+    etiqueta: "Celular retirado de profesiogramas",
+    frase: (r) => `le quito la consulta de profesiogramas por WhatsApp a:${sobre(r, "un celular")}`,
+  },
 
   // ---- Canales e integraciones ----
   CHANNEL_CONNECTED: {

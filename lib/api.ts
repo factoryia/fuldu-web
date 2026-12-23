@@ -7197,6 +7197,21 @@ export function sincronizarProfesiogramas(businessId: string) {
     errores: number; detalles: string[] }>(`${RUTA_PROF(businessId)}/sincronizar`, { method: "POST" });
 }
 
+export function getCelularesDeProfesiogramas(businessId: string) {
+  return request<import("@/types").CelularDeProfesiogramas[]>(`${RUTA_PROF(businessId)}/telefonos`);
+}
+
+export function agregarCelularDeProfesiogramas(businessId: string, telefono: string, nombre: string | null) {
+  return request<import("@/types").CelularDeProfesiogramas[]>(`${RUTA_PROF(businessId)}/telefonos`, {
+    method: "POST",
+    body: JSON.stringify({ telefono, nombre }),
+  });
+}
+
+export function quitarCelularDeProfesiogramas(businessId: string, id: string) {
+  return request<import("@/types").CelularDeProfesiogramas[]>(`${RUTA_PROF(businessId)}/telefonos/${id}`, { method: "DELETE" });
+}
+
 export function getDocumentosDeProfesiogramas(businessId: string) {
   return request<import("@/types").DocumentoDeProfesiograma[]>(`${RUTA_PROF(businessId)}/documentos`);
 }
