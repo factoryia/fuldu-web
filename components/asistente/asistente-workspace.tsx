@@ -22,7 +22,12 @@ import { Alert } from "@/components/ui/alert";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import { Spinner } from "@/components/ui/spinner";
-import { preguntarAlAsistente, type Turno, type TurnoMarker } from "@/lib/actions/asistente";
+import {
+  leerFotoParaElAsistente,
+  preguntarAlAsistente,
+  type Turno,
+  type TurnoMarker,
+} from "@/lib/actions/asistente";
 import { progresoPara, type ProgresoAsistente } from "@/lib/asistente/capacidades";
 import {
   compactarConversacion,
@@ -37,6 +42,7 @@ import {
   upsertChat,
   type ChatGuardado,
 } from "@/lib/asistente/historial-local";
+import { achicarFoto } from "@/lib/asistente/foto";
 import type { ComplementoId } from "@/lib/complementos";
 import { cn } from "@/lib/utils";
 import type { ModeloDeIa } from "@/types";
@@ -44,7 +50,7 @@ import type { ModeloDeIa } from "@/types";
 type Props = {
   businessId: string;
   /** Lo que se ve mientras no hay charla: la portada de Inicio. */
-  portada: Omit<React.ComponentProps<typeof Portada>, "onPreguntar" | "onHistorial">;
+  portada: Omit<React.ComponentProps<typeof Portada>, "onPreguntar" | "onFoto" | "onHistorial">;
   instalados: ComplementoId[];
   /** El servidor propio del negocio, si lo tiene encendido. Null = el de mezzi. */
   modelo: ModeloDeIa | null;
@@ -52,7 +58,7 @@ type Props = {
 
 type Vista = "chat" | "complementos";
 
-type EstadoProgreso = null | "pensando" | "herramienta" | "compactando";
+type EstadoProgreso = null | "leyendo" | "pensando" | "herramienta" | "compactando";
 
 const BOTON_SUAVE =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/[0.13] bg-card px-3 text-xs font-semibold transition-colors hover:bg-foreground/5";
@@ -209,7 +215,30 @@ export function AsistenteWorkspace({ businessId, portada, instalados, modelo }: 
     setChats(upsertChat(businessId, { ...target, icono }));
   }
 
-  async function enviar(preguntaCruda?: string) {
+  /** Lee la foto y manda lo que dice, a la vista: quien pregunta comprueba empresa y cargo. */
+  async function enviarFoto(foto: File, pie: string) {
+    if (pensando) return;
+    setError(null);
+    setEstado("leyendo");
+    let r: { error?: string; lectura?: string };
+    try {
+      const datos = new FormData();
+      datos.append("foto", await achicarFoto(foto));
+      r = await leerFotoParaElAsistente(businessId, datos);
+    } catch {
+      r = { error: "No se pudo enviar la foto. Revisa tu conexión e inténtalo de nuevo." };
+    }
+    setEstado(null);
+    if (!r.lectura) {
+      setError(r.error ?? "No se pudo leer la foto.");
+      return;
+    }
+    const escrito = pie.trim();
+    await enviar(`${escrito ? `${escrito}\n\n` : ""}Te mando una foto. Dice:\n${r.lectura}`, escrito);
+  }
+
+  /** @param paraElProgreso lo que escribio la persona, si la pregunta trae ademas una foto leida. */
+  async function enviar(preguntaCruda?: string, paraElProgreso?: string) {
     const pregunta = (preguntaCruda ?? texto).trim();
     if (!pregunta || pensando) return;
 
@@ -236,7 +265,7 @@ export function AsistenteWorkspace({ businessId, portada, instalados, modelo }: 
     setEstado("pensando");
     await esperar(280);
 
-    const prog = progresoPara(pregunta, instalados);
+    const prog = progresoPara(paraElProgreso ?? pregunta, instalados);
     setProgreso(prog);
     if (prog.intent !== "general") {
       setEstado("herramienta");
@@ -349,6 +378,7 @@ export function AsistenteWorkspace({ businessId, portada, instalados, modelo }: 
             <Portada
               {...portada}
               onPreguntar={(p) => void enviar(p)}
+              onFoto={(foto, pie) => void enviarFoto(foto, pie)}
               onHistorial={chats.length > 0 ? () => setSidebarAbierta(true) : undefined}
             />
           </div>
@@ -451,6 +481,14 @@ export function AsistenteWorkspace({ businessId, portada, instalados, modelo }: 
                         <MarkerContent className="shimmer">Compactando conversacion...</MarkerContent>
                       </Marker>
                     )}
+                    {estado === "leyendo" && (
+                      <Marker role="status" className="py-1">
+                        <MarkerIcon>
+                          <Spinner />
+                        </MarkerIcon>
+                        <MarkerContent className="shimmer">Leyendo la foto...</MarkerContent>
+                      </Marker>
+                    )}
                     {estado === "pensando" && (
                       <Marker role="status" className="py-1">
                         <MarkerIcon>
@@ -487,6 +525,7 @@ export function AsistenteWorkspace({ businessId, portada, instalados, modelo }: 
                 valor={texto}
                 onChange={setTexto}
                 onEnviar={() => void enviar()}
+                onFoto={(foto) => void enviarFoto(foto, texto)}
                 pensando={pensando}
                 instalados={instalados}
                 inputRef={inputRef}

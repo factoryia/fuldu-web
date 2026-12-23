@@ -5802,6 +5802,13 @@ export function askAssistant(
   );
 }
 
+/** Lo que dice una foto adjunta en el chat del asistente. El backend la lee y no la guarda. */
+export function readAssistantPhoto(businessId: string, foto: File) {
+  const body = new FormData();
+  body.append("file", foto);
+  return request<{ lectura: string }>(`/api/businesses/${businessId}/assistant/photo`, { method: "POST", body });
+}
+
 /**
  * Una URL nueva para una imagen que el asistente ya enseno. La clave sale del
  * historial del navegador; el servidor comprueba que sea de este negocio.

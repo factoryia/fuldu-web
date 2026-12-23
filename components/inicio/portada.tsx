@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 
+import { BotonFoto } from "@/components/asistente/boton-foto";
 import { ConectaWhatsapp } from "@/components/canales/conecta-whatsapp";
 import { AvatarContacto } from "@/components/inbox/avatar-contacto";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export function Portada({
   agentes,
   verAgentes,
   onPreguntar,
+  onFoto,
   onHistorial,
 }: {
   saludo: string;
@@ -41,6 +43,8 @@ export function Portada({
   agentes: { id: string; nombre: string }[];
   verAgentes: boolean;
   onPreguntar?: (pregunta: string) => void;
+  /** La foto y lo que ya se hubiera escrito al lado. */
+  onFoto?: (foto: File, pie: string) => void;
   /** Solo si ya hay charlas guardadas. */
   onHistorial?: () => void;
 }) {
@@ -78,6 +82,7 @@ export function Portada({
             aria-label="Pregúntame o pídeme algo"
             className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] outline-none placeholder:text-muted-foreground"
           />
+          {onFoto && <BotonFoto onFoto={(foto) => onFoto(foto, texto)} />}
           <button
             type="submit"
             aria-label="Preguntar"

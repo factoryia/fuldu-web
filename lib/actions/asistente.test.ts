@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // La API habla con el backend con la sesion: aqui se sustituye entera.
 const preguntar = vi.fn();
 const renovarUrl = vi.fn();
+const leerFoto = vi.fn();
 class BackendError extends Error {
   constructor(
     readonly status: number,
@@ -15,17 +16,40 @@ class BackendError extends Error {
 vi.mock("@/lib/api", () => ({
   askAssistant: (...args: unknown[]) => preguntar(...args),
   renewAssistantImageUrl: (...args: unknown[]) => renovarUrl(...args),
+  readAssistantPhoto: (...args: unknown[]) => leerFoto(...args),
   BackendError,
 }));
 
-const { preguntarAlAsistente, renovarImagenDelAsistente } = await import("./asistente");
+const { leerFotoParaElAsistente, preguntarAlAsistente, renovarImagenDelAsistente } = await import("./asistente");
 
 afterEach(() => {
   preguntar.mockReset();
   renovarUrl.mockReset();
+  leerFoto.mockReset();
 });
 
 const IMAGEN = { clave: "b1/asistente/graficas/1.png", url: "https://s3/1", nombre: "g.png", pie: "La grafica" };
+
+describe("leerFotoParaElAsistente", () => {
+  const datos = () => {
+    const f = new FormData();
+    f.append("foto", new File(["x"], "orden.jpg", { type: "image/jpeg" }));
+    return f;
+  };
+
+  it("devuelve lo que dice la orden", async () => {
+    leerFoto.mockResolvedValue({ lectura: "Empresa: UNO" });
+    expect(await leerFotoParaElAsistente("b1", datos())).toEqual({ lectura: "Empresa: UNO" });
+  });
+
+  it("dice por que no se pudo leer, y no llama sin foto", async () => {
+    leerFoto.mockRejectedValue(new BackendError(400, "invalido", "Tómala de nuevo"));
+    expect(await leerFotoParaElAsistente("b1", datos())).toEqual({ error: "Tómala de nuevo" });
+    leerFoto.mockReset();
+    expect((await leerFotoParaElAsistente("b1", new FormData())).error).toBeTruthy();
+    expect(leerFoto).not.toHaveBeenCalled();
+  });
+});
 
 describe("preguntarAlAsistente", () => {
   it("devuelve las imagenes de la respuesta", async () => {
