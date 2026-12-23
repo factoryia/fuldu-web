@@ -3,6 +3,7 @@
 import {
   BackendError,
   escribirEnElChatDePrueba,
+  listConversationsPage,
   mensajesDelChatDePrueba,
   nuevaConversacionDePrueba,
   type MensajeDePrueba,
@@ -50,5 +51,53 @@ export async function mensajesDelChatDePruebaAction(
     return { ok: true, valor: await mensajesDelChatDePrueba(businessId, conversacion) };
   } catch (e) {
     return fallo(e, "No se pudieron leer los mensajes.");
+  }
+}
+
+/** Una prueba ya hecha, como sale en "Pruebas anteriores". */
+export interface PruebaAnterior {
+  id: string;
+  /** La referencia con la que se abre y se sigue escribiendo: "prueba-...". */
+  conversacion: string;
+  /** Lo ultimo que se dijo. Null si no era texto. */
+  ultimo: string | null;
+  cuando: string;
+}
+
+export interface PaginaDePruebas {
+  pruebas: PruebaAnterior[];
+  hayMas: boolean;
+  /** Desde donde sigue la pagina siguiente. */
+  cursor: { before: string; beforeId: string } | null;
+}
+
+/**
+ * Las pruebas ya hechas, de la mas reciente a la mas vieja: los mismos hilos de
+ * la lista "Pruebas" de la bandeja. El servidor pide PUT_AGENTES.
+ */
+export async function pruebasAnterioresAction(
+  businessId: string,
+  cursor?: { before: string; beforeId: string },
+): Promise<ResultadoDelChat<PaginaDePruebas>> {
+  try {
+    const pagina = await listConversationsPage(businessId, { pruebas: true, limit: 20, counts: false, ...cursor });
+    const ultima = pagina.items[pagina.items.length - 1];
+    return {
+      ok: true,
+      valor: {
+        pruebas: pagina.items
+          .filter((c) => CONVERSACION.test(c.contactRef))
+          .map((c) => ({
+            id: c.id,
+            conversacion: c.contactRef,
+            ultimo: c.lastMessagePreview,
+            cuando: c.lastMessageAt,
+          })),
+        hayMas: pagina.hasMore && ultima !== undefined,
+        cursor: ultima ? { before: ultima.lastMessageAt, beforeId: ultima.id } : null,
+      },
+    };
+  } catch (e) {
+    return fallo(e, "No se pudieron leer las pruebas anteriores.");
   }
 }
