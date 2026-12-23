@@ -5806,7 +5806,9 @@ export function askAssistant(
 export function readAssistantPhoto(businessId: string, foto: File) {
   const body = new FormData();
   body.append("file", foto);
-  return request<{ lectura: string }>(`/api/businesses/${businessId}/assistant/photo`, { method: "POST", body });
+  // request() marca todo como JSON y el servidor no encontraria el archivo.
+  return enviarFormulario<{ lectura: string }>(`/api/businesses/${businessId}/assistant/photo`, body,
+    "No se pudo leer la foto");
 }
 
 /**
