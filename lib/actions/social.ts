@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { BackendError, connectSocialChannels } from "@/lib/api";
+import { retornoDeMeta } from "@/lib/retorno-de-meta";
 import type { SocialChannel } from "@/types";
 
 const RUTA = "/ajustes/cuentas/instagram";
@@ -24,7 +25,7 @@ export async function connectSocialAction(
   code: string,
 ): Promise<SocialConnectResult> {
   try {
-    const channels = await connectSocialChannels(businessId, code);
+    const channels = await connectSocialChannels(businessId, code, await retornoDeMeta());
     revalidatePath(RUTA);
     revalidatePath("/ajustes/cuentas/facebook");
     revalidatePath("/ajustes/cuentas/whatsapp");

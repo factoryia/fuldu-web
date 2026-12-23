@@ -1,6 +1,7 @@
 "use server";
 
 import { BackendError, conectarConEnlace, crearEnlaceDeConexion } from "@/lib/api";
+import { retornoDeMeta } from "@/lib/retorno-de-meta";
 import type { MetaConnectResult } from "@/lib/actions/meta";
 
 export async function crearEnlaceDeConexionAction(
@@ -19,13 +20,11 @@ export async function conectarConEnlaceAction(
   datos: { code: string; wabaId: string | null; phoneNumberId: string | null; coexistence: boolean },
 ): Promise<MetaConnectResult> {
   try {
-    return { displayNumber: (await conectarConEnlace(token, datos)).displayNumber };
+    const redirectUri = await retornoDeMeta();
+    return { displayNumber: (await conectarConEnlace(token, { ...datos, redirectUri })).displayNumber };
   } catch (e) {
     if (!(e instanceof BackendError)) return { error: "No se pudo conectar el numero" };
     if (e.code === "meta_number_ambiguous") return { ambiguous: true };
-    if (e.code === "enlace_invalido" || e.code === "channel_in_use" || e.code.startsWith("meta_")) {
-      return { error: e.message };
-    }
-    return { error: "Meta no acepto la conexion. Vuelve a intentarlo y termina la ventana sin pausas." };
+    return { error: e.message };
   }
 }
