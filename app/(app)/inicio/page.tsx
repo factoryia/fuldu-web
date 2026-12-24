@@ -1,9 +1,12 @@
 import { cookies } from "next/headers";
 import { Inbox } from "lucide-react";
 
-import { getInboxNow, getModeloDeIa, listChannels, listConversationsPage, listIntegrations } from "@/lib/api";
+import { getInboxNow, getModeloDeIa, listChannels, listConversationsPage, listIntegrations, listLearnings } from "@/lib/api";
 import { fichaDeIntegracion, fichaDelCanal, type ComplementoId } from "@/lib/complementos";
 import { getAccess } from "@/lib/access";
+import { relativeTime } from "@/lib/format";
+import { agentesDeLaBandeja } from "@/lib/inbox-agente";
+import { impedimento, porResponder } from "@/lib/por-responder";
 import { faltaWhatsapp } from "@/lib/estado-de-canales";
 import { can } from "@/lib/permissions";
 import { agentsOf, channelsOf } from "@/lib/server-data";
@@ -45,30 +48,39 @@ export default async function InicioPage() {
   }
 
   const businessId = user.businessId;
-  const [page, ahora, agentes, canalesLeidos, access] = await Promise.all([
+  const access = await getAccess();
+  const [page, ahora, agentes, canalesLeidos, aprendizajes] = await Promise.all([
     withValidSession(() => listConversationsPage(businessId, { limit: 50, counts: false })),
     getInboxNow(businessId).catch(() => null),
     agentsOf(businessId).catch(() => []),
     channelsOf(businessId).catch(() => null),
-    getAccess(),
+    // Opcional: sin el permiso, o si falla, la portada sale igual.
+    can(access, "GET_APRENDIZAJES") ? listLearnings(businessId, "PENDING").catch(() => []) : [],
   ]);
 
   const canales = canalesLeidos ?? [];
 
-  // Lo mas reciente que espera respuesta.
-  const esperando = page.items
-    .filter((c) => c.status === "OPEN" && c.lastMessageDirection === "INBOUND")
-    .slice(0, 3)
-    .map((c) => ({
+  // Los chats que le tocan a una persona, el que mas espera primero.
+  const pendientes = porResponder(page.items, agentesDeLaBandeja(agentes, canales));
+  const porAprobar = {
+    businessId,
+    puedeResponder: can(access, "POST_CHATS"),
+    totalChats: pendientes.length,
+    chats: pendientes.slice(0, 5).map((c) => ({
       id: c.id,
       nombre: c.displayName,
-      detalle: c.lastMessagePreview ?? "Archivo adjunto",
-      hace: new Intl.DateTimeFormat("es-CO", {
-        day: "numeric",
-        month: "short",
-        timeZone: "America/Bogota",
-      }).format(new Date(c.lastMessageAt)),
-    }));
+      mensaje: c.lastMessagePreview ?? "Archivo adjunto",
+      hace: relativeTime(c.lastMessageAt),
+      impedimento: impedimento(c),
+    })),
+    puedeAprender: can(access, "PUT_APRENDIZAJES"),
+    totalAprendizajes: aprendizajes.length,
+    aprendizajes: aprendizajes.slice(0, 3).map((a) => ({
+      id: a.id,
+      texto: a.text,
+      conversationId: a.conversationId,
+    })),
+  };
 
   const estadoDeChats = !ahora
     ? "Abre tu bandeja."
@@ -94,8 +106,12 @@ export default async function InicioPage() {
     estadoDeChats,
     canalVencido: vencido ? CANAL[vencido.provider] : undefined,
     pedirWhatsapp: can(access, "POST_CANALES") && faltaWhatsapp(canalesLeidos),
-    esperando,
-    agentes: agentes.slice(0, 3).map((a) => ({ id: a.id, nombre: a.name })),
+    porAprobar,
+    agentes: agentes.slice(0, 3).map((a) => ({
+      id: a.id,
+      nombre: a.name,
+      detalle: !a.enabled ? "Apagado" : a.autoReply ? "Responde solo" : "No responde solo",
+    })),
     verAgentes: can(access, "GET_AGENTES"),
   };
 

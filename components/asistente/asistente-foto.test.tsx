@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const preguntar = vi.fn();
 const leerFoto = vi.fn();
+vi.mock("@/lib/actions/propuestas", () => ({ proponerRespuestaAction: vi.fn(), enviarPropuestaAction: vi.fn() }));
+vi.mock("@/lib/actions/aprendizajes", () => ({ aprobar: vi.fn(), descartar: vi.fn() }));
 vi.mock("@/lib/actions/asistente", () => ({
   preguntarAlAsistente: (...a: unknown[]) => preguntar(...a),
   leerFotoParaElAsistente: (...a: unknown[]) => leerFoto(...a),
@@ -30,7 +32,15 @@ function abrir() {
         recado: "",
         puedePreguntar: true,
         estadoDeChats: "",
-        esperando: [],
+        porAprobar: {
+          businessId: "b1",
+          puedeResponder: true,
+          totalChats: 0,
+          chats: [],
+          puedeAprender: true,
+          totalAprendizajes: 0,
+          aprendizajes: [],
+        },
         agentes: [],
         verAgentes: false,
       }}

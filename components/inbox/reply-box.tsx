@@ -119,6 +119,7 @@ export function ReplyBox({
   correo,
   canal,
   ventanaCerrada = false,
+  sugerir = true,
 }: {
   conversationId: string;
   /** Null en una sesion sin negocio: entonces no hay plantillas que ofrecer. */
@@ -142,6 +143,8 @@ export function ReplyBox({
    * El texto libre se bloquea para no mandar algo que Meta va a rechazar.
    */
   ventanaCerrada?: boolean;
+  /** El icono de la IA. Se quita cuando encima ya esta "Proponer respuesta". */
+  sugerir?: boolean;
 }) {
   const action = replyAction.bind(null, conversationId);
   const [state, formAction, pending] = useActionState(action, initialState);
@@ -455,7 +458,7 @@ export function ReplyBox({
                   )}
                   {/* La nota interna es para el equipo: proponerle a la IA que
                       la escriba no tiene sentido. */}
-                  {!note && (
+                  {!note && sugerir && (
                     <SugerirRespuesta
                       conversationId={conversationId}
                       disabled={!!correo && pending}
