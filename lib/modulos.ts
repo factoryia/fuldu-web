@@ -103,6 +103,12 @@ export const PRODUCT_MODULES = [
     description: "Cuánto se tarda en contestar, cuánto entra y quién responde. Solo lo activa la plataforma.",
     soloPlataforma: true,
   },
+  {
+    id: "FLEET" as const,
+    label: "Flota",
+    description: "Vehículos, conductores y sus documentos, con aviso de lo que se vence. Lo usa una empresa de transporte. Solo lo activa la plataforma.",
+    soloPlataforma: true,
+  },
 ] as const;
 
 /**
@@ -116,6 +122,8 @@ export const MODULES_FOR_CATEGORY: Record<BusinessCategory, readonly ProductModu
   SERVICES: ["AGENDA"],
   EDUCATION: ["PQRS", "AGENDA"],
   REAL_ESTATE: ["PQRS", "AGENDA", "CATALOG"],
+  // Sin FLEET: ese lo enciende la plataforma.
+  TRANSPORT: ["PQRS"],
   OTHER: [],
 };
 

@@ -32,6 +32,7 @@ describe("el catalogo de modulos", () => {
       "DISPATCH",
       "KITS",
       "PERSONAL_ASSISTANTS",
+      "FLEET",
     ];
 
     expect(PRODUCT_MODULES.map((m) => m.id).sort()).toEqual([...todos].sort());

@@ -105,6 +105,9 @@ const PANTALLAS: ReadonlyArray<[string, string, () => Promise<{ default: (p: typ
   // Abre con consultar o con administrar; aqui se prueba con el de administrar.
   ["/profesiogramas", "PUT_PROFESIOGRAMAS", () => import("./profesiogramas/page")],
   ["/profesiogramas/versiones/[versionId]", "PUT_PROFESIOGRAMAS", () => import("./profesiogramas/versiones/[versionId]/page")],
+  // /flota (los vencimientos) abre con cualquiera de los dos permisos: se prueba abajo.
+  ["/flota/vehiculos", "GET_VEHICULOS", () => import("./flota/vehiculos/page")],
+  ["/flota/conductores", "GET_CONDUCTORES", () => import("./flota/conductores/page")],
   ["/publicaciones", "GET_PUBLICACIONES", () => import("./publicaciones/page")],
   ["/publicaciones/[postRef]", "GET_PUBLICACIONES", () => import("./publicaciones/[postRef]/page")],
 ];
@@ -140,6 +143,26 @@ describe("Pantallas de modulo por URL", () => {
       (e: unknown) => e,
     );
     expect(resultado).not.toBeInstanceOf(SinAcceso);
+  });
+});
+
+describe("Flota", () => {
+  it("sin permiso de vehiculos ni de conductores, los vencimientos no abren ni piden datos", async () => {
+    usuario = asesor();
+    permitidos = new Set(["GET_PQRS"]);
+
+    await expect(abrir(() => import("./flota/page"))).rejects.toBeInstanceOf(SinAcceso);
+    expect(pedidos).not.toHaveBeenCalled();
+  });
+
+  it("con solo el de conductores, si abren", async () => {
+    usuario = asesor();
+    permitidos = new Set(["GET_CONDUCTORES"]);
+    respuestas.getVencimientosDeFlota = [];
+
+    await abrir(() => import("./flota/page"));
+
+    expect(pedidos.mock.calls).toEqual([["getVencimientosDeFlota", "b1"]]);
   });
 });
 

@@ -14,6 +14,7 @@ import {
   Brain,
   Briefcase,
   Building2,
+  Bus,
   Cable,
   CalendarCheck,
   CalendarDays,
@@ -52,7 +53,7 @@ import {
 } from "lucide-react";
 
 import { hasPermission, type Permission } from "@/lib/permissions";
-import { TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pantallas";
+import { FLOTA_GET, TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pantallas";
 import { cn } from "@/lib/utils";
 import { CHANNEL_LOGO, INBOX_FILTROS, type InboxCanal } from "@/lib/cuentas";
 import { hasModule, type ProductModule } from "@/lib/modulos";
@@ -357,6 +358,15 @@ export function NavLinks({
               onNavigate={onNavigate}
             />
           )}
+        {hasModule(modules, "FLEET") && puedeAlguno(role, permissions, FLOTA_GET) && (
+          <Fila
+            href="/flota"
+            label="Flota"
+            icon={Bus}
+            current={activoRuta(pathname, "/flota")}
+            onNavigate={onNavigate}
+          />
+        )}
         {hasModule(modules, "CATALOG") && puedeAlguno(role, permissions, TIENDA_GET) && (
           <Fila
             href="/admin"

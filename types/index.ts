@@ -35,7 +35,9 @@ export type ProductModule =
   | "KITS"
   | "PERSONAL_ASSISTANTS"
   /** La pantalla de Analitica (V338): solo la enciende la plataforma. */
-  | "ANALYTICS";
+  | "ANALYTICS"
+  /** Vehiculos, conductores y sus vencimientos (V346): solo la enciende la plataforma. */
+  | "FLEET";
 
 /** Un evento que organiza el negocio. La foto llega como URL firmada, ya lista. */
 export type EventAttendanceCondition =
@@ -210,6 +212,7 @@ export type BusinessCategory =
   | "SERVICES"
   | "EDUCATION"
   | "REAL_ESTATE"
+  | "TRANSPORT"
   | "OTHER";
 
 export type SubscriptionPlan = "FREE" | "PRO" | "BUSINESS";
@@ -266,6 +269,7 @@ export const CATEGORY_LABEL: Record<BusinessCategory, string> = {
   SERVICES: "Servicios",
   EDUCATION: "Educacion",
   REAL_ESTATE: "Inmobiliaria",
+  TRANSPORT: "Transporte",
   OTHER: "Otro",
 };
 
@@ -4329,6 +4333,7 @@ export type AuditModule =
   | "AGENDA"
   | "RESERVAS"
   | "CATALOGO"
+  | "FLOTA"
   | "SOPORTE";
 
 /**
@@ -7218,4 +7223,92 @@ export interface LineaParaRecepcion {
   itemId: string | null;
   quantity: number | null;
   unitPrice: number | null;
+}
+
+// ---------------------------------------------------------------- flota (V346)
+
+export type DuenoDeDocumento = "VEHICULO" | "CONDUCTOR";
+
+export type TipoDeDocumentoDeFlota =
+  | "SOAT"
+  | "REVISION_TECNICOMECANICA"
+  | "TARJETA_OPERACION"
+  | "POLIZA_CONTRACTUAL"
+  | "POLIZA_EXTRACONTRACTUAL"
+  | "LICENCIA_TRANSITO"
+  | "LICENCIA_CONDUCCION"
+  | "EXAMEN_MEDICO"
+  | "CURSO_SEGURIDAD_VIAL"
+  | "CEDULA"
+  | "OTRO";
+
+export interface VehiculoInput {
+  placa: string;
+  numeroInterno: string | null;
+  marca: string | null;
+  linea: string | null;
+  modelo: number;
+  clase: string | null;
+  color: string | null;
+  combustible: string | null;
+  pasajeros: number;
+  numeroMotor: string | null;
+  numeroChasis: string | null;
+  propiedad: "PROPIO" | "AFILIADO" | "TERCERO";
+  propietario: string | null;
+  propietarioDocumento: string | null;
+  kilometraje: number;
+  estado: "DISPONIBLE" | "EN_SERVICIO" | "MANTENIMIENTO" | "SUSPENDIDO" | "RETIRADO";
+  notas: string | null;
+}
+
+export interface Vehiculo extends VehiculoInput {
+  id: string;
+}
+
+export interface ConductorInput {
+  tipoDocumento: "CC" | "CE" | "PPT" | "PA";
+  documento: string;
+  nombres: string;
+  apellidos: string;
+  telefono: string | null;
+  correo: string | null;
+  direccion: string | null;
+  ciudad: string | null;
+  fechaNacimiento: string | null;
+  eps: string | null;
+  arl: string | null;
+  contactoEmergencia: string | null;
+  telefonoEmergencia: string | null;
+  fechaIngreso: string | null;
+  estado: "ACTIVO" | "SUSPENDIDO" | "INACTIVO";
+  notas: string | null;
+}
+
+export interface Conductor extends ConductorInput {
+  id: string;
+}
+
+export interface DocumentoDeFlota {
+  id: string;
+  tipo: TipoDeDocumentoDeFlota;
+  etiqueta: string;
+  numero: string | null;
+  entidad: string | null;
+  expedido: string | null;
+  vence: string | null;
+  archivoNombre: string | null;
+  conArchivo: boolean;
+}
+
+/** Lo que necesita atencion hoy. Sin vence ni dias cuando el documento falta. */
+export interface AvisoDeFlota {
+  dueno: DuenoDeDocumento;
+  duenoId: string;
+  duenoNombre: string;
+  tipo: TipoDeDocumentoDeFlota;
+  documento: string;
+  vence: string | null;
+  dias: number | null;
+  estado: "VENCIDO" | "FALTA" | "POR_VENCER";
 }

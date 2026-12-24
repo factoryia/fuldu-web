@@ -7682,3 +7682,64 @@ export function conectarConEnlace(
     body: JSON.stringify(datos),
   });
 }
+
+// ---------------------------------------------------------------- flota
+
+const flota = (businessId: string) => `/api/businesses/${businessId}/flota`;
+const RUTA_DE_FLOTA = { VEHICULO: "vehiculos", CONDUCTOR: "conductores" } as const;
+
+export function getVencimientosDeFlota(businessId: string) {
+  return request<import("@/types").AvisoDeFlota[]>(`${flota(businessId)}/vencimientos`);
+}
+
+export function getVehiculos(businessId: string) {
+  return request<import("@/types").Vehiculo[]>(`${flota(businessId)}/vehiculos`);
+}
+
+export function getConductores(businessId: string) {
+  return request<import("@/types").Conductor[]>(`${flota(businessId)}/conductores`);
+}
+
+/** Crea (sin id) o cambia la ficha. */
+export function saveFichaDeFlota(
+  businessId: string,
+  dueno: import("@/types").DuenoDeDocumento,
+  id: string | null,
+  ficha: import("@/types").VehiculoInput | import("@/types").ConductorInput,
+) {
+  return request<{ id: string }>(`${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}${id ? `/${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(ficha),
+  });
+}
+
+export function getDocumentosDeFlota(businessId: string, dueno: import("@/types").DuenoDeDocumento, id: string) {
+  return request<import("@/types").DocumentoDeFlota[]>(
+    `${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/${id}/documentos`,
+  );
+}
+
+export function addDocumentoDeFlota(
+  businessId: string,
+  dueno: import("@/types").DuenoDeDocumento,
+  id: string,
+  datos: FormData,
+) {
+  return enviarFormulario<import("@/types").DocumentoDeFlota>(
+    `${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/${id}/documentos`, datos, "No se pudo guardar el documento",
+  );
+}
+
+export function getArchivoDeFlota(businessId: string, dueno: import("@/types").DuenoDeDocumento, documentoId: string) {
+  return request<{ url: string }>(
+    `${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/documentos/${documentoId}/archivo`,
+  );
+}
+
+export function deleteDocumentoDeFlota(
+  businessId: string,
+  dueno: import("@/types").DuenoDeDocumento,
+  documentoId: string,
+) {
+  return request<void>(`${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/documentos/${documentoId}`, { method: "DELETE" });
+}

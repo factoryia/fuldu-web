@@ -27,6 +27,7 @@ export const MODULO_LABEL: Record<AuditModule, string> = {
   AGENDA: "Agenda",
   RESERVAS: "Reservas",
   CATALOGO: "Catalogo",
+  FLOTA: "Flota",
   SOPORTE: "Soporte tecnico",
 };
 
@@ -731,6 +732,32 @@ const ACCION: Record<string, Accion> = {
     frase: (r) => `${r.prefijo ?? "elimino una vacante"}`,
   },
 
+  // ---- Flota ----
+  FLEET_VEHICLE_CREATED: {
+    etiqueta: "Vehiculo agregado",
+    frase: (r) => `agrego el vehiculo${sobre(r, " de la flota")}`,
+  },
+  FLEET_VEHICLE_UPDATED: {
+    etiqueta: "Vehiculo modificado",
+    frase: (r) => `modifico el vehiculo${sobre(r, " de la flota")}`,
+  },
+  FLEET_DRIVER_CREATED: {
+    etiqueta: "Conductor agregado",
+    frase: (r) => `agrego al conductor${sobre(r, " de la flota")}`,
+  },
+  FLEET_DRIVER_UPDATED: {
+    etiqueta: "Conductor modificado",
+    frase: (r) => `modifico al conductor${sobre(r, " de la flota")}`,
+  },
+  FLEET_DOCUMENT_ADDED: {
+    etiqueta: "Documento de flota agregado",
+    frase: (r) => `agrego el documento${sobre(r, " de la flota")}`,
+  },
+  FLEET_DOCUMENT_REMOVED: {
+    etiqueta: "Documento de flota quitado",
+    frase: (r) => `quito el documento${sobre(r, " de la flota")}`,
+  },
+
   // ---- Pedidos ----
   ORDER_CREATED: {
     etiqueta: "Pedido creado",
@@ -1207,6 +1234,8 @@ const ENTIDAD_LABEL: Record<string, string> = {
   CONTACT_EXCLUSION: "Baja de contacto",
   TEMPLATE_CAMPAIGN: "Campana de plantillas",
   AGENT_TOOL: "Herramienta de agentes",
+  FLEET_VEHICLE: "Vehiculo",
+  FLEET_DRIVER: "Conductor",
 };
 
 export function etiquetaDeEntidad(tipo: string): string {

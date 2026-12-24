@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Boxes, CalendarDays, ClipboardList, Briefcase, Gift, Globe, MapPin, Megaphone, PartyPopper, Route, ShoppingBag, Sparkles, Stethoscope, UtensilsCrossed } from "lucide-react";
+import { BarChart3, Boxes, Bus, CalendarDays, ClipboardList, Briefcase, Gift, Globe, MapPin, Megaphone, PartyPopper, Route, ShoppingBag, Sparkles, Stethoscope, UtensilsCrossed } from "lucide-react";
 
 import { esSoloPlataforma, PRODUCT_MODULES, seControlaAparte, type ProductModule } from "@/lib/modulos";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ const ICONS = {
   KITS: Gift,
   PERSONAL_ASSISTANTS: Sparkles,
   ANALYTICS: BarChart3,
+  FLEET: Bus,
 } as const;
 
 /**

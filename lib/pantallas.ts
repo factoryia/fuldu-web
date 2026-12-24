@@ -36,6 +36,9 @@ export const ABASTECIMIENTO_GET = [
   "GET_LIMITES_STOCK",
 ] as const satisfies readonly Permission[];
 
+/** Flota: los vehiculos y los conductores tienen permiso aparte (la ficha de un conductor son datos personales). */
+export const FLOTA_GET = ["GET_VEHICULOS", "GET_CONDUCTORES"] as const satisfies readonly Permission[];
+
 /**
  * Cada pantalla de Ajustes y lo que la abre.
  *
