@@ -55,7 +55,7 @@ export function AppearanceColors({
               className={cn(
                 "rounded-md px-2 py-0.5 text-xs font-medium",
                 selected
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary-solid text-primary-foreground"
                   : "bg-secondary text-muted-foreground",
               )}
             >

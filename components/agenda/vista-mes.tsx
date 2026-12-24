@@ -75,7 +75,7 @@ export function VistaMes({
               <span
                 className={cn(
                   "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
-                  hoy && "bg-primary font-semibold text-primary-foreground",
+                  hoy && "bg-primary-solid font-semibold text-primary-foreground",
                   !hoy && delMes && "text-foreground",
                   !hoy && !delMes && "text-subtle",
                 )}

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   ACCIONES_DE_SEDE,
   type AccionesDeSede,
@@ -256,13 +257,15 @@ export function AbastecimientoDeSede({
     setArriba(conAtencion(conFueraDeFecha(delServidor, con), siguientes));
   }
 
-  function enviar() {
+  async function enviar() {
     if (!pedido || !revision) return;
     if (
       viejo &&
-      !window.confirm(
-        `Los datos del POS son del ${fechaLarga(viejo)}, no de hoy. ¿Enviar el pedido igual?`,
-      )
+      !(await confirmar({
+        titulo: "¿Enviar el pedido igual?",
+        detalle: `Los datos del POS son del ${fechaLarga(viejo)}, no de hoy.`,
+        accion: "Enviar igual",
+      }))
     ) {
       return;
     }

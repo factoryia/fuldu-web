@@ -15,6 +15,7 @@ import type {
   DataFieldCatalogEntry,
   DataFieldSuggestion,
 } from "@/types";
+import { confirmar } from "@/lib/confirmar";
 
 type Pestana = "mensajes" | "datos";
 
@@ -69,12 +70,16 @@ export function AgentFollowUpsDialog({
   const alMensajes = useCallback((hay: boolean) => setMensajesSinGuardar(hay), []);
   const alDatos = useCallback((hay: boolean) => setDatosSinGuardar(hay), []);
 
-  function cerrar() {
+  async function cerrar() {
     if (
       (mensajesSinGuardar || datosSinGuardar) &&
-      !window.confirm(
-        `Hay cambios sin guardar en el seguimiento de ${agent.name}. Cerrar y descartarlos?`,
-      )
+      !(await confirmar({
+        titulo: "¿Descartar los cambios?",
+        detalle: `Hay cambios sin guardar en el seguimiento de ${agent.name}.`,
+        accion: "Descartar",
+        cancelar: "Seguir editando",
+        peligro: true,
+      }))
     ) {
       return;
     }

@@ -11,6 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   guardarLimitesAction,
   inventarioDeLaSemanaAction,
@@ -230,12 +231,16 @@ export function InventarioSemanal({
     });
   }
 
-  function cambiarSede(nueva: string) {
+  async function cambiarSede(nueva: string) {
     if (
       cambios.size &&
-      !window.confirm(
-        "Tienes cambios sin guardar en los mínimos y máximos. ¿Descartarlos?",
-      )
+      !(await confirmar({
+        titulo: "¿Descartar los cambios?",
+        detalle: "Tienes mínimos y máximos sin guardar en esta sede.",
+        accion: "Descartar",
+        cancelar: "Seguir editando",
+        peligro: true,
+      }))
     )
       return;
     setSede(nueva);

@@ -70,7 +70,7 @@ export function ModulePicker({
               <input type="hidden" name="modules" value={id} />
               <span
                 aria-hidden
-                className="mt-1 flex size-4 shrink-0 items-center justify-center rounded-[3px] bg-primary text-[10px] font-bold text-primary-foreground"
+                className="mt-1 flex size-4 shrink-0 items-center justify-center rounded-[3px] bg-primary-solid text-[10px] font-bold text-primary-foreground"
               >
                 ✓
               </span>

@@ -675,7 +675,7 @@ describe("los faltantes de inventario", () => {
     fireEvent.click(within(dialogo).getByRole("button", { name: "Despachar ahora" }));
 
     expect(window.confirm).toHaveBeenCalledTimes(1);
-    expect(regularizar).toHaveBeenCalledWith(NEGOCIO, "o5", "p1", "FILL", null);
+    await waitFor(() => expect(regularizar).toHaveBeenCalledWith(NEGOCIO, "o5", "p1", "FILL", null));
     await waitFor(() => {
       const entregar = within(dialogo).getByRole("button", { name: "Marcar entregado" }) as HTMLButtonElement;
       expect(entregar.disabled).toBe(false);

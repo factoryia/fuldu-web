@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileSpreadsheet } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import { reporteDeImportacionAction, revertirImportacionAction } from "@/lib/actions/importacion-de-existencias";
 import { fechaYHora } from "@/lib/analitica";
 import { formatNumero } from "@/lib/format";
@@ -43,14 +44,22 @@ export function ImportacionesAdmin({
   const [noRevertidos, setNoRevertidos] = useState<NoRevertido[]>([]);
   // Una reversion a la vez: el boton no manda dos.
   const [revirtiendo, setRevirtiendo] = useState<string | null>(null);
+  // Y una pregunta a la vez: el segundo clic llega antes de que cambie el estado.
+  const ocupado = useRef(false);
 
   async function revertir(r: RegistroDeImportacion) {
-    if (revirtiendo) return;
+    if (ocupado.current) return;
+    ocupado.current = true;
     if (
-      !confirm(
-        "Revertir esta importacion? Cada existencia que puso vuelve a lo de antes y los productos que no llevaban stock vuelven a no llevarlo. Lo que cambio despues (una venta, un traslado) no se toca. La historia no se borra.",
-      )
+      !(await confirmar({
+        titulo: "¿Revertir esta importación?",
+        detalle:
+          "Cada existencia que puso vuelve a lo de antes y los productos que no llevaban stock vuelven a no llevarlo. Lo que cambió después (una venta, un traslado) no se toca. La historia no se borra.",
+        accion: "Revertir importación",
+        peligro: true,
+      }))
     ) {
+      ocupado.current = false;
       return;
     }
     setRevirtiendo(r.id);
@@ -73,6 +82,7 @@ export function ImportacionesAdmin({
       });
       router.refresh();
     } finally {
+      ocupado.current = false;
       setRevirtiendo(null);
     }
   }

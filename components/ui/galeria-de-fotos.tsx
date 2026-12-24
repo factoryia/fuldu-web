@@ -107,7 +107,7 @@ export function GaleriaDeFotos({
                 <img src={f.url} alt={`Foto ${i + 1}`} className="size-full object-cover" />
               ) : null}
               {i === 0 ? (
-                <span className="absolute left-1.5 top-1.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
+                <span className="absolute left-1.5 top-1.5 rounded-full bg-primary-solid px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
                   Principal
                 </span>
               ) : (

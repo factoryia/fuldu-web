@@ -35,7 +35,7 @@ export function AppearanceFonts({
                 "rounded-lg border px-4 py-2 text-sm transition-colors duration-150",
                 `font-${font.value}`,
                 selected
-                  ? "border-primary bg-primary text-primary-foreground"
+                  ? "border-primary bg-primary-solid text-primary-foreground"
                   : "border-border bg-muted text-muted-foreground hover:border-primary hover:text-foreground",
               )}
             >

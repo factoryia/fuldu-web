@@ -444,7 +444,7 @@ export function ProductoFormularioPagina({
                           }
                           className={
                             esta
-                              ? "rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground"
+                              ? "rounded-full bg-primary-solid px-3 py-1 text-xs font-medium text-primary-foreground"
                               : "rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
                           }
                         >

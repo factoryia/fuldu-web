@@ -150,7 +150,7 @@ function Fila({
       {marca}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {badge != null && badge > 0 && (
-        <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
+        <span className="shrink-0 rounded-full bg-primary-solid px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
           {badge}
         </span>
       )}

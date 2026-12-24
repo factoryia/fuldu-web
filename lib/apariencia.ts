@@ -65,6 +65,38 @@ export function contrastForeground(hex: string): string {
   return y > 0.62 ? "#171717" : "#ffffff";
 }
 
+function luminancia(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Contraste WCAG entre dos colores, de 1 a 21. */
+export function contraste(a: string, b: string): number {
+  const [claro, oscuro] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+  return (claro + 0.05) / (oscuro + 0.05);
+}
+
+/**
+ * El acento como relleno de un boton: el mismo tono, movido lo justo para que
+ * su texto llegue a 4.5:1 (WCAG AA). El negocio elige el color por gusto; que
+ * "Guardar" se lea no puede depender de cual eligio.
+ */
+export function acentoLegible(hex: string): string {
+  const fg = contrastForeground(hex);
+  const hacia = fg === "#ffffff" ? 0 : 255;
+  const canales = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  let color = hex;
+  for (let mezcla = 0; mezcla <= 1 && contraste(color, fg) < 4.5; mezcla += 0.02) {
+    color = `#${canales
+      .map((c) => Math.round(c + (hacia - c) * mezcla).toString(16).padStart(2, "0"))
+      .join("")}`;
+  }
+  return color;
+}
+
 /** Variables CSS del acento, para el shell del panel. */
 export function brandCssVars(accent: string | null | undefined): CSSProperties | undefined {
   if (!accent) return undefined;
@@ -72,6 +104,7 @@ export function brandCssVars(accent: string | null | undefined): CSSProperties |
   const fg = contrastForeground(hex);
   return {
     "--primary": hex,
+    "--primary-solid": acentoLegible(hex),
     "--ring": hex,
     "--primary-foreground": fg,
     // Tailwind v4 resuelve --color-* en :root; forzarlos en el shell evita
@@ -91,6 +124,7 @@ export function applyAccent(hex: string | null) {
   for (const el of targets) {
     if (!hex) {
       el.style.removeProperty("--primary");
+      el.style.removeProperty("--primary-solid");
       el.style.removeProperty("--ring");
       el.style.removeProperty("--primary-foreground");
       el.style.removeProperty("--color-primary");
@@ -101,6 +135,7 @@ export function applyAccent(hex: string | null) {
     const color = hex.toLowerCase();
     const fg = contrastForeground(color);
     el.style.setProperty("--primary", color);
+    el.style.setProperty("--primary-solid", acentoLegible(color));
     el.style.setProperty("--ring", color);
     el.style.setProperty("--primary-foreground", fg);
     el.style.setProperty("--color-primary", color);

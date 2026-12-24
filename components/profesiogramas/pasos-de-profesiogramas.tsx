@@ -188,7 +188,7 @@ function Paso({
           hecho
             ? "bg-[var(--success)]/12 text-[var(--success)]"
             : actual
-              ? "bg-primary text-primary-foreground"
+              ? "bg-primary-solid text-primary-foreground"
               : "border border-border text-muted-foreground",
         )}
       >

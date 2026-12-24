@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { MessageCircle, Plus, ShoppingCart } from "lucide-react";
 
+import { confirmar, type Pregunta } from "@/lib/confirmar";
 import {
   buscarClientesParaVincularAction,
   cambiarEstadoPedidoAction,
@@ -62,11 +63,17 @@ import {
 import type { Customer, Order, OrderShortfall, OrderStatus } from "@/types";
 
 /**
- * Cancelar pide confirmacion. Confirmar un pago ya no es un boton con confirm(): va por la seccion Pago, con su
+ * Cancelar pide confirmacion. Confirmar un pago ya no es un boton con pregunta: va por la seccion Pago, con su
  * evidencia (bloque 01 de pagos).
  */
-const CONFIRMACION: Partial<Record<TransicionDePedido, (p: Order) => string>> = {
-  CANCELLED: (p) => `Cancelar ${p.numeroLegible}? El cliente ya no podra pagarlo y se le avisa por el chat.`,
+const CONFIRMACION: Partial<Record<TransicionDePedido, (p: Order) => Pregunta>> = {
+  CANCELLED: (p) => ({
+    titulo: `¿Cancelar el pedido ${p.numeroLegible}?`,
+    detalle: "El cliente ya no podrá pagarlo y se le avisa por el chat.",
+    accion: "Cancelar pedido",
+    cancelar: "Volver",
+    peligro: true,
+  }),
 };
 
 function MetodoBadge({ pedido }: { pedido: Pick<Order, "paymentMethod" | "origin"> }) {
@@ -287,11 +294,13 @@ function FaltantesDelPedido({
                 size="sm"
                 variant="secondary"
                 loading={guardando}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    !confirm(
-                      `Despachar ${f.missing} de ${titulo(f.productId)}? Se descuentan del stock ahora; si no alcanza, no se descuenta nada.`,
-                    )
+                    !(await confirmar({
+                      titulo: `¿Despachar ${f.missing} de ${titulo(f.productId)}?`,
+                      detalle: "Se descuentan del stock ahora; si no alcanza, no se descuenta nada.",
+                      accion: "Despachar",
+                    }))
                   )
                     return;
                   onRegularizar(f.productId, "FILL", null);
@@ -746,9 +755,9 @@ function PedidoDetalle({
               variant={t === "CANCELLED" ? "danger" : "primary"}
               loading={cambiando}
               disabled={t === "FULFILLED" && faltan > 0}
-              onClick={() => {
+              onClick={async () => {
                 const pregunta = CONFIRMACION[t];
-                if (pregunta && !confirm(pregunta(pedido))) return;
+                if (pregunta && !(await confirmar(pregunta(pedido)))) return;
                 onCambiar(t);
               }}
             >
@@ -967,7 +976,7 @@ export function PedidosAdmin({
                 href={tiendaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground"
+                className="inline-flex h-10 items-center rounded-full bg-primary-solid px-4 text-sm font-medium text-primary-foreground"
               >
                 Ver tienda publica
               </a>

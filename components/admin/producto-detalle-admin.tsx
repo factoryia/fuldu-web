@@ -6,6 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Pencil, ShoppingBag, Trash2 } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
+import { toast } from "@/lib/toast";
 import { borrarProductoAction } from "@/lib/actions/productos";
 import { inventarioDeProducto } from "@/lib/admin/catalogo";
 import { descripcionAHtml } from "@/lib/descripcion-producto";
@@ -47,10 +49,15 @@ export function ProductoDetalleAdmin({
   const estado = inventarioDeProducto(producto);
 
   async function eliminar() {
-    if (!confirm(`Eliminar "${producto.title}"? No se puede deshacer.`)) return;
+    if (!(await confirmar({
+      titulo: `¿Eliminar "${producto.title}"?`,
+      detalle: "No se puede deshacer.",
+      accion: "Eliminar producto",
+      peligro: true,
+    }))) return;
     const r = await borrarProductoAction(businessId, producto.id);
     if (r.error) {
-      alert(r.error);
+      toast.error(r.error);
       return;
     }
     router.push(rutaDeLaLista);
@@ -229,7 +236,7 @@ export function ProductoDetalleAdmin({
                   <li key={f.key} className="relative aspect-square overflow-hidden rounded-lg border border-border bg-muted">
                     {f.url && <Image src={f.url} alt={`Foto ${i + 1}`} fill unoptimized className="object-cover" />}
                     {i === 0 && (
-                      <span className="absolute left-1.5 top-1.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
+                      <span className="absolute left-1.5 top-1.5 rounded-full bg-primary-solid px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
                         Principal
                       </span>
                     )}

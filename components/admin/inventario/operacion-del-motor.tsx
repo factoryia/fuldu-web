@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   guardarVinculosConLuciaAction,
   operarMotorAction,
@@ -63,11 +64,21 @@ export function OperacionDelMotor({
               variant={activo ? "secondary" : "primary"}
               loading={ocupado}
               disabled={!activo && !actual.activationAvailable}
-              onClick={() => {
-                const pregunta = activo
-                  ? "Apagar el motor? Los pedidos vuelven al descuento de siempre; las asignaciones guardadas se conservan."
-                  : "Usar el motor en los pedidos reales? Desde ahora cada pedido se asigna por destino y se registra en Lucia desde su despacho.";
-                if (!confirm(pregunta)) return;
+              onClick={async () => {
+                const si = await confirmar(
+                  activo
+                    ? {
+                        titulo: "¿Apagar el motor?",
+                        detalle: "Los pedidos vuelven al descuento de siempre; las asignaciones guardadas se conservan.",
+                        accion: "Apagar motor",
+                      }
+                    : {
+                        titulo: "¿Usar el motor en los pedidos reales?",
+                        detalle: "Desde ahora cada pedido se asigna por destino y se registra en Lucia desde su despacho.",
+                        accion: "Usar el motor",
+                      },
+                );
+                if (!si) return;
                 iniciar(async () => {
                   const r = await operarMotorAction(businessId, !activo);
                   if (r.ok) {

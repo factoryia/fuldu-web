@@ -154,7 +154,7 @@ export function OperacionDialog({
                 onClick={() => cambiarTipo(t)}
                 className={cn(
                   "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                  tipo === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                  tipo === t ? "bg-primary-solid text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {NOMBRE_DE_OPERACION[t]}

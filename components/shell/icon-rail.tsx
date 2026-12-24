@@ -21,6 +21,8 @@ import {
   ClipboardList,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
+  Search,
   ShieldCheck,
   Warehouse,
   Stethoscope,
@@ -36,6 +38,8 @@ import {
 
 import type { LucideIcon } from "lucide-react";
 
+import { abrirBuscador, type Accion } from "@/lib/buscador";
+import { hasPermission, type Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { hasModule, type ProductModule } from "@/lib/modulos";
 import { recordarRail } from "@/lib/shell-sidebar";
@@ -43,6 +47,7 @@ import { recordarRail } from "@/lib/shell-sidebar";
 import { SUPERADMIN_INICIO, SUPERADMIN_NAV, seccionActiva } from "@/lib/superadmin/nav";
 import type { Role } from "@/types";
 import { esBandeja, esAdmin, esAjustes, esCanales } from "@/lib/shell";
+import { BuscadorDeAcciones } from "./buscador-de-acciones";
 import { RAIL_ACCOUNT_LINKS, RailAccountMenu } from "./rail-account-menu";
 import { TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pantallas";
 
@@ -87,6 +92,32 @@ const MODULOS = [
   { href: "/bodega", label: "Bodega", icon: Warehouse, module: "SUPPLY" as const, permission: ["GET_PEDIDOS_ABASTECIMIENTO"] as const },
   { href: "/profesiogramas", label: "Profesiogramas", icon: Stethoscope, module: "PROFESIOGRAMAS" as const, permission: ["GET_PROFESIOGRAMAS", "PUT_PROFESIOGRAMAS"] as const },
 ] as const;
+
+/** Lo que el buscador de acciones deja crear, con el permiso de crear (no el de ver). */
+const CREAR = [
+  { href: "/agentes/nuevo", label: "Crear agente", alias: "bot ia", permiso: "POST_AGENTES" },
+  { href: "/admin/productos/nuevo", label: "Crear producto", alias: "articulo catalogo", permiso: "POST_PRODUCTOS", module: "CATALOG" },
+  { href: "/admin/promociones/nueva", label: "Crear promoción", alias: "descuento oferta", permiso: "POST_PROMOCIONES", module: "CATALOG" },
+] as const satisfies readonly {
+  href: string;
+  label: string;
+  alias: string;
+  permiso: Permission;
+  module?: ProductModule;
+}[];
+
+/** Otras palabras con las que se busca una pantalla. */
+const ALIAS: Record<string, string> = {
+  "/inbox": "chats mensajes conversaciones whatsapp",
+  "/ajustes/cuentas": "whatsapp instagram facebook conectar numero",
+  "/agentes": "bots ia",
+  "/equipo": "usuarios asesores permisos",
+  "/agenda": "citas calendario",
+  "/conocimiento": "documentos aprender",
+  "/analitica": "reportes metricas numeros",
+  "/admin": "pedidos productos clientes ventas inventario",
+  "/notificaciones": "avisos",
+};
 
 /** Las pantallas con fila propia que cuentan como bandeja para el sidebar secundario. */
 const FUERA_DE_BANDEJA = ["/agentes", "/notas", "/seguimiento", "/pqrs", "/vacantes"];
@@ -193,6 +224,14 @@ export function IconRail({
         (i) => "permission" in i && i.href === "/ajustes/soporte" && puedeAlguno(role, permissions, i.permission),
       ).map((i) => ({ href: i.href, label: i.label, icon: i.icon }));
 
+  const aAccion = ({ href, label, icon }: Fila): Accion => ({ id: href, href, label, icon, alias: ALIAS[href] });
+  const pantallas = [...principales, ...modulos, ...abajo, ...enlacesCuenta].map(aAccion);
+  const crear: Accion[] = superAdmin
+    ? []
+    : CREAR.filter(
+        (c) => hasPermission(role, permissions, c.permiso) && (!("module" in c) || hasModule(modules, c.module)),
+      ).map(({ href, label, alias }) => ({ id: href, href, label, alias, icon: Plus }));
+
   // La marca es el boton de "a mi inicio"; el de un super admin es Plataforma.
   const inicio = superAdmin ? SUPERADMIN_INICIO : "/inicio";
 
@@ -251,6 +290,13 @@ export function IconRail({
   // z-20 (para sus propios tooltips) y, a igual z-index, tapaba el menu de
   // cuenta y los tooltips que salen del rail hacia la derecha.
   return (
+    <>
+    <BuscadorDeAcciones
+      crear={crear}
+      pantallas={pantallas}
+      puedePreguntar={!superAdmin && hasPermission(role, permissions, "POST_ASISTENTE")}
+      puedeBuscarChats={!superAdmin}
+    />
     <nav
       aria-label="Navegacion principal"
       data-contraido={contraido ? "" : undefined}
@@ -293,6 +339,24 @@ export function IconRail({
         </RailTip>
       </div>
 
+      <RailTip label="Buscar (Ctrl+K)" mostrar={contraido} className="mb-2">
+        <button
+          type="button"
+          onClick={abrirBuscador}
+          aria-label="Buscar o pedir algo"
+          aria-keyshortcuts="Control+K Meta+K"
+          className={cn(BOTON, "border border-foreground/10 bg-background/60")}
+        >
+          <Search className={ICONO} strokeWidth={TRAZO} aria-hidden />
+          {!contraido && (
+            <>
+              <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">Buscar o pedir</span>
+              <kbd className="shrink-0 font-sans text-[11px] text-muted-foreground">Ctrl K</kbd>
+            </>
+          )}
+        </button>
+      </RailTip>
+
       <div
         id={navId}
         className={cn(
@@ -327,6 +391,7 @@ export function IconRail({
         </div>
       </div>
     </nav>
+    </>
   );
 }
 

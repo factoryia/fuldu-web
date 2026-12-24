@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, MessageSquareText, PartyPopper, Pencil, Plus, Trash2, Upload } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   borrarPaqueteAction,
   guardarConfirmacionAction,
@@ -95,8 +96,13 @@ function Paquetes({
   const [editando, setEditando] = useState<string | "nuevo" | null>(null);
   const [borrando, startBorrar] = useTransition();
 
-  const borrar = (p: DecorationPackage) => {
-    if (!confirm(`¿Borrar el paquete "${p.name}"? Las reservas que ya lo tienen lo conservan.`)) return;
+  const borrar = async (p: DecorationPackage) => {
+    if (!(await confirmar({
+      titulo: `¿Borrar el paquete "${p.name}"?`,
+      detalle: "Las reservas que ya lo tienen lo conservan.",
+      accion: "Borrar paquete",
+      peligro: true,
+    }))) return;
     startBorrar(async () => {
       const r = await borrarPaqueteAction(businessId, p.id);
       if (!r.ok) toast.error(r.message);
@@ -473,13 +479,20 @@ function PdfDeDecoraciones({ businessId, puedeEditar }: { businessId: string; pu
       toast.success("PDF cargado. El agente lo envía cuando se lo pidan.");
     });
 
-  const quitar = () =>
+  // La pregunta va fuera de la transicion: mientras se decide no hay nada guardandose.
+  const quitar = async () => {
+    if (!(await confirmar({
+      titulo: "¿Quitar el PDF de decoraciones?",
+      detalle: "El agente ya no lo podrá enviar.",
+      accion: "Quitar PDF",
+      peligro: true,
+    }))) return;
     startOcupado(async () => {
-      if (!confirm("¿Quitar el PDF de decoraciones? El agente ya no lo podrá enviar.")) return;
       const r = await quitarPdfDeDecoracionesAction(businessId);
       if (!r.ok) return void toast.error(r.message);
       setPdf(null);
     });
+  };
 
   return (
     <section className="rounded-xl border border-border p-4">

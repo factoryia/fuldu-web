@@ -307,7 +307,7 @@ export function InventarioAdmin({
             description="Agrega productos al catalogo para ver su disponibilidad aqui."
             action={
               <Link href="/admin/productos/nuevo">
-                <span className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground">
+                <span className="inline-flex h-10 items-center rounded-full bg-primary-solid px-4 text-sm font-medium text-primary-foreground">
                   Agregar producto
                 </span>
               </Link>

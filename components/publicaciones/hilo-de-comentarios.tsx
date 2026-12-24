@@ -276,7 +276,7 @@ export function HiloDeComentarios({
                       <span
                         className={cn(
                           "absolute -bottom-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full ring-2 ring-card",
-                          c.pending ? "bg-primary text-primary-foreground" : "bg-muted text-subtle",
+                          c.pending ? "bg-primary-solid text-primary-foreground" : "bg-muted text-subtle",
                         )}
                         title={c.pending ? "Sin responder" : "Respondido"}
                       >

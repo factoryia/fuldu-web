@@ -7,6 +7,7 @@ import { CreditCard, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { confirmar } from "@/lib/confirmar";
 import { estadoDeSuscripcion, fechaLarga } from "@/lib/cobro-del-plan";
 import { formatCop } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -115,8 +116,14 @@ function SuscripcionActiva({
   const [pending, start] = useTransition();
   const [cambiando, setCambiando] = useState(false);
 
-  function cancelar() {
-    if (!confirm("¿Cancelar la renovacion automatica? No se haran mas cobros.")) return;
+  async function cancelar() {
+    if (!(await confirmar({
+      titulo: "¿Cancelar la renovación automática?",
+      detalle: "No se harán más cobros.",
+      accion: "Cancelar renovación",
+      cancelar: "Volver",
+      peligro: true,
+    }))) return;
     start(async () => {
       const res = await fetch(`/api/businesses/${businessId}/subscription`, {
         method: "DELETE",

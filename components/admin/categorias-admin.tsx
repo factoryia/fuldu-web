@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FolderTree, Plus, Trash2 } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   borrarCategoriaAction,
   crearCategoriaAction,
@@ -79,8 +80,13 @@ export function CategoriasAdmin({
     });
   }
 
-  function borrar(id: string) {
-    if (!confirm("¿Borrar esta categoria? Los productos conservan el texto, pero dejan de estar enlazados.")) {
+  async function borrar(id: string) {
+    if (!(await confirmar({
+      titulo: "¿Borrar esta categoría?",
+      detalle: "Los productos conservan el texto, pero dejan de estar enlazados.",
+      accion: "Borrar categoría",
+      peligro: true,
+    }))) {
       return;
     }
     setError(null);

@@ -57,6 +57,8 @@ describe("ImportacionesAdmin", () => {
     const boton = screen.getByRole("button", { name: "Revertir" });
     fireEvent.click(boton);
     fireEvent.click(boton);
+    await waitFor(() => expect(revertir).toHaveBeenCalled());
+    expect(window.confirm).toHaveBeenCalledTimes(1);
     expect(revertir).toHaveBeenCalledTimes(1);
 
     terminar({

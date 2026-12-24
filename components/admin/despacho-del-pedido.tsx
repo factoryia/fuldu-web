@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   aceptarDespachoAction,
   confirmarDespachoAction,
@@ -357,9 +358,12 @@ export function DespachoDelPedidoSeccion({
               size="sm"
               loading={ocupado}
               disabled={problemas.length > 0}
-              onClick={() => {
-                if (d.unidadesAseguradas && !confirm("Las unidades ya estan aseguradas: volveran a sus ubicaciones y "
-                  + "saldran de las nuevas. Continuar?")) return;
+              onClick={async () => {
+                if (d.unidadesAseguradas && !(await confirmar({
+                  titulo: "¿Cambiar la asignación?",
+                  detalle: "Las unidades ya están aseguradas: volverán a sus ubicaciones y saldrán de las nuevas.",
+                  accion: "Cambiar asignación",
+                }))) return;
                 iniciar(async () =>
                   aplicar(
                     await decidirDespachoAction(businessId, pedido.id, decisionDe(d, borrador, true)),
@@ -439,10 +443,14 @@ export function DespachoDelPedidoSeccion({
                 type="button"
                 size="sm"
                 loading={ocupado}
-                onClick={() => {
-                  if (!confirm(contraEntrega
-                    ? "Iniciar la preparacion? Las unidades salen de sus ubicaciones y la asignacion ya no se cambia."
-                    : "Iniciar la preparacion? La asignacion ya no se cambia y el pedido se registra en Lucia.")) return;
+                onClick={async () => {
+                  if (!(await confirmar({
+                    titulo: "¿Iniciar la preparación?",
+                    detalle: contraEntrega
+                      ? "Las unidades salen de sus ubicaciones y la asignación ya no se cambia."
+                      : "La asignación ya no se cambia y el pedido se registra en Lucia.",
+                    accion: "Iniciar preparación",
+                  }))) return;
                   iniciar(async () =>
                     aplicar(await iniciarPreparacionAction(businessId, pedido.id, d.version), "Preparacion iniciada."),
                   );
@@ -456,10 +464,14 @@ export function DespachoDelPedidoSeccion({
                 type="button"
                 size="sm"
                 loading={ocupado}
-                onClick={() => {
-                  if (!confirm(contraEntrega
-                    ? "Confirmar que la mercancia salio? Se registra en Lucia como contra entrega; el pago se confirma despues."
-                    : "Confirmar que la mercancia salio?")) return;
+                onClick={async () => {
+                  if (!(await confirmar({
+                    titulo: "¿La mercancía ya salió?",
+                    detalle: contraEntrega
+                      ? "Se registra en Lucia como contra entrega; el pago se confirma después."
+                      : undefined,
+                    accion: "Sí, ya salió",
+                  }))) return;
                   iniciar(async () =>
                     aplicar(await confirmarDespachoAction(businessId, pedido.id, d.version), "Salida confirmada."),
                   );
@@ -494,8 +506,12 @@ export function DespachoDelPedidoSeccion({
                 variant="secondary"
                 size="sm"
                 loading={ocupado}
-                onClick={() => {
-                  if (!confirm("La mercancia ya volvio a la sede? Sus unidades vuelven a las ubicaciones de donde salieron."))
+                onClick={async () => {
+                  if (!(await confirmar({
+                    titulo: "¿La mercancía ya volvió a la sede?",
+                    detalle: "Sus unidades vuelven a las ubicaciones de donde salieron.",
+                    accion: "Registrar devolución",
+                  })))
                     return;
                   iniciar(async () =>
                     aplicar(await registrarDevolucionAction(businessId, pedido.id), "Devolucion registrada."),

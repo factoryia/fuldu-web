@@ -147,7 +147,7 @@ export function CalendarioDeReservas({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors",
                 vista === v.id
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary-solid text-primary-foreground"
                   : "text-muted-foreground hover:bg-accent",
               )}
             >
@@ -389,7 +389,7 @@ function MesReservas({
                 <span
                   className={cn(
                     "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
-                    hoy && "bg-primary font-semibold text-primary-foreground",
+                    hoy && "bg-primary-solid font-semibold text-primary-foreground",
                     !hoy && delMes && "text-foreground",
                     !hoy && !delMes && "text-subtle",
                   )}

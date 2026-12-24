@@ -22,6 +22,7 @@ import { Brand } from "@/components/layout/nav-links";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { DuuFlotante } from "@/components/shell/duu-flotante";
+import { BotonBuscar } from "@/components/shell/boton-buscar";
 import { IconRail } from "@/components/shell/icon-rail";
 import { ShellNav } from "@/components/shell/shell-nav";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
@@ -251,6 +252,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <Brand logoUrl={logoUrl} name={brandName} />
             </div>
             <div className="flex items-center gap-1">
+              <BotonBuscar />
               <ThemeToggle className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" />
               <UserMenu user={user} />
             </div>

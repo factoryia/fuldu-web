@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { confirmar } from "@/lib/confirmar";
 import {
   cancelarSuscripcionAction,
   reintentarCobroAction,
@@ -110,11 +111,15 @@ function Fila({ fila: f }: { fila: PlatformSubscriptionRow }) {
     });
   }
 
-  function cancelar() {
+  async function cancelar() {
     if (
-      !confirm(
-        `¿Cancelar la suscripcion de ${f.businessName}? Se deja de cobrar y se borra la tarjeta en Wompi.`,
-      )
+      !(await confirmar({
+        titulo: `¿Cancelar la suscripción de ${f.businessName}?`,
+        detalle: "Se deja de cobrar y se borra la tarjeta en Wompi.",
+        accion: "Cancelar suscripción",
+        cancelar: "Volver",
+        peligro: true,
+      }))
     ) {
       return;
     }
