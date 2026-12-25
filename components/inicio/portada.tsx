@@ -6,10 +6,7 @@ import { ArrowUp } from "lucide-react";
 
 import { BotonFoto } from "@/components/asistente/boton-foto";
 import { ConectaWhatsapp } from "@/components/canales/conecta-whatsapp";
-import { AvatarContacto } from "@/components/inbox/avatar-contacto";
-import { cn } from "@/lib/utils";
-
-export type Esperando = { id: string; nombre: string; detalle: string; hace: string };
+import { PorAprobar, type PorAprobarDatos } from "./por-aprobar";
 
 const TARJETA =
   "flex min-h-[78px] w-full items-center gap-3.5 rounded-[20px] border border-foreground/10 bg-card/70 px-[18px] py-3 text-left transition-colors hover:border-foreground/20 hover:bg-foreground/[0.03]";
@@ -25,7 +22,7 @@ export function Portada({
   estadoDeChats,
   canalVencido,
   pedirWhatsapp = false,
-  esperando,
+  porAprobar,
   agentes,
   verAgentes,
   onPreguntar,
@@ -39,8 +36,8 @@ export function Portada({
   canalVencido?: { nombre: string; href: string };
   /** El negocio aun no tiene WhatsApp y quien mira puede conectarlo. */
   pedirWhatsapp?: boolean;
-  esperando: Esperando[];
-  agentes: { id: string; nombre: string }[];
+  porAprobar: PorAprobarDatos;
+  agentes: { id: string; nombre: string; detalle: string }[];
   verAgentes: boolean;
   onPreguntar?: (pregunta: string) => void;
   /** La foto y lo que ya se hubiera escrito al lado. */
@@ -106,6 +103,8 @@ export function Portada({
         </Link>
       )}
 
+      <PorAprobar {...porAprobar} className="mt-7" />
+
       <div className="mt-5 grid w-full max-w-[660px] gap-3.5 sm:grid-cols-2">
         <Link href="/inbox" className={TARJETA}>
           <Atajo emoji="💬" titulo="Ponerme al día" detalle={estadoDeChats} />
@@ -129,24 +128,17 @@ export function Portada({
         )}
       </div>
 
-      <div className={cn("mt-9 grid w-full gap-7", verAgentes && "md:grid-cols-2")}>
-        <Columna titulo="Te están esperando" ver="Ver bandeja" href="/inbox" vacia={esperando.length === 0} siVacia="Nadie por ahora.">
-          {esperando.map((c) => (
-            <Fila key={c.id} href={`/inbox/${c.id}`} titulo={c.nombre} detalle={c.detalle} nota={c.hace}>
-              <AvatarContacto name={c.nombre} size={32} />
-            </Fila>
-          ))}
-        </Columna>
-        {verAgentes && (
+      {verAgentes && (
+        <div className="mt-9 w-full max-w-[660px]">
           <Columna titulo="Tus agentes" ver="Ver todos" href="/agentes" vacia={agentes.length === 0} siVacia="Todavía no tienes. Crea el primero y responde por ti.">
             {agentes.map((a) => (
-              <Fila key={a.id} href="/agentes" titulo={a.nombre} detalle="Agente" nota="">
+              <Fila key={a.id} href="/agentes" titulo={a.nombre} detalle={a.detalle} nota="">
                 <span aria-hidden className="flex size-8 items-center justify-center text-lg">🤖</span>
               </Fila>
             ))}
           </Columna>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
