@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { Mail } from "lucide-react";
 import { useActionState, useRef, useState, type ReactNode } from "react";
 
@@ -13,9 +14,34 @@ import { authControl, authSurface } from "@/components/auth/control";
 import { AuthButton } from "@/components/auth/auth-button";
 import { AuthCheckbox } from "@/components/auth/auth-checkbox";
 import { OtpInput } from "@/components/auth/otp-input";
+import { esVersionVieja, recargarPorVersionVieja } from "@/lib/errores";
 import { cn } from "@/lib/utils";
 
 const initialState: LoginState = {};
+
+/**
+ * Entrar, aguantando que la peticion se corte.
+ *
+ * `loginAction` ya traduce lo que contesta el backend. Lo que no puede traducir
+ * es no llegar a correr: se cae la red, o el servidor corta por tiempo. Ahi la
+ * accion revienta en el navegador y, sin nadie que lo atrape, toda la pantalla
+ * de entrar se cambiaba por "Algo salio mal" (Camilo, 25 de diciembre de 2026).
+ */
+async function entrar(prev: LoginState, datos: FormData): Promise<LoginState> {
+  try {
+    return await loginAction(prev, datos);
+  } catch (e) {
+    // Entrar bien termina en redirect(), que Next implementa lanzando.
+    unstable_rethrow(e);
+    // Pestana de antes de un despliegue: recargar es lo unico que lo arregla.
+    if (esVersionVieja(e as Error)) recargarPorVersionVieja();
+    return {
+      ...prev,
+      email: String(datos.get("email") ?? "") || prev.email,
+      error: "No se pudo conectar con el servidor. Espera un momento y vuelve a intentarlo.",
+    };
+  }
+}
 
 /**
  * Unico componente cliente de la pantalla: necesita el estado pendiente del
@@ -43,7 +69,7 @@ export function LoginForm({
   // El reto puede venir de la vuelta de Google o Apple, que no pasa por esta
   // accion: entonces la pantalla arranca ya en el segundo paso.
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
-    loginAction,
+    entrar,
     reto ? { challengeId: reto.challengeId, nombre: reto.nombre } : initialState,
   );
 
