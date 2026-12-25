@@ -227,7 +227,7 @@ export function ClientesAdmin({
           <Sparkles aria-hidden />
           Sugerencias de clasificacion
           {sugerenciasDeTipoPendientes > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-[11px] font-medium tabular-nums text-primary-foreground">
+            <span className="rounded-full bg-primary-solid px-1.5 text-[11px] font-medium tabular-nums text-primary-foreground">
               {sugerenciasDeTipoPendientes}
             </span>
           )}

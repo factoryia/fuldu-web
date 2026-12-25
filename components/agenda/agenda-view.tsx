@@ -104,7 +104,7 @@ export function AgendaView({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors",
                 vista === v.id
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary-solid text-primary-foreground"
                   : "text-muted-foreground hover:bg-accent",
               )}
             >

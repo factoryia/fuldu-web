@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ShoppingBag, Plus, Upload, ExternalLink, Pencil, Trash2, Sparkles } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   borrarProductoAction,
   publicarProductoAction,
@@ -196,9 +197,12 @@ export function Catalogo({
                       variant="ghost"
                       className="ml-auto text-danger"
                       onClick={async () => {
-                        // Borrar no se deshace. Se pregunta aqui y no en un
-                        // dialogo propio porque es un clic, no un flujo.
-                        if (!confirm(`¿Borrar "${p.title}"? No se puede deshacer.`)) return;
+                        if (!(await confirmar({
+                          titulo: `¿Borrar "${p.title}"?`,
+                          detalle: "No se puede deshacer.",
+                          accion: "Borrar producto",
+                          peligro: true,
+                        }))) return;
                         setError(null);
                         const r = await borrarProductoAction(businessId, p.id);
                         if (r.error) setError(r.error);

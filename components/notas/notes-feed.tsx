@@ -276,7 +276,7 @@ export function NotesFeed({
           )}
           <Link
             href={`/inbox/${abierta.conversationId}`}
-            className="mt-5 inline-flex h-9 items-center rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-foreground"
+            className="mt-5 inline-flex h-9 items-center rounded-full bg-primary-solid px-4 text-[13px] font-semibold text-primary-foreground"
           >
             Ir al chat
           </Link>

@@ -99,9 +99,9 @@ export function AgentesVista({
           </Link>
         )}
         {puedeCrear && (
-          <Link href="/agentes/nuevo" className={`${BOTON} bg-[#3988e5] text-white hover:bg-[#2f78d0]`}>
+          <Link href="/agentes/nuevo" className={`${BOTON} bg-primary-solid text-primary-foreground hover:bg-primary-solid/90`}>
             <Plus className="size-4" aria-hidden />
-            Crear
+            Crear agente
           </Link>
         )}
       </div>
@@ -151,7 +151,7 @@ export function AgentesVista({
           </p>
           {agentes.length === 0 && (
             <p className="mt-2 text-[13px] text-muted-foreground">
-              {puedeCrear ? "Pulsa Crear, o empieza con una plantilla." : "El dueño del negocio aún no ha creado ninguno."}
+              {puedeCrear ? "Pulsa Crear agente, o empieza con una plantilla." : "El dueño del negocio aún no ha creado ninguno."}
             </p>
           )}
         </div>

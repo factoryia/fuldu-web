@@ -180,7 +180,7 @@ describe("el modal del seguimiento", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("con cambios sin guardar pregunta antes de cerrar, tambien con Escape", () => {
+  it("con cambios sin guardar pregunta antes de cerrar, tambien con Escape", async () => {
     const confirmar = vi.spyOn(window, "confirm").mockReturnValue(false);
     const onClose = pintar();
     fireEvent.change(textoDelSeguimiento(), { target: { value: "Otro texto" } });
@@ -189,12 +189,13 @@ describe("el modal del seguimiento", () => {
     cerrarConLaX();
     fireEvent.keyDown(textoDelSeguimiento(), { key: "Escape" });
     expect(confirmar).toHaveBeenCalledTimes(2);
+    await Promise.resolve();
     expect(onClose).not.toHaveBeenCalled();
     expect(textoDelSeguimiento().value).toBe("Otro texto");
 
     confirmar.mockReturnValue(true);
     cerrarConLaX();
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
   it("volver al texto guardado ya no cuenta como cambio", () => {

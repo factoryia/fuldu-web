@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Trash2 } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import { borrarColeccionAction, guardarColeccionAction } from "@/lib/actions/colecciones";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -72,8 +73,13 @@ export function ColeccionEditor({
       router.refresh();
     });
 
-  const borrar = () => {
-    if (!confirm(`¿Borrar la coleccion "${coleccion.name}"? Los productos no se borran.`)) return;
+  const borrar = async () => {
+    if (!(await confirmar({
+      titulo: `¿Borrar la colección "${coleccion.name}"?`,
+      detalle: "Los productos no se borran.",
+      accion: "Borrar colección",
+      peligro: true,
+    }))) return;
     startBorrar(async () => {
       const r = await borrarColeccionAction(businessId, coleccion.id);
       if (r.error) {
@@ -196,7 +202,7 @@ function FilaProducto({ producto, elegido = false, onClick }: { producto?: Produ
         <span
           className={cn(
             "flex size-4 shrink-0 items-center justify-center rounded border",
-            elegido ? "border-primary bg-primary text-primary-foreground" : "border-border",
+            elegido ? "border-primary bg-primary-solid text-primary-foreground" : "border-border",
           )}
         >
           {elegido && <Check className="size-3" aria-hidden />}

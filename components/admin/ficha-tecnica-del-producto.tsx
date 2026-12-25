@@ -6,6 +6,7 @@ import { FileText, Upload, X } from "lucide-react";
 import { AdminButton } from "@/components/admin/admin-button";
 import { Field } from "@/components/ui/field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { confirmar } from "@/lib/confirmar";
 import { leerFichaTecnicaAction } from "@/lib/actions/productos";
 import type { Product } from "@/types";
 
@@ -75,7 +76,11 @@ export function FichaTecnicaDelProducto({
         return;
       }
       const escrito = caja.current?.querySelector<HTMLInputElement>('input[name="technicalSheet"]')?.value;
-      if (escrito && !window.confirm("Ya hay una ficha técnica escrita. ¿La reemplazas con lo que dice el archivo?")) {
+      if (escrito && !(await confirmar({
+        titulo: "¿Reemplazar la ficha técnica?",
+        detalle: "Ya hay una escrita. Se cambia por lo que dice el archivo.",
+        accion: "Reemplazar",
+      }))) {
         setAviso({ texto: "Se dejó la ficha que ya estaba. El archivo queda adjunto al guardar.", esError: false });
         return;
       }

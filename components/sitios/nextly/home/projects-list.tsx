@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ExternalLinkIcon, GlobeIcon, MoreHorizontalIcon, Trash2Icon } from "lucide-react";
 import { TimeAgo } from "@/components/sitios/nextly/time-ago";
 import { useFuenteSitios } from "@/components/sitios/nextly/fuente";
+import { confirmar } from "@/lib/confirmar";
 import { ordenarProyectos } from "@/lib/sitios";
 import type { SiteProject } from "@/types";
 
@@ -35,7 +36,7 @@ export const ProjectsList = ({ businessId, projects: proyectos, puedeEditar, pue
   );
 
   const handleDelete = async (project: SiteProject) => {
-    if (!window.confirm(`¿Borrar "${project.name}"? Se borran el chat, las versiones y el código. No se puede deshacer.`)) return;
+    if (!(await confirmar({ titulo: `¿Borrar "${project.name}"?`, detalle: "Se borran el chat, las versiones y el código. No se puede deshacer.", accion: "Borrar sitio", peligro: true }))) return;
     const r = await fuente.borrarProyecto(businessId, project.id);
     if (r.ok) {
       setBorrados((b) => [...b, project.id]);

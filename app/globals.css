@@ -27,6 +27,8 @@
   --popover-foreground: #171717;
 
   --primary: #3988e5;
+  /* Relleno de los botones: el acento, oscurecido hasta 4.5:1 con su texto. */
+  --primary-solid: #2a74cc;
   --primary-foreground: #ffffff;
 
   --secondary: #fafafb;
@@ -40,6 +42,7 @@
 
   --destructive: oklch(0.577 0.245 27.3);
   --destructive-foreground: oklch(0.98 0 0);
+  --destructive-solid: #c93535;
 
   --success: oklch(0.62 0.17 149);
   --warning: oklch(0.72 0.17 70);
@@ -161,6 +164,7 @@
   --popover-foreground: #f2f2f4;
 
   --primary: #5da2f0;
+  --primary-solid: #5da2f0;
   --primary-foreground: #0a1a2e;
 
   --secondary: #1c1c21;
@@ -247,6 +251,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-solid: var(--primary-solid);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -255,6 +260,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-solid: var(--destructive-solid);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -503,6 +509,7 @@ input:-webkit-autofill:active {
   --border: #e8e8e5;
   --input: #e6e6e2;
   --primary: #181817;
+  --primary-solid: #181817;
   --primary-foreground: #ffffff;
   --ring: rgb(24 24 23 / 28%);
   --destructive: #d84c4c;
@@ -530,6 +537,7 @@ input:-webkit-autofill:active {
   --border: #2e2e2b;
   --input: #2e2e2b;
   --primary: #f4f4f1;
+  --primary-solid: #f4f4f1;
   --primary-foreground: #181817;
   --ring: rgb(244 244 241 / 24%);
   --admin-success-bg: rgb(85 147 68 / 16%);
@@ -565,6 +573,8 @@ input:-webkit-autofill:active {
   --divider: #eeeeec;
 
   --primary: #3988e5;
+  /* Relleno de los botones: el acento, oscurecido hasta 4.5:1 con su texto. */
+  --primary-solid: #2a74cc;
   --primary-foreground: #ffffff;
   --ring: rgb(57 136 229 / 35%);
   --success: #24a984;
@@ -768,6 +778,7 @@ input:-webkit-autofill:active {
   --chat-out: #1d3553;
   --chat-out-foreground: #f2f2f4;
   --primary: #5da2f0;
+  --primary-solid: #5da2f0;
   --primary-foreground: #0a1a2e;
   --ring: rgba(255, 255, 255, 0.06);
   --success: #34d399;

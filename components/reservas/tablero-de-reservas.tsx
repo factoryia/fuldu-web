@@ -157,7 +157,7 @@ export function TableroDeReservas({
                 className={cn(
                   "flex w-14 shrink-0 flex-col items-center rounded-lg border px-1 py-1.5 transition-colors",
                   elegido
-                    ? "border-primary bg-primary text-primary-foreground"
+                    ? "border-primary bg-primary-solid text-primary-foreground"
                     : "border-border bg-background hover:bg-accent",
                 )}
               >

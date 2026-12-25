@@ -229,7 +229,7 @@ export function ImportarExistencias({
             columna de cantidad). El archivo es una foto: cada celda reemplaza lo que hay en esa ubicacion; una celda
             vacia no cambia nada. Antes de importar veras exactamente que cambia.
           </p>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary-solid px-4 py-2 text-sm font-medium text-primary-foreground">
             {enviando ? "Leyendo…" : "Elegir Excel"}
             <input
               type="file"
@@ -445,7 +445,7 @@ export function ImportarExistencias({
                   }}
                   className={cn(
                     "rounded-full px-3 py-1 text-xs font-medium",
-                    filtro === id ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+                    filtro === id ? "bg-primary-solid text-primary-foreground" : "text-muted-foreground",
                   )}
                 >
                   {label}

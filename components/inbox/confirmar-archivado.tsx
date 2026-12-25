@@ -71,7 +71,7 @@ export function ConfirmarArchivado({
           disabled={pending}
           onClick={onConfirmar}
           className={cn(
-            "bg-primary font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50",
+            "bg-primary-solid font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50",
             compacto ? "rounded-md px-2 py-1 text-[12px]" : "rounded-lg px-2.5 py-1.5 text-[13px]",
           )}
         >

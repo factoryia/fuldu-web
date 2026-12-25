@@ -572,7 +572,7 @@ function DetalleDelPedido({
                         className={cn(
                           "rounded-full px-2 py-0.5",
                           pedido.status === e
-                            ? "bg-primary text-primary-foreground"
+                            ? "bg-primary-solid text-primary-foreground"
                             : hecho
                               ? "bg-muted text-foreground"
                               : "text-muted-foreground",

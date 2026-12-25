@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import { procesarVersionAction, rechazarVersionAction, validarVersionAction } from "@/lib/actions/profesiogramas";
 import { ESTADO_DE_VERSION, NOMBRE_DEL_TIPO, fechaCorta, fuenteDelDato } from "@/lib/profesiogramas";
 import { Alert } from "@/components/ui/alert";
@@ -166,8 +167,12 @@ export function RevisionDeVersion({ businessId, detalle: d }: { businessId: stri
           <div className="flex flex-wrap items-center gap-2">
             {porRevisar && (
               <Button
-                onClick={() => {
-                  if (!window.confirm("¿Ya lo comparaste con el archivo? Al validarlo, el bot lo empieza a usar.")) return;
+                onClick={async () => {
+                  if (!(await confirmar({
+                    titulo: "¿Ya lo comparaste con el archivo?",
+                    detalle: "Al validarlo, el bot lo empieza a usar.",
+                    accion: "Sí, validar",
+                  }))) return;
                   hacer(() => validarVersionAction(businessId, v.id));
                 }}
                 loading={pendiente}

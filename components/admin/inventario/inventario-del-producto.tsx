@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { confirmar } from "@/lib/confirmar";
 import { cambiarUmbralAction, dejarDeLlevarAction } from "@/lib/actions/inventario";
 import { formatNumero } from "@/lib/format";
 import { POCAS_UNIDADES, textoDeStock } from "@/lib/productos-ficha";
@@ -86,9 +87,13 @@ export function InventarioDelProducto({
     // Que pasa con un producto sin control depende del negocio (PoliticaDeExistencias): si vende solo con
     // existencias queda agotado; si no, se vende sin contar unidades. No se afirma ninguna de las dos aqui.
     if (
-      !confirm(
-        `Dejar de llevar el stock de "${producto.title}"? Quedara sin control de existencias: si tu negocio vende solo con existencias, se mostrara agotado.`,
-      )
+      !(await confirmar({
+        titulo: `¿Dejar de llevar el stock de "${producto.title}"?`,
+        detalle:
+          "Quedará sin control de existencias: si tu negocio vende solo con existencias, se mostrará agotado.",
+        accion: "Dejar de llevarlo",
+        peligro: true,
+      }))
     )
       return;
     const r = await dejarDeLlevarAction(businessId, producto.id);

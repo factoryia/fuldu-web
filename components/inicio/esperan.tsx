@@ -63,7 +63,7 @@ export function Esperan({ conversaciones, total }: { conversaciones: Conversatio
                     </span>
                   </span>
                   {(c.unreadCount ?? 0) > 1 && (
-                    <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-semibold leading-none text-primary-foreground tabular-nums">
+                    <span className="shrink-0 rounded-full bg-primary-solid px-1.5 py-0.5 text-[11px] font-semibold leading-none text-primary-foreground tabular-nums">
                       {c.unreadCount}
                     </span>
                   )}

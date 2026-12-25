@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, X } from "lucide-react";
 
 import { AsistenteMensaje } from "@/components/asistente/asistente-mensaje";
 import { preguntarAlAsistente, type Turno } from "@/lib/actions/asistente";
+import { alPreguntarADuu } from "@/lib/buscador";
 import { mensajesDe } from "@/lib/asistente/memoria";
 
 /**
@@ -21,16 +22,28 @@ export function DuuFlotante({ businessId }: { businessId: string }) {
   const [texto, setTexto] = useState("");
   const [pensando, setPensando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pedidoEn, setPedidoEn] = useState<string | null>(null);
   const final = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     final.current?.scrollIntoView({ behavior: "smooth" });
   }, [turnos, pensando]);
 
-  if (pathname.startsWith("/inicio") || pathname.startsWith("/inbox")) return null;
+  // Desde el buscador se abre en cualquier pantalla, tambien donde el boton no
+  // flota; al cambiar de pantalla vuelve a esconderse ahi.
+  const desdeElBuscador = useEffectEvent((pregunta: string) => {
+    setPedidoEn(pathname);
+    setAbierto(true);
+    if (pensando) setTexto(pregunta);
+    else void enviar(pregunta);
+  });
+  useEffect(() => alPreguntarADuu((pregunta) => desdeElBuscador(pregunta)), []);
 
-  async function enviar() {
-    const pregunta = texto.trim();
+  const sinBoton = pathname.startsWith("/inicio") || pathname.startsWith("/inbox");
+  if (sinBoton && !(abierto && pedidoEn === pathname)) return null;
+
+  async function enviar(escrito = texto) {
+    const pregunta = escrito.trim();
     if (!pregunta || pensando) return;
     const hilo: Turno[] = [...turnos, { deLaPersona: true, texto: pregunta }];
     setTurnos(hilo);
@@ -106,6 +119,7 @@ export function DuuFlotante({ businessId }: { businessId: string }) {
           </form>
         </section>
       )}
+      {!sinBoton && (
       <button
         type="button"
         aria-label={abierto ? "Cerrar Duu" : "Abrir Duu"}
@@ -116,6 +130,7 @@ export function DuuFlotante({ businessId }: { businessId: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/marca/duu.png" alt="" className="h-9 w-auto" />
       </button>
+      )}
     </div>
   );
 }

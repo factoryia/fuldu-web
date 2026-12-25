@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Power, Receipt, Trash2 } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import { borrarLuciaAction, encenderLuciaAction, guardarLuciaAction } from "@/lib/actions/lucia";
 import { toast } from "@/lib/toast";
 import { AdminButton } from "@/components/admin/admin-button";
@@ -77,8 +78,13 @@ export function ConexionLuciaForm({
     });
   }
 
-  function quitar() {
-    if (!confirm("Quitar la conexion con Lucia? Los pedidos pagados dejan de mandarse.")) return;
+  async function quitar() {
+    if (!(await confirmar({
+      titulo: "¿Quitar la conexión con Lucia?",
+      detalle: "Los pedidos pagados dejan de mandarse.",
+      accion: "Quitar conexión",
+      peligro: true,
+    }))) return;
     startTransition(async () => {
       const r = await borrarLuciaAction(businessId);
       if (!r.ok) {

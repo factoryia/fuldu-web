@@ -23,7 +23,7 @@ export function NavBadge({
       className={cn(
         "inline-flex min-w-[22px] items-center justify-center rounded-md px-1.5 py-0.5 text-[12px] font-medium tabular-nums",
         tone === "warn"
-          ? "bg-primary text-primary-foreground"
+          ? "bg-primary-solid text-primary-foreground"
           : "bg-badge-brand text-badge-brand-foreground",
       )}
     >

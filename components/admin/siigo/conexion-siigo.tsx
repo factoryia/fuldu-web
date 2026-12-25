@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { Download, Power, Trash2 } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   borrarSiigoAction,
   conectarSiigoAction,
@@ -117,8 +118,13 @@ export function ConexionSiigoForm({
     );
   }
 
-  function quitar() {
-    if (!confirm("Quitar la conexion con Siigo? Los pedidos pagados dejan de facturarse.")) return;
+  async function quitar() {
+    if (!(await confirmar({
+      titulo: "¿Quitar la conexión con Siigo?",
+      detalle: "Los pedidos pagados dejan de facturarse.",
+      accion: "Quitar conexión",
+      peligro: true,
+    }))) return;
     hacer(
       () => borrarSiigoAction(businessId),
       () => {
@@ -130,8 +136,12 @@ export function ConexionSiigoForm({
     );
   }
 
-  function traer() {
-    if (!confirm("Se crean en tu tienda los productos de Siigo que todavia no estan. No cambia los que ya tienes.")) return;
+  async function traer() {
+    if (!(await confirmar({
+      titulo: "¿Traer los productos de Siigo?",
+      detalle: "Se crean en tu tienda los que todavía no están. No cambia los que ya tienes.",
+      accion: "Traer productos",
+    }))) return;
     setTraidos(null);
     hacer(() => traerProductosDeSiigoAction(businessId, false), setTraidos);
   }

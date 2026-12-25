@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Copy, KeyRound } from "lucide-react";
 
+import { confirmar } from "@/lib/confirmar";
 import { crearClaveDeStockLuciaAction, elegirSedeWebLuciaAction } from "@/lib/actions/lucia";
 import { toast } from "@/lib/toast";
 import { AdminButton } from "@/components/admin/admin-button";
@@ -27,8 +28,13 @@ export function StockDesdeLucia({ businessId, inicial }: { businessId: string; i
   const [clave, setClave] = useState<string | null>(null);
   const [pendiente, startTransition] = useTransition();
 
-  function crearClave() {
-    if (estado.tieneClave && !window.confirm("La clave actual deja de servir y Lucia tendra que usar la nueva. ¿Seguir?")) {
+  async function crearClave() {
+    if (estado.tieneClave && !(await confirmar({
+      titulo: "¿Crear una clave nueva?",
+      detalle: "La clave actual deja de servir y Lucia tendrá que usar la nueva.",
+      accion: "Crear clave nueva",
+      peligro: true,
+    }))) {
       return;
     }
     startTransition(async () => {

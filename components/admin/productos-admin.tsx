@@ -18,6 +18,7 @@ import {
 import { ImportarCatalogo } from "@/components/productos/importar-catalogo";
 import { VariantesDesdeExcel } from "@/components/productos/variantes-desde-excel";
 
+import { confirmar } from "@/lib/confirmar";
 import {
   borrarProductoAction,
   idsDeProductosAction,
@@ -360,9 +361,12 @@ export function ProductosAdmin({
     if (!ids || ids.length === 0) return;
     if (
       accion === "ELIMINAR" &&
-      !confirm(
-        `Eliminar ${numero(ids.length)} productos? No se puede deshacer.`,
-      )
+      !(await confirmar({
+        titulo: `¿Eliminar ${numero(ids.length)} productos?`,
+        detalle: "No se puede deshacer.",
+        accion: `Eliminar ${numero(ids.length)}`,
+        peligro: true,
+      }))
     ) {
       return;
     }
@@ -948,9 +952,12 @@ export function ProductosAdmin({
                                 destructive: true,
                                 onClick: async () => {
                                   if (
-                                    !confirm(
-                                      `Eliminar "${p.title}"? No se puede deshacer.`,
-                                    )
+                                    !(await confirmar({
+                                      titulo: `¿Eliminar "${p.title}"?`,
+                                      detalle: "No se puede deshacer.",
+                                      accion: "Eliminar producto",
+                                      peligro: true,
+                                    }))
                                   )
                                     return;
                                   setError(null);

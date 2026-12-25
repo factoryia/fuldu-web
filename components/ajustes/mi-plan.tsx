@@ -129,7 +129,7 @@ function Resumen({
         </p>
         <a
           href="#cambiar"
-          className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"
+          className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-primary-solid px-4 text-sm font-medium text-primary-foreground"
         >
           Ver planes <ArrowRight className="size-4" aria-hidden />
         </a>

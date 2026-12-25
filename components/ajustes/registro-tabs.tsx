@@ -26,7 +26,7 @@ export function RegistroTabs({ activa }: { activa: Vista }) {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
             activa === p.id
-              ? "bg-primary text-primary-foreground"
+              ? "bg-primary-solid text-primary-foreground"
               : "text-muted-foreground hover:bg-accent",
           )}
         >

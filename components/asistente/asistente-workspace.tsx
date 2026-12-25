@@ -22,6 +22,7 @@ import { Alert } from "@/components/ui/alert";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import { Spinner } from "@/components/ui/spinner";
+import { confirmar } from "@/lib/confirmar";
 import {
   leerFotoParaElAsistente,
   preguntarAlAsistente,
@@ -194,8 +195,13 @@ export function AsistenteWorkspace({ businessId, portada, instalados, modelo }: 
     setChats(next);
   }
 
-  function eliminar(id: string) {
-    if (!window.confirm("¿Eliminar este chat? No se puede deshacer.")) return;
+  async function eliminar(id: string) {
+    if (!(await confirmar({
+      titulo: "¿Eliminar este chat?",
+      detalle: "No se puede deshacer.",
+      accion: "Eliminar chat",
+      peligro: true,
+    }))) return;
     const next = borrarChat(businessId, id);
     setChats(next);
     if (id === chatId) {

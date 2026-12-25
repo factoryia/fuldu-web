@@ -224,7 +224,7 @@ export function ChatDePrueba({ businessId }: { businessId: string }) {
               <div
                 className={
                   m.delCliente
-                    ? "max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground"
+                    ? "max-w-[80%] rounded-2xl rounded-br-sm bg-primary-solid px-3 py-2 text-sm text-primary-foreground"
                     : "max-w-[80%] rounded-2xl rounded-bl-sm border border-border bg-background px-3 py-2 text-sm"
                 }
               >
