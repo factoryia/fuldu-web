@@ -18,6 +18,7 @@ vi.mock("@/lib/actions/auth", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
+  unstable_rethrow: vi.fn(),
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/login",
