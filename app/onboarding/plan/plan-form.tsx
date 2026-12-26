@@ -62,7 +62,7 @@ export function PlanForm({ setup }: { setup: Setup }) {
   return (
     <form action={formAction} className="flex flex-col gap-5">
       {state.error && (
-        <Alert variant="error" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="error" className="rounded-[var(--auth-r-block)]">
           {state.error}
         </Alert>
       )}
@@ -75,7 +75,7 @@ export function PlanForm({ setup }: { setup: Setup }) {
             <label
               key={option.value}
               className={cn(
-                "relative flex cursor-pointer flex-col gap-3 rounded-[var(--auth-r-field)] border p-4 transition-colors duration-150",
+                "relative flex cursor-pointer flex-col gap-3 rounded-[var(--auth-r-block)] border p-4 transition-colors duration-150",
                 "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ring)]",
                 selected
                   ? "border-auth-brand bg-auth-brand/[0.06]"

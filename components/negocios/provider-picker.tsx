@@ -79,7 +79,7 @@ const TONES = {
     legend: "text-[length:var(--auth-label-size)] font-medium text-auth-title",
     title: "text-[length:var(--auth-label-size)] font-medium text-auth-title",
     body: "text-xs leading-relaxed text-auth-subtle",
-    radius: "rounded-[var(--auth-r-field)]",
+    radius: "rounded-[var(--auth-r-block)]",
   },
 } as const;
 

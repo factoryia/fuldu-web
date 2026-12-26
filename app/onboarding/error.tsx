@@ -18,7 +18,7 @@ export default function OnboardingError({
       lead="No pudimos cargar este paso. Tu cuenta ya existe: nada de lo que guardaste se perdio."
     >
       <div className="flex flex-col gap-5">
-        <Alert variant="error" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="error" className="rounded-[var(--auth-r-block)]">
           {textoDeError(error)}
         </Alert>
 

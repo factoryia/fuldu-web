@@ -16,12 +16,12 @@ export function OtpForm({ email }: { email: string }) {
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-5">
       {state.error && (
-        <Alert variant="error" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="error" className="rounded-[var(--auth-r-block)]">
           {state.error}
         </Alert>
       )}
       {state.info && (
-        <Alert variant="success" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="success" className="rounded-[var(--auth-r-block)]">
           {state.info}
         </Alert>
       )}

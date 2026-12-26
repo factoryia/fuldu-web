@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { getSetup } from "@/lib/api";
 import { withValidSession } from "@/lib/session-guard";
@@ -57,12 +57,8 @@ export default async function DoneStep() {
           que no van a llegar.
         */}
         {!setup.connected && (
-          <Alert variant="error" className="rounded-[var(--auth-r-field)]">
-            <span className="inline-flex items-center gap-1.5">
-              <AlertTriangle className="size-3.5" aria-hidden />
-              Tu WhatsApp aun no esta conectado.
-            </span>{" "}
-            Puedes entrar igual y terminar desde{" "}
+          <Alert variant="error" className="rounded-[var(--auth-r-block)]">
+            Tu WhatsApp aun no esta conectado. Puedes entrar igual y terminar desde{" "}
             <Link href="/ajustes/cuentas/whatsapp" className="font-medium underline underline-offset-2">
               Cuentas
             </Link>{" "}
@@ -70,7 +66,7 @@ export default async function DoneStep() {
           </Alert>
         )}
 
-        <dl className="divide-y divide-auth-line overflow-hidden rounded-[var(--auth-r-field)] border border-auth-line">
+        <dl className="divide-y divide-auth-line overflow-hidden rounded-[var(--auth-r-block)] border border-auth-line">
           {resumen.map((fila) => (
             <div key={fila.label} className="flex items-center gap-4 px-4 py-3">
               <dt className="w-24 shrink-0 text-xs uppercase tracking-wide text-auth-subtle">
@@ -97,7 +93,7 @@ export default async function DoneStep() {
           llegar, y sin ninguna pista de por que.
         */}
         {setup.connected && setup.channelPending && (
-          <Alert variant="info" className="rounded-[var(--auth-r-field)]">
+          <Alert variant="info" className="rounded-[var(--auth-r-block)]">
             Tu bandeja ya existe, pero para recibir mensajes falta enlazar tu numero
             verificado de Meta.             Lo haces desde{" "}
             <Link href="/ajustes/cuentas/whatsapp" className="font-medium underline underline-offset-2">

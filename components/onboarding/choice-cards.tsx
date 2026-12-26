@@ -51,7 +51,7 @@ export function ChoiceCards({
           <label
             key={option}
             className={cn(
-              "relative flex cursor-pointer flex-col gap-1.5 rounded-[var(--auth-r-field)] border p-4 transition-colors duration-150",
+              "relative flex cursor-pointer flex-col gap-1.5 rounded-[var(--auth-r-block)] border p-4 transition-colors duration-150",
               "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ring)]",
               disabled && "cursor-not-allowed opacity-60",
               selected

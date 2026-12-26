@@ -33,7 +33,7 @@ export default async function VerifyPage({
       {correo ? (
         <OtpForm email={correo} />
       ) : (
-        <Alert variant="info" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="info" className="rounded-[var(--auth-r-block)]">
           Empieza por pedir el codigo con tu correo y vuelve aqui con el.
         </Alert>
       )}
