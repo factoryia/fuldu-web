@@ -8,7 +8,10 @@ import type {
   DuenoDeDocumento,
   EquipoInput,
   FotoDeFlota,
+  EstadoDePunto,
   ListaDeFlota,
+  NivelDeCombustible,
+  ResultadoDePreoperacional,
   TipoDeDocumentoDeFlota,
   TipoDeMantenimiento,
   Vehiculo,
@@ -300,4 +303,38 @@ export function cuandoToca(a: Pick<AvisoDeMantenimiento, "dias" | "kilometros">)
     partes.push(a.kilometros === 0 ? "Ya cumplió el kilometraje" : decir(a.kilometros, `${miles(Math.abs(a.kilometros))} km`));
   }
   return partes.join(" · ");
+}
+
+export const RESULTADO: Record<ResultadoDePreoperacional, { label: string; variant: "success" | "warning" | "danger" }> = {
+  APTO: { label: "Apto", variant: "success" },
+  APTO_CON_OBSERVACIONES: { label: "Apto con observaciones", variant: "warning" },
+  NO_APTO: { label: "No apto", variant: "danger" },
+};
+
+export const NIVEL_COMBUSTIBLE: Record<NivelDeCombustible, string> = {
+  VACIO: "Vacío",
+  CUARTO: "1/4",
+  MEDIO: "1/2",
+  TRES_CUARTOS: "3/4",
+  LLENO: "Lleno",
+};
+
+export const ESTADO_PUNTO: Record<EstadoDePunto, string> = { BUENO: "Bueno", MALO: "Malo", NO_APLICA: "No aplica" };
+
+/** "26 dic, 7:05 a. m.", en Colombia aunque el servidor este en otra zona. */
+export function fechaYHora(instante: string): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/Bogota",
+  }).format(new Date(instante));
+}
+
+/** Abre WhatsApp con el mensaje escrito; si el contacto no es un telefono, sin destinatario. */
+export function whatsappCon(texto: string, contacto: string | null): string {
+  const n = (contacto ?? "").replace(/\D/g, "");
+  const numero = n.length === 10 ? `57${n}` : n.length > 10 && n.length <= 15 ? n : "";
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }

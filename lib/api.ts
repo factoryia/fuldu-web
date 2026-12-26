@@ -4970,15 +4970,16 @@ async function enviarFormulario<T>(
   body: FormData,
   porDefecto: string,
   cabeceras: Record<string, string> = {},
+  auth = true,
 ): Promise<T> {
-  const session = await getSession();
-  if (!session) throw new BackendError(401, "no_session", "Sesion no iniciada");
+  const session = auth ? await getSession() : null;
+  if (auth && !session) throw new BackendError(401, "no_session", "Sesion no iniciada");
 
   let response: Response;
   try {
     response = await alBackend(`${BASE_URL}${path}`, {
       method: "POST",
-      headers: { ...cabeceras, Authorization: `Bearer ${session.token}` },
+      headers: session ? { ...cabeceras, Authorization: `Bearer ${session.token}` } : cabeceras,
       body,
       cache: "no-store",
     });
@@ -4999,7 +5000,7 @@ async function enviarFormulario<T>(
       error.message ?? porDefecto, reintentarEn(response));
   }
 
-  return (await response.json()) as T;
+  return (await sinCuerpoOJson(response)) as T;
 }
 
 /** Las publicaciones de las cuentas de Facebook e Instagram. */
@@ -7840,4 +7841,54 @@ export function deleteDocumentoDeFlota(
   documentoId: string,
 ) {
   return request<void>(`${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/documentos/${documentoId}`, { method: "DELETE" });
+}
+
+// ---------------------------------------------------------------- preoperacionales
+
+const preoperacionales = (businessId: string) => `${flota(businessId)}/preoperacionales`;
+
+export function getFormatoPreoperacional(businessId: string) {
+  return request<import("@/types").FormatoPreoperacional>(`${preoperacionales(businessId)}/formato`);
+}
+
+/** Sin fechas, los de los ultimos 30 dias. */
+export function getPreoperacionales(businessId: string, desde?: string, hasta?: string) {
+  const q = new URLSearchParams();
+  if (desde) q.set("desde", desde);
+  if (hasta) q.set("hasta", hasta);
+  return request<import("@/types").ResumenDePreoperacional[]>(`${preoperacionales(businessId)}${q.size ? `?${q}` : ""}`);
+}
+
+export function getPreoperacional(businessId: string, id: string) {
+  return request<import("@/types").Preoperacional>(`${preoperacionales(businessId)}/${encodeURIComponent(id)}`);
+}
+
+export function hacerPreoperacional(businessId: string, datos: FormData) {
+  return enviarFormulario<{ id: string }>(preoperacionales(businessId), datos, "No se pudo guardar el preoperacional");
+}
+
+export function getEnlacesDePreoperacional(businessId: string) {
+  return request<import("@/types").EnlaceDePreoperacional[]>(`${preoperacionales(businessId)}/enlaces`);
+}
+
+export function crearEnlaceDePreoperacional(businessId: string, datos: import("@/types").EnlaceDePreoperacionalInput) {
+  return request<import("@/types").EnlaceDePreoperacional>(`${preoperacionales(businessId)}/enlaces`, {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function deleteEnlaceDePreoperacional(businessId: string, id: string) {
+  return request<void>(`${preoperacionales(businessId)}/enlaces/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** Sin sesion: lo que autoriza es la llave del enlace. */
+export function verEnlaceDePreoperacional(token: string) {
+  return request<import("@/types").PaginaDePreoperacional>(`/api/preoperacional/${encodeURIComponent(token)}`, { auth: false });
+}
+
+export function hacerPreoperacionalPorEnlace(token: string, datos: FormData) {
+  return enviarFormulario<void>(
+    `/api/preoperacional/${encodeURIComponent(token)}`, datos, "No se pudo enviar la inspección", {}, false,
+  );
 }

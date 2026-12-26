@@ -781,6 +781,18 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "GPS o combustible cambiado",
     frase: (r) => `cambio los datos de${sobre(r, "l GPS o el combustible de un vehiculo")}`,
   },
+  FLEET_INSPECTION_ADDED: {
+    etiqueta: "Preoperacional hecho",
+    frase: (r) => `registro el${sobre(r, " preoperacional de un vehiculo")}`,
+  },
+  FLEET_INSPECTION_LINK_CREATED: {
+    etiqueta: "Enlace de preoperacional creado",
+    frase: (r) => `creo un enlace de preoperacional${sobre(r, " para un tercero")}`,
+  },
+  FLEET_INSPECTION_LINK_REMOVED: {
+    etiqueta: "Enlace de preoperacional anulado",
+    frase: (r) => `anulo un enlace de preoperacional${sobre(r, " para un tercero")}`,
+  },
   FLEET_CATALOG_CHANGED: {
     etiqueta: "Lista de flota cambiada",
     frase: (r) => `cambio en las listas de flota${sobre(r, " un elemento")}`,

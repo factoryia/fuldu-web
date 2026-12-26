@@ -12,6 +12,8 @@ export function PestanasDeFlota({ vehiculos, conductores }: { vehiculos: boolean
     { href: "/flota", label: "Vencimientos", ver: true },
     { href: "/flota/vehiculos", label: "Vehículos", ver: vehiculos },
     { href: "/flota/conductores", label: "Conductores", ver: conductores },
+    // Dice quien reviso que vehiculo: hacen falta los dos permisos.
+    { href: "/flota/preoperacionales", label: "Preoperacional", ver: vehiculos && conductores },
     { href: "/flota/mantenimiento", label: "Mantenimiento", ver: vehiculos },
     { href: "/flota/listas", label: "Listas", ver: true },
   ].filter((p) => p.ver);

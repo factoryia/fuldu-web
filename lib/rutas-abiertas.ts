@@ -52,6 +52,8 @@ const OPEN_PATHS = [
   "/meta/callback",
   // El enlace para conectar WhatsApp sin cuenta; autoriza su llave.
   "/conectar/",
+  // El preoperacional que llena un tercero: igual, autoriza su llave.
+  "/preoperacional/",
   "/.well-known",
   "/api/auth/oauth",
   "/t/",
