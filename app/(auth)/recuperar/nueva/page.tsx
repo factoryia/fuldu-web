@@ -40,7 +40,7 @@ export default async function ResetPage({
       {token ? (
         <ResetForm token={token} />
       ) : (
-        <Alert variant="info" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="info" className="rounded-[var(--auth-r-block)]">
           El enlace no trae el codigo de seguridad, o ya se uso. Pide uno nuevo y vuelve a
           intentarlo.
         </Alert>

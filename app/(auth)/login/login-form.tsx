@@ -97,7 +97,7 @@ export function LoginForm({
       {verCorreo && (
       <form action={formAction} className={cn("flex flex-col gap-4", hayProveedores && "mt-5")}>
         {state.error && (
-          <Alert variant="error" className="rounded-[var(--auth-r-field)]">
+          <Alert variant="error" className="rounded-[var(--auth-r-block)]">
             {state.error}
           </Alert>
         )}
@@ -194,7 +194,7 @@ function SegundoPaso({
       </p>
 
       {state.error && (
-        <Alert variant="error" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="error" className="rounded-[var(--auth-r-block)]">
           {state.error}
         </Alert>
       )}

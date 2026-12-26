@@ -80,7 +80,7 @@ export function LogoPicker({
       <div className="flex items-center gap-4">
         <div
           className={cn(
-            "flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[var(--auth-r-field)] border",
+            "flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[var(--auth-r-block)] border",
             preview ? "border-auth-line" : "border-dashed border-auth-line",
           )}
         >

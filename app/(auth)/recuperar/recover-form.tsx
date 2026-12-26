@@ -17,7 +17,7 @@ export function RecoverForm() {
   return (
     <form action={formAction} className="flex flex-col gap-4">
       {state.error && (
-        <Alert variant="error" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="error" className="rounded-[var(--auth-r-block)]">
           {state.error}
         </Alert>
       )}

@@ -50,7 +50,7 @@ export function CategoryForm({ setup }: { setup: Setup }) {
   return (
     <form action={formAction} className="flex flex-col gap-5">
       {state.error && (
-        <Alert variant="error" className="rounded-[var(--auth-r-field)]">
+        <Alert variant="error" className="rounded-[var(--auth-r-block)]">
           {state.error}
         </Alert>
       )}

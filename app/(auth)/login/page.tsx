@@ -30,23 +30,23 @@ export default async function LoginPage({
       lead="Tus agentes responden, venden y te avisan, día y noche."
       notice={
         error ? (
-          <Alert variant="error" className="rounded-[var(--auth-r-field)] bg-auth-card">
+          <Alert variant="error" className="rounded-[var(--auth-r-block)] bg-auth-card">
             {motivo(error)}
           </Alert>
         ) : sesion === "expirada" ? (
-          <Alert variant="info" className="rounded-[var(--auth-r-field)] bg-auth-card">
+          <Alert variant="info" className="rounded-[var(--auth-r-block)] bg-auth-card">
             Tu sesion ya no es valida. Vuelve a entrar.
           </Alert>
         ) : sesion === "cerrada" ? (
           // Salio pulsando "Cerrar sesion". Sin este aviso, la pantalla de
           // entrar es identica a la de una sesion caida y no queda claro si
           // el boton hizo algo.
-          <Alert variant="info" className="rounded-[var(--auth-r-field)] bg-auth-card">
+          <Alert variant="info" className="rounded-[var(--auth-r-block)] bg-auth-card">
             Cerraste tu sesion. Hasta pronto.
           </Alert>
         ) : clave === "nueva" ? (
           // Viene de /recuperar/nueva: reset o invitacion recien aceptada.
-          <Alert variant="info" className="rounded-[var(--auth-r-field)] bg-auth-card">
+          <Alert variant="info" className="rounded-[var(--auth-r-block)] bg-auth-card">
             Contrasena guardada. Entra con ella.
           </Alert>
         ) : undefined

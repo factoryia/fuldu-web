@@ -141,6 +141,9 @@
   --auth-card-py: 32px;
   --auth-r-card: 26px;
   --auth-r-field: 999px;
+  /* Lo que puede crecer a varias lineas (avisos, tarjetas, resumenes): con el
+     radio de capsula las esquinas se comen el texto. */
+  --auth-r-block: 16px;
   --auth-r-action: 999px;
   --auth-control-h: 52px;
   --auth-action-h: 52px;
