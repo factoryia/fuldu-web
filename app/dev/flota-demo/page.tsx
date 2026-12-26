@@ -3,26 +3,52 @@ import { notFound } from "next/navigation";
 import { FlotaManager } from "@/components/flota/flota-manager";
 import { MarcoDeFlota } from "@/components/flota/marco";
 import { Vencimientos } from "@/components/flota/vencimientos";
-import type { AvisoDeFlota, Conductor, Vehiculo } from "@/types";
+import { PerfilDeFlota } from "@/components/flota/perfil";
+import { conductorAsignable, vehiculoAsignable } from "@/lib/flota";
+import type { AsignacionDeFlota, AvisoDeFlota, Conductor, DocumentoDeFlota, Vehiculo } from "@/types";
 
 export const metadata = { title: "Flota (demo)" };
 
 const vehiculo = (id: string, placa: string, extra: Partial<Vehiculo> = {}): Vehiculo => ({
   id, placa, numeroInterno: id, marca: "Renault", linea: "Master", modelo: 2022, clase: "Microbús", color: "Blanco", combustible: "Diésel",
   pasajeros: 16, numeroMotor: null, numeroChasis: null, propiedad: "PROPIO", propietario: null, propietarioDocumento: null, kilometraje: 48200,
-  estado: "DISPONIBLE", notas: null, ...extra,
+  estado: "DISPONIBLE", notas: null, version: null, servicio: null, uso: "EMPRESA", numeroSerie: null, cilindraje: null,
+  carroceria: null, ejes: null, pesoBruto: null, capacidadCarga: null, licenciaTransito: null, licenciaTransitoFecha: null, fechaMatricula: null,
+  organismoTransito: null, empresaAfiliada: null, empresaAfiliadaNit: null, ...extra,
 });
 const conductor = (id: string, nombres: string, apellidos: string, extra: Partial<Conductor> = {}): Conductor => ({
   id, tipoDocumento: "CC", documento: `1000000${id}`, nombres, apellidos, telefono: "3000000000", correo: null, direccion: null, ciudad: "Neiva",
   fechaNacimiento: null, eps: null, arl: null, contactoEmergencia: null, telefonoEmergencia: null, fechaIngreso: null, estado: "ACTIVO", notas: null, ...extra,
 });
-const VEHICULOS = [vehiculo("1", "ABC123"), vehiculo("2", "DEF456", { estado: "EN_SERVICIO", marca: "Mercedes-Benz", linea: "Sprinter" }), vehiculo("3", "GHI789", { estado: "MANTENIMIENTO" }), vehiculo("4", "JKL012", { estado: "RETIRADO" })];
+const VEHICULOS = [vehiculo("1", "ABC123", {
+  version: "Techo alto", servicio: "PUBLICO", cilindraje: 2300, carroceria: "Van", ejes: 2, pesoBruto: 3500, capacidadCarga: 1000, numeroMotor: "M9T-000000",
+  numeroChasis: "93Y-000000", licenciaTransito: "10000000", licenciaTransitoFecha: "2022-03-01", fechaMatricula: "2022-02-20", organismoTransito: "Secretaría de Tránsito de Neiva",
+  propiedad: "AFILIADO", propietario: "Propietario de Ejemplo", empresaAfiliada: "Convenio de Ejemplo", empresaAfiliadaNit: "900.000.000-0", notas: "Silla auxiliar atrás.",
+}), vehiculo("2", "DEF456", { estado: "EN_SERVICIO", marca: "Mercedes-Benz", linea: "Sprinter" }), vehiculo("3", "GHI789", { estado: "MANTENIMIENTO" }), vehiculo("4", "JKL012", { estado: "RETIRADO" })];
 const CONDUCTORES = [conductor("11", "Ana", "Ejemplo"), conductor("12", "Luis", "De Prueba"), conductor("13", "Marta", "Demo", { estado: "INACTIVO" })];
 const AVISOS: AvisoDeFlota[] = [
   { dueno: "VEHICULO", duenoId: "1", duenoNombre: "ABC123", tipo: "REVISION_TECNICOMECANICA", documento: "Revisión técnico-mecánica", vence: "2026-12-20", dias: -4, estado: "VENCIDO" },
   { dueno: "VEHICULO", duenoId: "3", duenoNombre: "GHI789", tipo: "SOAT", documento: "SOAT", vence: null, dias: null, estado: "FALTA" },
   { dueno: "CONDUCTOR", duenoId: "12", duenoNombre: "Luis De Prueba", tipo: "LICENCIA_CONDUCCION", documento: "Licencia de conducción", vence: "2026-12-24", dias: 0, estado: "POR_VENCER" },
   { dueno: "VEHICULO", duenoId: "2", duenoNombre: "DEF456", tipo: "SOAT", documento: "SOAT", vence: "2027-01-10", dias: 17, estado: "POR_VENCER" },
+];
+const documento = (id: string, duenoId: string, tipo: DocumentoDeFlota["tipo"], etiqueta: string, vence: string | null, extra: Partial<DocumentoDeFlota> = {}): DocumentoDeFlota => ({
+  id, duenoId, tipo, etiqueta, vence, numero: "000123", entidad: "Entidad de ejemplo", expedido: null, archivoNombre: null, conArchivo: true, cobertura: null, notas: null,
+  categoriasLicencia: [], categoria: null, ...extra,
+});
+const HOY = "2026-12-24";
+const DOCUMENTOS = [
+  documento("d1", "1", "SOAT", "SOAT", "2027-08-10"), documento("d0", "1", "SOAT", "SOAT", "2026-08-10"),
+  documento("d2", "1", "REVISION_TECNICOMECANICA", "Revisión técnico-mecánica", "2026-12-20"),
+  documento("d3", "1", "POLIZA_CONTRACTUAL", "Póliza contractual", "2027-01-12", { cobertura: 500_000_000 }),
+  documento("d4", "2", "SOAT", "SOAT", "2027-01-10"), documento("d5", "2", "REVISION_TECNICOMECANICA", "Revisión técnico-mecánica", "2027-06-01"),
+  documento("d6", "11", "LICENCIA_CONDUCCION", "Licencia de conducción", "2028-05-01", { categoriasLicencia: ["B1", "C1"], categoria: "DOCUMENTOS_PERSONALES" }),
+  documento("d7", "11", "CURSO_SEGURIDAD_VIAL", "Curso de seguridad vial", "2027-01-05", { categoria: "CURSOS" }),
+  documento("d8", "12", "LICENCIA_CONDUCCION", "Licencia de conducción", "2026-12-24", { categoriasLicencia: ["C2"], categoria: "DOCUMENTOS_PERSONALES" }),
+];
+const ASIGNACIONES: AsignacionDeFlota[] = [
+  { id: "a1", vehiculoId: "1", conductorId: "11", desde: "2026-11-01", hasta: null, notas: "Turno de la mañana" },
+  { id: "a2", vehiculoId: "1", conductorId: "12", desde: "2026-06-01", hasta: "2026-10-31", notas: null },
 ];
 
 /**
@@ -31,11 +57,14 @@ const AVISOS: AvisoDeFlota[] = [
  *   /dev/flota-demo                      vencimientos
  *   /dev/flota-demo?vista=vehiculos      la lista de vehiculos
  *   /dev/flota-demo?vista=conductores    la de conductores
+ *   /dev/flota-demo?vista=vehiculo       la ficha de un vehiculo
+ *   /dev/flota-demo?vista=conductor      la de un conductor
  */
 export default async function FlotaDemoPage({ searchParams }: { searchParams: Promise<{ vista?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const { vista } = await searchParams;
-  const comun = { businessId: "demo", avisos: AVISOS, puedeCrear: true, puedeEditar: true };
+  const comun = { businessId: "demo", avisos: AVISOS, documentos: DOCUMENTOS, hoy: HOY, puedeCrear: true, puedeEditar: true };
+  const perfil = { businessId: "demo", hoy: HOY, fotos: [], asignaciones: ASIGNACIONES, puedeEditar: true, puedeAsignar: true };
   return (
     <div className="flex h-dvh">
       <MarcoDeFlota vehiculos conductores error={null}>
@@ -43,6 +72,20 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
           <FlotaManager {...comun} lista={{ dueno: "VEHICULO", fichas: VEHICULOS }} />
         ) : vista === "conductores" ? (
           <FlotaManager {...comun} lista={{ dueno: "CONDUCTOR", fichas: CONDUCTORES }} />
+        ) : vista === "vehiculo" ? (
+          <PerfilDeFlota
+            {...perfil}
+            ficha={{ dueno: "VEHICULO", datos: VEHICULOS[0] }}
+            documentos={DOCUMENTOS.filter((d) => d.duenoId === "1")}
+            asignables={CONDUCTORES.map(conductorAsignable)}
+          />
+        ) : vista === "conductor" ? (
+          <PerfilDeFlota
+            {...perfil}
+            ficha={{ dueno: "CONDUCTOR", datos: CONDUCTORES[0] }}
+            documentos={DOCUMENTOS.filter((d) => d.duenoId === "11")}
+            asignables={VEHICULOS.map(vehiculoAsignable)}
+          />
         ) : (
           <Vencimientos avisos={AVISOS} />
         )}

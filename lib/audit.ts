@@ -757,6 +757,18 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "Documento de flota quitado",
     frase: (r) => `quito el documento${sobre(r, " de la flota")}`,
   },
+  FLEET_DOCUMENT_UPDATED: {
+    etiqueta: "Documento de flota corregido",
+    frase: (r) => `corrigio el documento${sobre(r, " de la flota")}`,
+  },
+  FLEET_DRIVER_ASSIGNED: {
+    etiqueta: "Conductor asignado",
+    frase: (r) => `asigno el vehiculo${sobre(r, " a un conductor")}`,
+  },
+  FLEET_DRIVER_UNASSIGNED: {
+    etiqueta: "Asignacion finalizada",
+    frase: (r) => `finalizo la asignacion${sobre(r, " de un conductor")}`,
+  },
 
   // ---- Pedidos ----
   ORDER_CREATED: {

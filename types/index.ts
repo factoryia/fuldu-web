@@ -7240,7 +7240,28 @@ export type TipoDeDocumentoDeFlota =
   | "EXAMEN_MEDICO"
   | "CURSO_SEGURIDAD_VIAL"
   | "CEDULA"
+  | FotoDeFlota
   | "OTRO";
+
+/** Las fotos son documentos sin datos: solo el archivo, y una de cada una. */
+export type FotoDeFlota =
+  | "FOTO_FRONTAL"
+  | "FOTO_TRASERA"
+  | "FOTO_IZQUIERDA"
+  | "FOTO_DERECHA"
+  | "FOTO_INTERIOR"
+  | "FOTO_PLACA"
+  | "FOTO_CONDUCTOR";
+
+export type CategoriaDeDocumento =
+  | "DOCUMENTOS_PERSONALES"
+  | "AFILIACIONES"
+  | "CURSOS"
+  | "EXAMENES"
+  | "CONTRATO"
+  | "SEGURIDAD_SOCIAL"
+  | "HOJA_DE_VIDA"
+  | "RESIDENCIA";
 
 export interface VehiculoInput {
   placa: string;
@@ -7260,6 +7281,22 @@ export interface VehiculoInput {
   kilometraje: number;
   estado: "DISPONIBLE" | "EN_SERVICIO" | "MANTENIMIENTO" | "SUSPENDIDO" | "RETIRADO";
   notas: string | null;
+  version: string | null;
+  servicio: "PUBLICO" | "PARTICULAR" | "OFICIAL" | "DIPLOMATICO" | null;
+  /** PARTICULAR no necesita polizas ni tarjeta de operacion. */
+  uso: "EMPRESA" | "PARTICULAR";
+  numeroSerie: string | null;
+  cilindraje: number | null;
+  carroceria: string | null;
+  ejes: number | null;
+  pesoBruto: number | null;
+  capacidadCarga: number | null;
+  licenciaTransito: string | null;
+  licenciaTransitoFecha: string | null;
+  fechaMatricula: string | null;
+  organismoTransito: string | null;
+  empresaAfiliada: string | null;
+  empresaAfiliadaNit: string | null;
 }
 
 export interface Vehiculo extends VehiculoInput {
@@ -7289,16 +7326,39 @@ export interface Conductor extends ConductorInput {
   id: string;
 }
 
-export interface DocumentoDeFlota {
-  id: string;
+/** Los datos que se pueden corregir de un documento; el archivo no cambia. */
+export interface DocumentoDeFlotaInput {
   tipo: TipoDeDocumentoDeFlota;
-  etiqueta: string;
+  /** Solo en OTRO: como se llama. */
+  nombre: string | null;
   numero: string | null;
   entidad: string | null;
   expedido: string | null;
   vence: string | null;
+  /** En pesos; solo en las polizas. */
+  cobertura: number | null;
+  notas: string | null;
+  categoriasLicencia: string[];
+  /** Solo en los del conductor. */
+  categoria: CategoriaDeDocumento | null;
+}
+
+export interface DocumentoDeFlota extends Omit<DocumentoDeFlotaInput, "nombre"> {
+  id: string;
+  duenoId: string;
+  etiqueta: string;
   archivoNombre: string | null;
   conArchivo: boolean;
+}
+
+/** Que conductor maneja que vehiculo. Sin `hasta` sigue vigente. */
+export interface AsignacionDeFlota {
+  id: string;
+  vehiculoId: string;
+  conductorId: string;
+  desde: string;
+  hasta: string | null;
+  notas: string | null;
 }
 
 /** Lo que necesita atencion hoy. Sin vence ni dias cuando el documento falta. */

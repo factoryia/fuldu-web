@@ -4,13 +4,15 @@ import { revalidatePath } from "next/cache";
 
 import {
   addDocumentoDeFlota,
+  asignarConductor,
   BackendError,
   deleteDocumentoDeFlota,
   getArchivoDeFlota,
-  getDocumentosDeFlota,
   saveFichaDeFlota,
+  terminarAsignacionDeFlota,
+  updateDocumentoDeFlota,
 } from "@/lib/api";
-import type { ConductorInput, DocumentoDeFlota, DuenoDeDocumento, VehiculoInput } from "@/types";
+import type { ConductorInput, DocumentoDeFlota, DocumentoDeFlotaInput, DuenoDeDocumento, VehiculoInput } from "@/types";
 
 /** Los permisos y las reglas los aplica el backend; sus mensajes se muestran tal cual. */
 export type ResultadoDeFlota<T = undefined> = { ok: true; datos: T } | { ok: false; message: string };
@@ -34,14 +36,6 @@ export async function saveFichaAction(
   }));
   if (r.ok) revalidatePath("/flota", "layout");
   return r;
-}
-
-export async function getDocumentosAction(
-  businessId: string,
-  dueno: DuenoDeDocumento,
-  id: string,
-): Promise<ResultadoDeFlota<DocumentoDeFlota[]>> {
-  return intentar("No se pudieron cargar los documentos.", () => getDocumentosDeFlota(businessId, dueno, id));
 }
 
 export async function addDocumentoAction(
@@ -78,6 +72,36 @@ export async function deleteDocumentoAction(
   const r = await intentar("No se pudo quitar el documento.", () =>
     deleteDocumentoDeFlota(businessId, dueno, documentoId),
   );
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function updateDocumentoAction(
+  businessId: string,
+  dueno: DuenoDeDocumento,
+  documentoId: string,
+  datos: DocumentoDeFlotaInput,
+): Promise<ResultadoDeFlota<DocumentoDeFlota>> {
+  const r = await intentar("No se pudo guardar el documento.", () =>
+    updateDocumentoDeFlota(businessId, dueno, documentoId, datos),
+  );
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function asignarAction(
+  businessId: string,
+  datos: { vehiculoId: string; conductorId: string; desde: string | null; notas: string | null },
+): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo asignar.", async () => {
+    await asignarConductor(businessId, datos);
+  });
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function terminarAsignacionAction(businessId: string, id: string): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo finalizar la asignación.", () => terminarAsignacionDeFlota(businessId, id));
   if (r.ok) revalidatePath("/flota", "layout");
   return r;
 }
