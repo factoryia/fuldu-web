@@ -27,6 +27,7 @@ const TODOS: ProductModule[] = [
   "AGENDA",
   "SUPPLY",
   "CAMPAIGNS",
+  "FLEET",
 ];
 
 function enlaces() {
@@ -38,7 +39,7 @@ describe("NavLinks", () => {
     render(<NavLinks role="AGENT" permissions={[]} modules={TODOS} />);
 
     const hrefs = enlaces();
-    for (const ruta of ["/pqrs", "/vacantes", "/sedes", "/reservas", "/eventos", "/admin", "/agenda", "/stock", "/campanas", "/equipo", "/analitica"]) {
+    for (const ruta of ["/pqrs", "/vacantes", "/sedes", "/reservas", "/eventos", "/admin", "/agenda", "/stock", "/campanas", "/equipo", "/analitica", "/flota"]) {
       expect(hrefs).not.toContain(ruta);
     }
     expect(hrefs).toContain("/inicio");
@@ -58,11 +59,19 @@ describe("NavLinks", () => {
     expect(hrefs).not.toContain("/admin");
   });
 
+  it("Flota abre con cualquiera de sus dos permisos", () => {
+    for (const permiso of ["GET_VEHICULOS", "GET_CONDUCTORES"]) {
+      render(<NavLinks role="AGENT" permissions={[permiso]} modules={["FLEET"]} />);
+      expect(enlaces()).toContain("/flota");
+      cleanup();
+    }
+  });
+
   it("el dueno ve todas las del negocio", () => {
     render(<NavLinks role="BUSINESS_OWNER" permissions={[]} modules={TODOS} />);
 
     const hrefs = enlaces();
-    for (const ruta of ["/pqrs", "/vacantes", "/sedes", "/reservas", "/eventos", "/admin", "/agenda", "/stock"]) {
+    for (const ruta of ["/pqrs", "/vacantes", "/sedes", "/reservas", "/eventos", "/admin", "/agenda", "/stock", "/flota"]) {
       expect(hrefs).toContain(ruta);
     }
   });

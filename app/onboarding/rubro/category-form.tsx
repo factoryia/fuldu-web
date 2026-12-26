@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import {
   Briefcase,
+  Bus,
   GraduationCap,
   HeartPulse,
   Home,
@@ -35,6 +36,7 @@ const RUBROS = [
   { value: "SERVICES", label: "Servicios", icon: Briefcase },
   { value: "EDUCATION", label: "Educacion", icon: GraduationCap },
   { value: "REAL_ESTATE", label: "Inmobiliaria", icon: Home },
+  { value: "TRANSPORT", label: "Transporte", icon: Bus },
   { value: "OTHER", label: "Otro", icon: MoreHorizontal },
 ] as const;
 

@@ -9,6 +9,7 @@ import {
   Blocks,
   Briefcase,
   Building2,
+  Bus,
   CornerUpRight,
   House,
   MapPin,
@@ -49,7 +50,7 @@ import type { Role } from "@/types";
 import { esBandeja, esAdmin, esAjustes, esCanales } from "@/lib/shell";
 import { BuscadorDeAcciones } from "./buscador-de-acciones";
 import { RAIL_ACCOUNT_LINKS, RailAccountMenu } from "./rail-account-menu";
-import { TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pantallas";
+import { FLOTA_GET, TIENDA_GET, primerAjuste, puedeAlguno, puedeVerAjuste } from "@/lib/pantallas";
 
 /**
  * Menu lateral, el mismo de la app de Mac: la marca arriba, las areas del
@@ -91,6 +92,7 @@ const MODULOS = [
   { href: "/control", label: "Control", icon: ShieldCheck, module: "SUPPLY" as const, permission: ["GET_PEDIDOS_ABASTECIMIENTO"] as const },
   { href: "/bodega", label: "Bodega", icon: Warehouse, module: "SUPPLY" as const, permission: ["GET_PEDIDOS_ABASTECIMIENTO"] as const },
   { href: "/profesiogramas", label: "Profesiogramas", icon: Stethoscope, module: "PROFESIOGRAMAS" as const, permission: ["GET_PROFESIOGRAMAS", "PUT_PROFESIOGRAMAS"] as const },
+  { href: "/flota", label: "Flota", icon: Bus, module: "FLEET" as const, permission: FLOTA_GET },
 ] as const;
 
 /** Lo que el buscador de acciones deja crear, con el permiso de crear (no el de ver). */
