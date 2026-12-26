@@ -7,12 +7,21 @@ import {
   asignarConductor,
   BackendError,
   deleteDocumentoDeFlota,
+  deleteMantenimiento,
   getArchivoDeFlota,
   saveFichaDeFlota,
+  saveMantenimiento,
   terminarAsignacionDeFlota,
   updateDocumentoDeFlota,
 } from "@/lib/api";
-import type { ConductorInput, DocumentoDeFlota, DocumentoDeFlotaInput, DuenoDeDocumento, VehiculoInput } from "@/types";
+import type {
+  ConductorInput,
+  DocumentoDeFlota,
+  DocumentoDeFlotaInput,
+  DuenoDeDocumento,
+  MantenimientoInput,
+  VehiculoInput,
+} from "@/types";
 
 /** Los permisos y las reglas los aplica el backend; sus mensajes se muestran tal cual. */
 export type ResultadoDeFlota<T = undefined> = { ok: true; datos: T } | { ok: false; message: string };
@@ -102,6 +111,24 @@ export async function asignarAction(
 
 export async function terminarAsignacionAction(businessId: string, id: string): Promise<ResultadoDeFlota<void>> {
   const r = await intentar("No se pudo finalizar la asignación.", () => terminarAsignacionDeFlota(businessId, id));
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function saveMantenimientoAction(
+  businessId: string,
+  id: string | null,
+  datos: MantenimientoInput,
+): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo guardar el mantenimiento.", async () => {
+    await saveMantenimiento(businessId, id, datos);
+  });
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function deleteMantenimientoAction(businessId: string, id: string): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo quitar el mantenimiento.", () => deleteMantenimiento(businessId, id));
   if (r.ok) revalidatePath("/flota", "layout");
   return r;
 }

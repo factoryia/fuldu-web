@@ -20,11 +20,12 @@ import { DocumentosDeFicha } from "@/components/flota/documentos";
 import { FichaForm } from "@/components/flota/ficha-form";
 import { EstadoBadge } from "@/components/flota/flota-manager";
 import { FotoDelConductor, FotosDelVehiculo, type FotoCargada } from "@/components/flota/fotos";
+import { HistorialDeMantenimiento } from "@/components/flota/mantenimientos";
 import { VigenciaTarjeta } from "@/components/flota/vigencia";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
-import type { AsignacionDeFlota, Conductor, DocumentoDeFlota, Vehiculo } from "@/types";
+import type { AsignacionDeFlota, AvisoDeMantenimiento, Conductor, DocumentoDeFlota, Mantenimiento, Vehiculo } from "@/types";
 
 type Dato = [label: string, valor: ReactNode];
 
@@ -139,7 +140,9 @@ export function PerfilDeFlota({
   puedeAsignar,
 }: {
   businessId: string;
-  ficha: { dueno: "VEHICULO"; datos: Vehiculo } | { dueno: "CONDUCTOR"; datos: Conductor };
+  ficha:
+    | { dueno: "VEHICULO"; datos: Vehiculo; mantenimientos: readonly Mantenimiento[]; avisosDeMantenimiento: readonly AvisoDeMantenimiento[] }
+    | { dueno: "CONDUCTOR"; datos: Conductor };
   documentos: readonly DocumentoDeFlota[];
   fotos: readonly FotoCargada[];
   /** null sin permiso para ver a los dos: la asignacion dice quien maneja que. */
@@ -227,6 +230,16 @@ export function PerfilDeFlota({
             </dl>
           </section>
           <DocumentosDeFicha businessId={businessId} dueno={dueno} id={datos.id} documentos={documentos} puedeEditar={puedeEditar} />
+          {ficha.dueno === "VEHICULO" && (
+            <HistorialDeMantenimiento
+              businessId={businessId}
+              vehiculo={ficha.datos}
+              mantenimientos={ficha.mantenimientos}
+              avisos={ficha.avisosDeMantenimiento}
+              hoy={hoy}
+              puedeEditar={puedeEditar}
+            />
+          )}
         </div>
         <div className="space-y-6">
           {asignaciones && (

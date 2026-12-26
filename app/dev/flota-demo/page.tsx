@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 
 import { FlotaManager } from "@/components/flota/flota-manager";
+import { MantenimientosDeFlota } from "@/components/flota/mantenimientos";
 import { MarcoDeFlota } from "@/components/flota/marco";
 import { Vencimientos } from "@/components/flota/vencimientos";
 import { PerfilDeFlota } from "@/components/flota/perfil";
 import { conductorAsignable, vehiculoAsignable } from "@/lib/flota";
-import type { AsignacionDeFlota, AvisoDeFlota, Conductor, DocumentoDeFlota, Vehiculo } from "@/types";
+import type { AsignacionDeFlota, AvisoDeFlota, AvisoDeMantenimiento, Conductor, DocumentoDeFlota, Mantenimiento, Vehiculo } from "@/types";
 
 export const metadata = { title: "Flota (demo)" };
 
@@ -51,6 +52,19 @@ const ASIGNACIONES: AsignacionDeFlota[] = [
   { id: "a2", vehiculoId: "1", conductorId: "12", desde: "2026-06-01", hasta: "2026-10-31", notas: null },
 ];
 
+const mantenimiento = (id: string, vehiculoId: string, tipo: Mantenimiento["tipo"], fecha: string, extra: Partial<Mantenimiento> = {}): Mantenimiento => ({
+  id, vehiculoId, tipo, fecha, kilometraje: null, costo: null, taller: null, observaciones: null, proximaFecha: null, proximoKilometraje: null, ...extra,
+});
+const MANTENIMIENTOS = [
+  mantenimiento("m1", "1", "REVISION_PREVENTIVA", "2026-11-10", { proximaFecha: "2027-01-10", taller: "Taller de ejemplo", costo: 120_000 }),
+  mantenimiento("m2", "1", "CAMBIO_ACEITE", "2026-07-02", { kilometraje: 43_000, proximoKilometraje: 48_000, costo: 350_000, observaciones: "Aceite sintético y filtro" }),
+  mantenimiento("m3", "2", "FRENOS", "2026-10-15", { kilometraje: 47_000, costo: 480_000, taller: "Taller de ejemplo" }),
+];
+const AVISOS_DE_MANTENIMIENTO: AvisoDeMantenimiento[] = [
+  { vehiculoId: "1", placa: "ABC123", mantenimientoId: "m2", tipo: "CAMBIO_ACEITE", mantenimiento: "Cambio de aceite", proximaFecha: null, proximoKilometraje: 48_000, dias: null, kilometros: -200, estado: "VENCIDO" },
+  { vehiculoId: "1", placa: "ABC123", mantenimientoId: "m1", tipo: "REVISION_PREVENTIVA", mantenimiento: "Revisión preventiva", proximaFecha: "2027-01-10", proximoKilometraje: null, dias: 17, kilometros: null, estado: "PROXIMO" },
+];
+
 /**
  * La flota con datos inventados y sin backend. En produccion no existe.
  *
@@ -59,6 +73,7 @@ const ASIGNACIONES: AsignacionDeFlota[] = [
  *   /dev/flota-demo?vista=conductores    la de conductores
  *   /dev/flota-demo?vista=vehiculo       la ficha de un vehiculo
  *   /dev/flota-demo?vista=conductor      la de un conductor
+ *   /dev/flota-demo?vista=mantenimiento  el mantenimiento de toda la flota
  */
 export default async function FlotaDemoPage({ searchParams }: { searchParams: Promise<{ vista?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
@@ -75,7 +90,12 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
         ) : vista === "vehiculo" ? (
           <PerfilDeFlota
             {...perfil}
-            ficha={{ dueno: "VEHICULO", datos: VEHICULOS[0] }}
+            ficha={{
+              dueno: "VEHICULO",
+              datos: VEHICULOS[0],
+              mantenimientos: MANTENIMIENTOS.filter((m) => m.vehiculoId === "1"),
+              avisosDeMantenimiento: AVISOS_DE_MANTENIMIENTO,
+            }}
             documentos={DOCUMENTOS.filter((d) => d.duenoId === "1")}
             asignables={CONDUCTORES.map(conductorAsignable)}
           />
@@ -85,6 +105,15 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
             ficha={{ dueno: "CONDUCTOR", datos: CONDUCTORES[0] }}
             documentos={DOCUMENTOS.filter((d) => d.duenoId === "11")}
             asignables={VEHICULOS.map(vehiculoAsignable)}
+          />
+        ) : vista === "mantenimiento" ? (
+          <MantenimientosDeFlota
+            businessId="demo"
+            vehiculos={VEHICULOS}
+            mantenimientos={MANTENIMIENTOS}
+            avisos={AVISOS_DE_MANTENIMIENTO}
+            hoy={HOY}
+            puedeEditar
           />
         ) : (
           <Vencimientos avisos={AVISOS} />

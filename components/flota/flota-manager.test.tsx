@@ -69,7 +69,7 @@ function pintarPerfil(props: Partial<Parameters<typeof PerfilDeFlota>[0]> = {}) 
   render(
     <PerfilDeFlota
       businessId="b1"
-      ficha={{ dueno: "VEHICULO", datos: vehiculo("1", "ABC123") }}
+      ficha={{ dueno: "VEHICULO", datos: vehiculo("1", "ABC123"), mantenimientos: [], avisosDeMantenimiento: [] }}
       documentos={[SOAT, { ...SOAT, id: "d2", vence: "2028-01-10" }]}
       fotos={[]}
       asignaciones={[]}

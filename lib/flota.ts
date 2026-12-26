@@ -1,11 +1,13 @@
 import type {
   AvisoDeFlota,
+  AvisoDeMantenimiento,
   CategoriaDeDocumento,
   Conductor,
   DocumentoDeFlota,
   DuenoDeDocumento,
   FotoDeFlota,
   TipoDeDocumentoDeFlota,
+  TipoDeMantenimiento,
   Vehiculo,
 } from "@/types";
 
@@ -212,4 +214,33 @@ export function conductorAsignable(c: Conductor): Asignable {
     detalle: `${c.tipoDocumento} ${c.documento}${c.estado === "ACTIVO" ? "" : ` · ${ESTADO_CONDUCTOR[c.estado]}`}`,
     activo: c.estado === "ACTIVO",
   };
+}
+
+export const MANTENIMIENTO: Record<TipoDeMantenimiento, string> = {
+  REVISION_PREVENTIVA: "Revisión preventiva",
+  CAMBIO_ACEITE: "Cambio de aceite",
+  FILTROS: "Filtros",
+  LLANTAS: "Llantas",
+  FRENOS: "Frenos",
+  SUSPENSION: "Suspensión",
+  REFRIGERANTE: "Refrigerante",
+  ALINEACION: "Alineación",
+  REVISION_TECNICOMECANICA: "Revisión técnico-mecánica",
+  OTRO: "Otro",
+};
+
+export const pesos = (n: number) => `$${miles(n)}`;
+
+/** "Pasado por 3 días", "En 200 km", "Hoy". Con fecha y kilometraje, los dos. */
+export function cuandoToca(a: Pick<AvisoDeMantenimiento, "dias" | "kilometros">): string {
+  const partes: string[] = [];
+  const decir = (n: number, unidad: string) => (n < 0 ? `Pasado por ${unidad}` : `En ${unidad}`);
+  if (a.dias != null) {
+    const n = Math.abs(a.dias);
+    partes.push(a.dias === 0 ? "Hoy" : decir(a.dias, `${n} ${n === 1 ? "día" : "días"}`));
+  }
+  if (a.kilometros != null) {
+    partes.push(a.kilometros === 0 ? "Ya cumplió el kilometraje" : decir(a.kilometros, `${miles(Math.abs(a.kilometros))} km`));
+  }
+  return partes.join(" · ");
 }

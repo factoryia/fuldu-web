@@ -7732,6 +7732,26 @@ export function terminarAsignacionDeFlota(businessId: string, id: string) {
   return request<void>(`${flota(businessId)}/asignaciones/${id}/terminar`, { method: "POST" });
 }
 
+export function getMantenimientos(businessId: string) {
+  return request<import("@/types").Mantenimiento[]>(`${flota(businessId)}/mantenimientos`);
+}
+
+export function getAvisosDeMantenimiento(businessId: string) {
+  return request<import("@/types").AvisoDeMantenimiento[]>(`${flota(businessId)}/mantenimientos/avisos`);
+}
+
+/** Registra (sin id) o corrige un mantenimiento. */
+export function saveMantenimiento(businessId: string, id: string | null, datos: import("@/types").MantenimientoInput) {
+  return request<import("@/types").Mantenimiento>(`${flota(businessId)}/mantenimientos${id ? `/${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function deleteMantenimiento(businessId: string, id: string) {
+  return request<void>(`${flota(businessId)}/mantenimientos/${id}`, { method: "DELETE" });
+}
+
 /** Crea (sin id) o cambia la ficha. */
 export function saveFichaDeFlota(
   businessId: string,

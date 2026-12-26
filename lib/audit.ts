@@ -769,6 +769,18 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "Asignacion finalizada",
     frase: (r) => `finalizo la asignacion${sobre(r, " de un conductor")}`,
   },
+  FLEET_MAINTENANCE_ADDED: {
+    etiqueta: "Mantenimiento registrado",
+    frase: (r) => `registro el mantenimiento${sobre(r, " de un vehiculo")}`,
+  },
+  FLEET_MAINTENANCE_UPDATED: {
+    etiqueta: "Mantenimiento corregido",
+    frase: (r) => `corrigio el mantenimiento${sobre(r, " de un vehiculo")}`,
+  },
+  FLEET_MAINTENANCE_REMOVED: {
+    etiqueta: "Mantenimiento quitado",
+    frase: (r) => `quito el mantenimiento${sobre(r, " de un vehiculo")}`,
+  },
 
   // ---- Pedidos ----
   ORDER_CREATED: {

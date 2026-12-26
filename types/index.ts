@@ -7372,3 +7372,49 @@ export interface AvisoDeFlota {
   dias: number | null;
   estado: "VENCIDO" | "FALTA" | "POR_VENCER";
 }
+
+export type TipoDeMantenimiento =
+  | "REVISION_PREVENTIVA"
+  | "CAMBIO_ACEITE"
+  | "FILTROS"
+  | "LLANTAS"
+  | "FRENOS"
+  | "SUSPENSION"
+  | "REFRIGERANTE"
+  | "ALINEACION"
+  | "REVISION_TECNICOMECANICA"
+  | "OTRO";
+
+export interface MantenimientoInput {
+  vehiculoId: string;
+  fecha: string;
+  tipo: TipoDeMantenimiento;
+  kilometraje: number | null;
+  /** En pesos. */
+  costo: number | null;
+  taller: string | null;
+  observaciones: string | null;
+  /** Sin ella, la revision preventiva queda para dentro de dos meses. */
+  proximaFecha: string | null;
+  proximoKilometraje: number | null;
+}
+
+/** Un mantenimiento que ya se hizo, y cuando toca otra vez. */
+export interface Mantenimiento extends MantenimientoInput {
+  id: string;
+}
+
+/** Un vehiculo al que le toca mantenimiento, por fecha o por kilometraje. */
+export interface AvisoDeMantenimiento {
+  vehiculoId: string;
+  placa: string;
+  mantenimientoId: string;
+  tipo: TipoDeMantenimiento;
+  mantenimiento: string;
+  proximaFecha: string | null;
+  proximoKilometraje: number | null;
+  /** Los que quedan; negativo si ya paso. */
+  dias: number | null;
+  kilometros: number | null;
+  estado: "VENCIDO" | "PROXIMO";
+}

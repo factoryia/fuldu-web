@@ -107,6 +107,7 @@ const PANTALLAS: ReadonlyArray<[string, string, () => Promise<{ default: (p: typ
   ["/profesiogramas/versiones/[versionId]", "PUT_PROFESIOGRAMAS", () => import("./profesiogramas/versiones/[versionId]/page")],
   // /flota (los vencimientos) abre con cualquiera de los dos permisos: se prueba abajo.
   ["/flota/vehiculos", "GET_VEHICULOS", () => import("./flota/vehiculos/page")],
+  ["/flota/mantenimiento", "GET_VEHICULOS", () => import("./flota/mantenimiento/page")],
   ["/flota/conductores", "GET_CONDUCTORES", () => import("./flota/conductores/page")],
   ["/publicaciones", "GET_PUBLICACIONES", () => import("./publicaciones/page")],
   ["/publicaciones/[postRef]", "GET_PUBLICACIONES", () => import("./publicaciones/[postRef]/page")],
