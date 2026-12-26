@@ -15,7 +15,13 @@ import { useEffect, useState } from "react";
  * La libreria se carga solo aqui, cuando de verdad hay un QR que pintar: es la
  * unica pantalla de toda la aplicacion que la necesita.
  */
-export function CodigoQr({ enlace }: { enlace: string }) {
+export function CodigoQr({
+  enlace,
+  descripcion = "Codigo QR para la aplicacion de autenticacion",
+}: {
+  enlace: string;
+  descripcion?: string;
+}) {
   const [svg, setSvg] = useState<string | null>(null);
   const [fallo, setFallo] = useState(false);
 
@@ -37,14 +43,15 @@ export function CodigoQr({ enlace }: { enlace: string }) {
   if (fallo) {
     return (
       <div className="flex size-44 shrink-0 items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-xs text-muted-foreground">
-        No se pudo dibujar el codigo. Escribe la clave a mano, aqui al lado.
+        No se pudo dibujar el codigo. Usa el texto que va al lado.
       </div>
     );
   }
 
   return (
     <div
-      aria-label="Codigo QR para la aplicacion de autenticacion"
+      role="img"
+      aria-label={descripcion}
       className="size-44 shrink-0 rounded-lg bg-white p-2 [&>svg]:size-full"
       // El SVG lo genera la libreria a partir del enlace que acaba de dar
       // nuestro propio servidor: no hay texto de nadie mas por medio.

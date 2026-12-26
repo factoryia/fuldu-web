@@ -208,7 +208,7 @@ export function FlotaManager({
                   </TableHeaderCell>
                 ))}
                 {puedeEditar && (
-                  <TableHeaderCell>
+                  <TableHeaderCell className="relative">
                     <span className="sr-only">Acciones</span>
                   </TableHeaderCell>
                 )}

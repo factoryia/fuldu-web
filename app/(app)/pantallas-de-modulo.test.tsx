@@ -84,7 +84,7 @@ afterEach(() => {
 
 const PROPS = {
   searchParams: Promise.resolve({}),
-  params: Promise.resolve({ postRef: "p1", versionId: "v1" }),
+  params: Promise.resolve({ id: "p1", postRef: "p1", versionId: "v1" }),
   children: null,
 };
 
@@ -107,6 +107,7 @@ const PANTALLAS: ReadonlyArray<[string, string, () => Promise<{ default: (p: typ
   ["/profesiogramas/versiones/[versionId]", "PUT_PROFESIOGRAMAS", () => import("./profesiogramas/versiones/[versionId]/page")],
   // /flota (los vencimientos) abre con cualquiera de los dos permisos: se prueba abajo.
   ["/flota/vehiculos", "GET_VEHICULOS", () => import("./flota/vehiculos/page")],
+  ["/flota/mantenimiento", "GET_VEHICULOS", () => import("./flota/mantenimiento/page")],
   ["/flota/conductores", "GET_CONDUCTORES", () => import("./flota/conductores/page")],
   ["/publicaciones", "GET_PUBLICACIONES", () => import("./publicaciones/page")],
   ["/publicaciones/[postRef]", "GET_PUBLICACIONES", () => import("./publicaciones/[postRef]/page")],
@@ -163,6 +164,28 @@ describe("Flota", () => {
     await abrir(() => import("./flota/page"));
 
     expect(pedidos.mock.calls).toEqual([["getVencimientosDeFlota", "b1"]]);
+  });
+
+  it("los preoperacionales piden los dos permisos: dicen quien reviso que vehiculo", async () => {
+    usuario = asesor();
+    permitidos = new Set(["GET_VEHICULOS", "PUT_VEHICULOS"]);
+
+    await expect(abrir(() => import("./flota/preoperacionales/page"))).rejects.toBeInstanceOf(SinAcceso);
+    await expect(abrir(() => import("./flota/preoperacionales/nuevo/page"))).rejects.toBeInstanceOf(SinAcceso);
+    await expect(abrir(() => import("./flota/preoperacionales/[id]/page"))).rejects.toBeInstanceOf(SinAcceso);
+    expect(pedidos).not.toHaveBeenCalled();
+  });
+
+  it("las listas abren con cualquiera de los dos, y sin ninguno no", async () => {
+    usuario = asesor();
+    permitidos = new Set(["GET_PQRS"]);
+    await expect(abrir(() => import("./flota/listas/page"))).rejects.toBeInstanceOf(SinAcceso);
+    expect(pedidos).not.toHaveBeenCalled();
+
+    permitidos = new Set(["GET_CONDUCTORES"]);
+    respuestas.getCatalogoDeFlota = [];
+    await abrir(() => import("./flota/listas/page"));
+    expect(pedidos.mock.calls).toEqual([["getCatalogoDeFlota", "b1"]]);
   });
 });
 

@@ -5,13 +5,17 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-/** Las tres pantallas de la flota. Son enlaces: cada una tiene su direccion y su permiso. */
+/** Las pantallas de la flota. Son enlaces: cada una tiene su direccion y su permiso. */
 export function PestanasDeFlota({ vehiculos, conductores }: { vehiculos: boolean; conductores: boolean }) {
   const pathname = usePathname();
   const pestanas = [
     { href: "/flota", label: "Vencimientos", ver: true },
     { href: "/flota/vehiculos", label: "Vehículos", ver: vehiculos },
     { href: "/flota/conductores", label: "Conductores", ver: conductores },
+    // Dice quien reviso que vehiculo: hacen falta los dos permisos.
+    { href: "/flota/preoperacionales", label: "Preoperacional", ver: vehiculos && conductores },
+    { href: "/flota/mantenimiento", label: "Mantenimiento", ver: vehiculos },
+    { href: "/flota/listas", label: "Listas", ver: true },
   ].filter((p) => p.ver);
 
   // La ficha de uno sigue siendo de su lista.
