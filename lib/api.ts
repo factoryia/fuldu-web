@@ -7700,6 +7700,38 @@ export function getConductores(businessId: string) {
   return request<import("@/types").Conductor[]>(`${flota(businessId)}/conductores`);
 }
 
+export function getVehiculo(businessId: string, id: string) {
+  return request<import("@/types").Vehiculo>(`${flota(businessId)}/vehiculos/${encodeURIComponent(id)}`);
+}
+
+export function getConductor(businessId: string, id: string) {
+  return request<import("@/types").Conductor>(`${flota(businessId)}/conductores/${encodeURIComponent(id)}`);
+}
+
+/** Los de todos los vehiculos o los de todos los conductores: la lista muestra cuando vence lo principal de cada uno. */
+export function getTodosLosDocumentosDeFlota(businessId: string, dueno: import("@/types").DuenoDeDocumento) {
+  return request<import("@/types").DocumentoDeFlota[]>(`${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/documentos`);
+}
+
+export function getAsignacionesDeFlota(businessId: string) {
+  return request<import("@/types").AsignacionDeFlota[]>(`${flota(businessId)}/asignaciones`);
+}
+
+/** Sin `desde` empieza hoy. */
+export function asignarConductor(
+  businessId: string,
+  datos: { vehiculoId: string; conductorId: string; desde: string | null; notas: string | null },
+) {
+  return request<import("@/types").AsignacionDeFlota>(`${flota(businessId)}/asignaciones`, {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function terminarAsignacionDeFlota(businessId: string, id: string) {
+  return request<void>(`${flota(businessId)}/asignaciones/${id}/terminar`, { method: "POST" });
+}
+
 /** Crea (sin id) o cambia la ficha. */
 export function saveFichaDeFlota(
   businessId: string,
@@ -7715,7 +7747,7 @@ export function saveFichaDeFlota(
 
 export function getDocumentosDeFlota(businessId: string, dueno: import("@/types").DuenoDeDocumento, id: string) {
   return request<import("@/types").DocumentoDeFlota[]>(
-    `${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/${id}/documentos`,
+    `${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/${encodeURIComponent(id)}/documentos`,
   );
 }
 
@@ -7727,6 +7759,18 @@ export function addDocumentoDeFlota(
 ) {
   return enviarFormulario<import("@/types").DocumentoDeFlota>(
     `${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/${id}/documentos`, datos, "No se pudo guardar el documento",
+  );
+}
+
+export function updateDocumentoDeFlota(
+  businessId: string,
+  dueno: import("@/types").DuenoDeDocumento,
+  documentoId: string,
+  datos: import("@/types").DocumentoDeFlotaInput,
+) {
+  return request<import("@/types").DocumentoDeFlota>(
+    `${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/documentos/${documentoId}`,
+    { method: "PUT", body: JSON.stringify(datos) },
   );
 }
 
