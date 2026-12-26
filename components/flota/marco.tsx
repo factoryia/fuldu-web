@@ -19,7 +19,7 @@ export function MarcoDeFlota({
   children: React.ReactNode;
 }) {
   return (
-    <PageContainer content>
+    <PageContainer>
       <PageHeader title="Flota" description="Vehículos, conductores y sus documentos al día." />
       <PestanasDeFlota vehiculos={vehiculos} conductores={conductores} />
       {error ? <Alert variant="error">{error}</Alert> : children}

@@ -1,8 +1,10 @@
 import type {
   AvisoDeFlota,
+  CategoriaDeDocumento,
   Conductor,
   DocumentoDeFlota,
   DuenoDeDocumento,
+  FotoDeFlota,
   TipoDeDocumentoDeFlota,
   Vehiculo,
 } from "@/types";
@@ -35,6 +37,51 @@ export const TIPO_DOCUMENTO: Record<Conductor["tipoDocumento"], string> = {
   PPT: "Permiso por protección temporal",
   PA: "Pasaporte",
 };
+
+export const USO: Record<Vehiculo["uso"], string> = { EMPRESA: "Empresa", PARTICULAR: "Particular" };
+
+export const SERVICIO: Record<NonNullable<Vehiculo["servicio"]>, string> = {
+  PUBLICO: "Público",
+  PARTICULAR: "Particular",
+  OFICIAL: "Oficial",
+  DIPLOMATICO: "Diplomático",
+};
+
+export const FOTOS_DEL_VEHICULO: readonly { tipo: FotoDeFlota; label: string }[] = [
+  { tipo: "FOTO_FRONTAL", label: "Frontal" },
+  { tipo: "FOTO_TRASERA", label: "Trasera" },
+  { tipo: "FOTO_IZQUIERDA", label: "Izquierda" },
+  { tipo: "FOTO_DERECHA", label: "Derecha" },
+  { tipo: "FOTO_INTERIOR", label: "Interior" },
+  { tipo: "FOTO_PLACA", label: "Placa" },
+];
+
+export const esFoto = (d: Pick<DocumentoDeFlota, "tipo">) => d.tipo.startsWith("FOTO_");
+
+export const CATEGORIA: Record<CategoriaDeDocumento, string> = {
+  DOCUMENTOS_PERSONALES: "Documentos personales",
+  AFILIACIONES: "Afiliaciones",
+  CURSOS: "Cursos",
+  EXAMENES: "Exámenes",
+  CONTRATO: "Contrato",
+  SEGURIDAD_SOCIAL: "Seguridad social",
+  HOJA_DE_VIDA: "Hoja de vida",
+  RESIDENCIA: "Residencia",
+};
+
+/** Donde va cada uno si no se dice otra cosa; el resto son documentos personales. */
+export const CATEGORIA_DE_TIPO: Partial<Record<TipoDeDocumentoDeFlota, CategoriaDeDocumento>> = {
+  EXAMEN_MEDICO: "EXAMENES",
+  CURSO_SEGURIDAD_VIAL: "CURSOS",
+};
+
+export const CATEGORIAS_DE_LICENCIA = ["A1", "A2", "B1", "B2", "B3", "C1", "C2", "C3"] as const;
+
+export const esPoliza = (tipo: TipoDeDocumentoDeFlota) =>
+  tipo === "POLIZA_CONTRACTUAL" || tipo === "POLIZA_EXTRACONTRACTUAL";
+
+/** Lo que un vehiculo particular no necesita. La regla de los avisos es del backend; esto solo pinta "No aplica". */
+export const soloDeEmpresa = (tipo: TipoDeDocumentoDeFlota) => tipo === "TARJETA_OPERACION" || esPoliza(tipo);
 
 /** Los documentos de cada quien; `vence` es si el backend exige la fecha de vencimiento. */
 export const DOCUMENTOS: Record<
@@ -78,10 +125,14 @@ export function cuando(aviso: Pick<AvisoDeFlota, "dias">): string {
   return aviso.dias === 0 ? "Vence hoy" : `Vence en ${plazo}`;
 }
 
-/** Los avisos de cada ficha, en el orden en que llegan (lo mas urgente primero). */
-export function avisosPorDueno(avisos: readonly AvisoDeFlota[]): Map<string, AvisoDeFlota[]> {
-  const mapa = new Map<string, AvisoDeFlota[]>();
-  for (const a of avisos) mapa.set(a.duenoId, [...(mapa.get(a.duenoId) ?? []), a]);
+/** Los avisos o los documentos de cada ficha, en el orden en que llegan. */
+export function agruparPorDueno<T extends { duenoId: string }>(cosas: readonly T[]): Map<string, T[]> {
+  const mapa = new Map<string, T[]>();
+  for (const c of cosas) {
+    const suyas = mapa.get(c.duenoId);
+    if (suyas) suyas.push(c);
+    else mapa.set(c.duenoId, [c]);
+  }
   return mapa;
 }
 
@@ -103,4 +154,62 @@ export function reemplazados(documentos: readonly DocumentoDeFlota[]): Set<strin
     } else viejos.add(d.id);
   }
   return viejos;
+}
+
+/** Hoy en Colombia, como lo escribe el backend: 2026-12-26. */
+export function hoyEnColombia(ahora = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(ahora);
+}
+
+/** Un numero con sus puntos: 48.200. */
+export const miles = (n: number) => new Intl.NumberFormat("es-CO").format(n);
+
+export interface Vigencia {
+  nivel: "AL_DIA" | "POR_VENCER" | "VENCIDO" | "FALTA" | "SIN_CARGAR" | "SIN_FECHA" | "NO_APLICA";
+  /** El que manda: de varios iguales, el que vence mas tarde. */
+  documento: DocumentoDeFlota | null;
+  dias: number | null;
+}
+
+/** Como esta un documento de una ficha. Los 30 dias son los mismos con los que avisa el backend. */
+export function vigencia(
+  documentos: readonly DocumentoDeFlota[],
+  tipo: TipoDeDocumentoDeFlota,
+  hoy: string,
+  uso: Vehiculo["uso"] = "EMPRESA",
+): Vigencia {
+  if (uso === "PARTICULAR" && soloDeEmpresa(tipo)) return { nivel: "NO_APLICA", documento: null, dias: null };
+  let documento: DocumentoDeFlota | null = null;
+  for (const d of documentos) {
+    if (d.tipo === tipo && (!documento || (d.vence ?? "") > (documento.vence ?? ""))) documento = d;
+  }
+  // Los dos sin los que no se puede salir: el backend avisa si no estan.
+  if (!documento) {
+    return { nivel: tipo === "SOAT" || tipo === "LICENCIA_CONDUCCION" ? "FALTA" : "SIN_CARGAR", documento, dias: null };
+  }
+  if (!documento.vence) return { nivel: "SIN_FECHA", documento, dias: null };
+  const dias = Math.round((Date.parse(documento.vence) - Date.parse(hoy)) / 86_400_000);
+  return { nivel: dias < 0 ? "VENCIDO" : dias <= 30 ? "POR_VENCER" : "AL_DIA", documento, dias };
+}
+
+/** El del otro lado de la asignacion: el conductor de un vehiculo o el vehiculo de un conductor. */
+export interface Asignable {
+  id: string;
+  nombre: string;
+  detalle: string;
+  /** Activo: se puede asignar. Los demas solo ponen el nombre en la historia. */
+  activo: boolean;
+}
+
+export function vehiculoAsignable(v: Vehiculo): Asignable {
+  return { id: v.id, nombre: v.placa, detalle: [v.marca, v.linea].filter(Boolean).join(" "), activo: v.estado !== "RETIRADO" };
+}
+
+export function conductorAsignable(c: Conductor): Asignable {
+  return {
+    id: c.id,
+    nombre: `${c.nombres} ${c.apellidos}`,
+    detalle: `${c.tipoDocumento} ${c.documento}${c.estado === "ACTIVO" ? "" : ` · ${ESTADO_CONDUCTOR[c.estado]}`}`,
+    activo: c.estado === "ACTIVO",
+  };
 }

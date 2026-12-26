@@ -14,16 +14,19 @@ export function PestanasDeFlota({ vehiculos, conductores }: { vehiculos: boolean
     { href: "/flota/conductores", label: "Conductores", ver: conductores },
   ].filter((p) => p.ver);
 
+  // La ficha de uno sigue siendo de su lista.
+  const actual = (href: string) => pathname === href || (href !== "/flota" && pathname.startsWith(`${href}/`));
+
   return (
     <nav aria-label="Flota" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
       {pestanas.map((p) => (
         <Link
           key={p.href}
           href={p.href}
-          aria-current={pathname === p.href ? "page" : undefined}
+          aria-current={actual(p.href) ? "page" : undefined}
           className={cn(
             "relative shrink-0 px-3 pb-2.5 pt-1 text-sm font-medium transition-colors",
-            pathname === p.href
+            actual(p.href)
               ? "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}

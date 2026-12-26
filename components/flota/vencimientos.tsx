@@ -12,7 +12,7 @@ const GRUPOS = [
   { estado: "POR_VENCER", titulo: "Vencen en los próximos 30 días" },
 ] as const;
 
-/** Lo que hay que resolver en la flota, lo mas urgente primero. Cada fila lleva a los documentos de esa ficha. */
+/** Lo que hay que resolver en la flota, lo mas urgente primero. Cada fila lleva a esa ficha, con sus documentos. */
 export function Vencimientos({ avisos }: { avisos: readonly AvisoDeFlota[] }) {
   if (avisos.length === 0) {
     return (
@@ -37,7 +37,7 @@ export function Vencimientos({ avisos }: { avisos: readonly AvisoDeFlota[] }) {
               {suyos.map((a) => (
                 <li key={`${a.duenoId}-${a.documento}`}>
                   <Link
-                    href={`/flota/${a.dueno === "VEHICULO" ? "vehiculos" : "conductores"}?ver=${a.duenoId}`}
+                    href={`/flota/${a.dueno === "VEHICULO" ? "vehiculos" : "conductores"}/${a.duenoId}`}
                     className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm transition-colors hover:bg-accent/60"
                   >
                     <span className="min-w-0 flex-1 basis-40">
