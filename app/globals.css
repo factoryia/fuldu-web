@@ -338,6 +338,10 @@
     height: 100%;
     overflow: hidden;
   }
+  /* Sin rebote ni recarga al tirar hacia abajo en el movil. */
+  html:has(#app-shell) {
+    overscroll-behavior-y: contain;
+  }
   /* El anillo de foco es visible a proposito: es navegabilidad, no adorno. */
   :focus-visible {
     outline: 2px solid var(--ring);
