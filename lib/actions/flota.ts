@@ -9,16 +9,21 @@ import {
   deleteDocumentoDeFlota,
   deleteMantenimiento,
   getArchivoDeFlota,
+  saveElementoDeFlota,
+  saveEquipo,
   saveFichaDeFlota,
   saveMantenimiento,
   terminarAsignacionDeFlota,
   updateDocumentoDeFlota,
 } from "@/lib/api";
 import type {
+  ClaseDeEquipo,
   ConductorInput,
   DocumentoDeFlota,
   DocumentoDeFlotaInput,
   DuenoDeDocumento,
+  ElementoDeCatalogo,
+  EquipoInput,
   MantenimientoInput,
   VehiculoInput,
 } from "@/types";
@@ -129,6 +134,31 @@ export async function saveMantenimientoAction(
 
 export async function deleteMantenimientoAction(businessId: string, id: string): Promise<ResultadoDeFlota<void>> {
   const r = await intentar("No se pudo quitar el mantenimiento.", () => deleteMantenimiento(businessId, id));
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function saveEquipoAction(
+  businessId: string,
+  vehiculoId: string,
+  clase: ClaseDeEquipo,
+  datos: EquipoInput,
+): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo guardar.", async () => {
+    await saveEquipo(businessId, vehiculoId, clase, datos);
+  });
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function saveElementoAction(
+  businessId: string,
+  id: string | null,
+  datos: Omit<ElementoDeCatalogo, "id">,
+): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo guardar.", async () => {
+    await saveElementoDeFlota(businessId, id, datos);
+  });
   if (r.ok) revalidatePath("/flota", "layout");
   return r;
 }

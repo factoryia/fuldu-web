@@ -777,6 +777,14 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "Mantenimiento corregido",
     frase: (r) => `corrigio el mantenimiento${sobre(r, " de un vehiculo")}`,
   },
+  FLEET_DEVICE_UPDATED: {
+    etiqueta: "GPS o combustible cambiado",
+    frase: (r) => `cambio los datos de${sobre(r, "l GPS o el combustible de un vehiculo")}`,
+  },
+  FLEET_CATALOG_CHANGED: {
+    etiqueta: "Lista de flota cambiada",
+    frase: (r) => `cambio en las listas de flota${sobre(r, " un elemento")}`,
+  },
   FLEET_MAINTENANCE_REMOVED: {
     etiqueta: "Mantenimiento quitado",
     frase: (r) => `quito el mantenimiento${sobre(r, " de un vehiculo")}`,

@@ -6,6 +6,7 @@ import { ArrowLeft, Pencil } from "lucide-react";
 
 import {
   DOCUMENTOS,
+  enElSemaforo,
   fechaCorta,
   miles,
   PROPIEDAD,
@@ -16,7 +17,9 @@ import {
   type Asignable,
 } from "@/lib/flota";
 import { Asignaciones } from "@/components/flota/asignaciones";
+import { CursosDelConductor } from "@/components/flota/cursos";
 import { DocumentosDeFicha } from "@/components/flota/documentos";
+import { EquiposDelVehiculo } from "@/components/flota/equipos";
 import { FichaForm } from "@/components/flota/ficha-form";
 import { EstadoBadge } from "@/components/flota/flota-manager";
 import { FotoDelConductor, FotosDelVehiculo, type FotoCargada } from "@/components/flota/fotos";
@@ -25,7 +28,7 @@ import { VigenciaTarjeta } from "@/components/flota/vigencia";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
-import type { AsignacionDeFlota, AvisoDeMantenimiento, Conductor, DocumentoDeFlota, Mantenimiento, Vehiculo } from "@/types";
+import type { AsignacionDeFlota, AvisoDeMantenimiento, Conductor, DocumentoDeFlota, ElementoDeCatalogo, EquipoDeFlota, Mantenimiento, Vehiculo } from "@/types";
 
 type Dato = [label: string, valor: ReactNode];
 
@@ -135,18 +138,20 @@ export function PerfilDeFlota({
   fotos,
   asignaciones,
   asignables,
+  catalogo,
   hoy,
   puedeEditar,
   puedeAsignar,
 }: {
   businessId: string;
   ficha:
-    | { dueno: "VEHICULO"; datos: Vehiculo; mantenimientos: readonly Mantenimiento[]; avisosDeMantenimiento: readonly AvisoDeMantenimiento[] }
+    | { dueno: "VEHICULO"; datos: Vehiculo; mantenimientos: readonly Mantenimiento[]; avisosDeMantenimiento: readonly AvisoDeMantenimiento[]; equipos: readonly EquipoDeFlota[] }
     | { dueno: "CONDUCTOR"; datos: Conductor };
   documentos: readonly DocumentoDeFlota[];
   fotos: readonly FotoCargada[];
   /** null sin permiso para ver a los dos: la asignacion dice quien maneja que. */
   asignaciones: readonly AsignacionDeFlota[] | null;
+  catalogo: readonly ElementoDeCatalogo[];
   asignables: readonly Asignable[];
   hoy: string;
   puedeEditar: boolean;
@@ -203,7 +208,7 @@ export function PerfilDeFlota({
         <h2 className="mb-2 text-sm font-semibold">Estado documental</h2>
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {DOCUMENTOS[dueno]
-            .filter((d) => d.tipo !== "OTRO")
+            .filter((d) => enElSemaforo(d.tipo))
             .map((d) => (
               <VigenciaTarjeta
                 key={d.tipo}
@@ -215,7 +220,7 @@ export function PerfilDeFlota({
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <section aria-label="Datos" className="rounded-xl border border-border bg-card p-4">
             <Tabs tabs={pestanas} active={pestana} onChange={setPestana} className="overflow-x-auto" />
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
@@ -230,6 +235,20 @@ export function PerfilDeFlota({
             </dl>
           </section>
           <DocumentosDeFicha businessId={businessId} dueno={dueno} id={datos.id} documentos={documentos} puedeEditar={puedeEditar} />
+          {dueno === "CONDUCTOR" && (
+            <CursosDelConductor businessId={businessId} id={datos.id} documentos={documentos} catalogo={catalogo} hoy={hoy} puedeEditar={puedeEditar} />
+          )}
+          {ficha.dueno === "VEHICULO" && (
+            <EquiposDelVehiculo
+              businessId={businessId}
+              vehiculo={ficha.datos}
+              equipos={ficha.equipos}
+              documentos={documentos}
+              catalogo={catalogo}
+              hoy={hoy}
+              puedeEditar={puedeEditar}
+            />
+          )}
           {ficha.dueno === "VEHICULO" && (
             <HistorialDeMantenimiento
               businessId={businessId}

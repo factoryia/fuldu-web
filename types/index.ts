@@ -7240,6 +7240,10 @@ export type TipoDeDocumentoDeFlota =
   | "EXAMEN_MEDICO"
   | "CURSO_SEGURIDAD_VIAL"
   | "CEDULA"
+  | "CERTIFICADO_GPS"
+  | "SOPORTE_COMBUSTIBLE"
+  | "CURSO"
+  | "CARNE_CURSO"
   | FotoDeFlota
   | "OTRO";
 
@@ -7329,7 +7333,7 @@ export interface Conductor extends ConductorInput {
 /** Los datos que se pueden corregir de un documento; el archivo no cambia. */
 export interface DocumentoDeFlotaInput {
   tipo: TipoDeDocumentoDeFlota;
-  /** Solo en OTRO: como se llama. */
+  /** Solo en OTRO y en los cursos: como se llama. */
   nombre: string | null;
   numero: string | null;
   entidad: string | null;
@@ -7371,6 +7375,52 @@ export interface AvisoDeFlota {
   vence: string | null;
   dias: number | null;
   estado: "VENCIDO" | "FALTA" | "POR_VENCER";
+}
+
+export type ListaDeFlota = "GPS" | "COMBUSTIBLE" | "CURSO";
+
+/** Un elemento de las listas del negocio. No se borra, se apaga. */
+export interface ElementoDeCatalogo {
+  id: string;
+  clase: ListaDeFlota;
+  nombre: string;
+  codigo: string | null;
+  descripcion: string | null;
+  /** Solo de un curso: cada cuanto se repite. null si no vence. */
+  meses: number | null;
+  /** Solo de un curso: si ademas del certificado da carne. */
+  conCarne: boolean;
+  activo: boolean;
+  orden: number;
+}
+
+export type ClaseDeEquipo = "GPS" | "COMBUSTIBLE";
+
+export interface EquipoInput {
+  tiene: "SI" | "NO" | "NO_APLICA";
+  tipoId: string | null;
+  estado: "ACTIVO" | "INACTIVO" | "EN_REVISION" | "SUSPENDIDO" | "PERDIDO" | "EN_TRAMITE";
+  /** El IMEI del GPS o el numero del tag, chip o tarjeta. */
+  numero: string | null;
+  /** Cuando se instalo o se activo. */
+  desde: string | null;
+  observaciones: string | null;
+  /** Solo del GPS. */
+  proveedor: string | null;
+  plataforma: string | null;
+  /** Solo del combustible. */
+  placaAsociada: string | null;
+  cuenta: string | null;
+  centroCosto: string | null;
+  combustible: "CORRIENTE" | "DIESEL" | "GNV" | "ELECTRICO" | "MIXTO" | null;
+  limiteMensual: number | null;
+  limiteTanqueo: number | null;
+}
+
+/** El GPS de un vehiculo o el medio con el que paga el combustible. */
+export interface EquipoDeFlota extends EquipoInput {
+  vehiculoId: string;
+  clase: ClaseDeEquipo;
 }
 
 export type TipoDeMantenimiento =

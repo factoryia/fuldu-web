@@ -13,6 +13,7 @@ export function PestanasDeFlota({ vehiculos, conductores }: { vehiculos: boolean
     { href: "/flota/vehiculos", label: "Vehículos", ver: vehiculos },
     { href: "/flota/conductores", label: "Conductores", ver: conductores },
     { href: "/flota/mantenimiento", label: "Mantenimiento", ver: vehiculos },
+    { href: "/flota/listas", label: "Listas", ver: true },
   ].filter((p) => p.ver);
 
   // La ficha de uno sigue siendo de su lista.

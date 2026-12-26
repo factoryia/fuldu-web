@@ -13,6 +13,8 @@ import {
   esPoliza,
   fechaCorta,
   miles,
+  nombreDe,
+  pideNombre,
   reemplazados,
 } from "@/lib/flota";
 import { cn } from "@/lib/utils";
@@ -28,7 +30,7 @@ import type { CategoriaDeDocumento, DocumentoDeFlota, DuenoDeDocumento, TipoDeDo
 export const MAXIMO = 10 * 1024 * 1024;
 
 /**
- * Los documentos de un vehiculo o de un conductor (sin las fotos).
+ * Los documentos de un vehiculo o de un conductor, sin las fotos ni los cursos, que tienen su seccion.
  *
  * Al renovar se agrega el nuevo y el anterior queda como historia; editar es
  * para corregir un dato mal escrito. El archivo es privado: cada apertura pide
@@ -53,7 +55,7 @@ export function DocumentosDeFicha({
   const [categoria, setCategoria] = useState<CategoriaDeDocumento | null>(null);
   const [ocupado, startTransition] = useTransition();
 
-  const documentos = useMemo(() => todos.filter((d) => !esFoto(d)), [todos]);
+  const documentos = useMemo(() => todos.filter((d) => !esFoto(d) && d.categoria !== "CURSOS"), [todos]);
   const viejos = useMemo(() => reemplazados(documentos), [documentos]);
   const visibles = categoria ? documentos.filter((d) => d.categoria === categoria) : documentos;
 
@@ -93,7 +95,7 @@ export function DocumentosDeFicha({
       )}
       {dueno === "CONDUCTOR" && (
         <div role="group" aria-label="Categoría" className="flex flex-wrap gap-1.5 border-b border-border px-4 py-3">
-          {([null, ...Object.keys(CATEGORIA)] as (CategoriaDeDocumento | null)[]).map((c) => (
+          {([null, ...Object.keys(CATEGORIA).filter((c) => c !== "CURSOS")] as (CategoriaDeDocumento | null)[]).map((c) => (
             <button
               key={c ?? "todas"}
               type="button"
@@ -203,12 +205,13 @@ export function DocumentosDeFicha({
   );
 }
 
-function DocumentoForm({
+export function DocumentoForm({
   businessId,
   dueno,
   id,
   documento,
-  categoriaInicial,
+  categoriaInicial = null,
+  tipoInicial,
   onCerrar,
 }: {
   businessId: string;
@@ -216,13 +219,15 @@ function DocumentoForm({
   id: string;
   /** null para agregar uno. */
   documento: DocumentoDeFlota | null;
-  categoriaInicial: CategoriaDeDocumento | null;
+  categoriaInicial?: CategoriaDeDocumento | null;
+  tipoInicial?: TipoDeDocumentoDeFlota;
   onCerrar: () => void;
 }) {
   const deTipo = (t: TipoDeDocumentoDeFlota) => CATEGORIA_DE_TIPO[t] ?? "DOCUMENTOS_PERSONALES";
   // Agregando desde una categoria, el primero que le toca; si no hay uno propio, "Otro".
   const [tipo, setTipo] = useState<TipoDeDocumentoDeFlota>(
     documento?.tipo ??
+      tipoInicial ??
       (categoriaInicial ? DOCUMENTOS[dueno].find((d) => d.tipo !== "OTRO" && deTipo(d.tipo) === categoriaInicial)?.tipo ?? "OTRO" : DOCUMENTOS[dueno][0].tipo),
   );
   const [categoria, setCategoria] = useState<CategoriaDeDocumento>(documento?.categoria ?? categoriaInicial ?? deTipo(tipo));
@@ -312,9 +317,9 @@ function DocumentoForm({
             </SelectNative>
           </Field>
         )}
-        {tipo === "OTRO" && (
+        {pideNombre(tipo) && (
           <Field label="¿Cuál? *" htmlFor="doc-nombre">
-            <Input className="h-10" name="nombre" required maxLength={80} placeholder="Extintor, contrato..." defaultValue={documento?.tipo === "OTRO" ? documento.etiqueta : ""} />
+            <Input className="h-10" name="nombre" required maxLength={80} placeholder={tipo === "OTRO" ? "Extintor, contrato..." : "Manejo defensivo..."} defaultValue={documento ? nombreDe(documento) : ""} />
           </Field>
         )}
         <Field label="Número" htmlFor="doc-numero">

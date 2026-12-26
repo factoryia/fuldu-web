@@ -7732,6 +7732,40 @@ export function terminarAsignacionDeFlota(businessId: string, id: string) {
   return request<void>(`${flota(businessId)}/asignaciones/${id}/terminar`, { method: "POST" });
 }
 
+/** El GPS y el combustible de un vehiculo. Lo que no se ha llenado no viene. */
+export function getEquipos(businessId: string, vehiculoId: string) {
+  return request<import("@/types").EquipoDeFlota[]>(`${flota(businessId)}/vehiculos/${encodeURIComponent(vehiculoId)}/equipos`);
+}
+
+export function saveEquipo(
+  businessId: string,
+  vehiculoId: string,
+  clase: import("@/types").ClaseDeEquipo,
+  datos: import("@/types").EquipoInput,
+) {
+  return request<import("@/types").EquipoDeFlota>(`${flota(businessId)}/vehiculos/${vehiculoId}/equipos/${clase}`, {
+    method: "PUT",
+    body: JSON.stringify(datos),
+  });
+}
+
+/** Tipos de GPS, medios de combustible y cursos. La primera vez el backend los llena. */
+export function getCatalogoDeFlota(businessId: string) {
+  return request<import("@/types").ElementoDeCatalogo[]>(`${flota(businessId)}/catalogo`);
+}
+
+/** Agrega (sin id) o cambia un elemento. */
+export function saveElementoDeFlota(
+  businessId: string,
+  id: string | null,
+  datos: Omit<import("@/types").ElementoDeCatalogo, "id">,
+) {
+  return request<import("@/types").ElementoDeCatalogo>(`${flota(businessId)}/catalogo${id ? `/${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
 export function getMantenimientos(businessId: string) {
   return request<import("@/types").Mantenimiento[]>(`${flota(businessId)}/mantenimientos`);
 }
