@@ -769,6 +769,38 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "Asignacion finalizada",
     frase: (r) => `finalizo la asignacion${sobre(r, " de un conductor")}`,
   },
+  FLEET_MAINTENANCE_ADDED: {
+    etiqueta: "Mantenimiento registrado",
+    frase: (r) => `registro el mantenimiento${sobre(r, " de un vehiculo")}`,
+  },
+  FLEET_MAINTENANCE_UPDATED: {
+    etiqueta: "Mantenimiento corregido",
+    frase: (r) => `corrigio el mantenimiento${sobre(r, " de un vehiculo")}`,
+  },
+  FLEET_DEVICE_UPDATED: {
+    etiqueta: "GPS o combustible cambiado",
+    frase: (r) => `cambio los datos de${sobre(r, "l GPS o el combustible de un vehiculo")}`,
+  },
+  FLEET_INSPECTION_ADDED: {
+    etiqueta: "Preoperacional hecho",
+    frase: (r) => `registro el${sobre(r, " preoperacional de un vehiculo")}`,
+  },
+  FLEET_INSPECTION_LINK_CREATED: {
+    etiqueta: "Enlace de preoperacional creado",
+    frase: (r) => `creo un enlace de preoperacional${sobre(r, " para un tercero")}`,
+  },
+  FLEET_INSPECTION_LINK_REMOVED: {
+    etiqueta: "Enlace de preoperacional anulado",
+    frase: (r) => `anulo un enlace de preoperacional${sobre(r, " para un tercero")}`,
+  },
+  FLEET_CATALOG_CHANGED: {
+    etiqueta: "Lista de flota cambiada",
+    frase: (r) => `cambio en las listas de flota${sobre(r, " un elemento")}`,
+  },
+  FLEET_MAINTENANCE_REMOVED: {
+    etiqueta: "Mantenimiento quitado",
+    frase: (r) => `quito el mantenimiento${sobre(r, " de un vehiculo")}`,
+  },
 
   // ---- Pedidos ----
   ORDER_CREATED: {

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { BackendError, getConductor, getVehiculos } from "@/lib/api";
+import { BackendError, getCatalogoDeFlota, getConductor, getVehiculos } from "@/lib/api";
 import { getAccess, requirePage } from "@/lib/access";
 import { vehiculoAsignable, hoyEnColombia } from "@/lib/flota";
 import { delPerfil } from "@/lib/flota-perfil";
@@ -24,14 +24,15 @@ export default async function ConductorPage({ params }: { params: Promise<{ id: 
   let error: string | null = null;
   let perfil: Omit<React.ComponentProps<typeof PerfilDeFlota>, "businessId" | "hoy" | "puedeEditar" | "puedeAsignar"> | null = null;
   try {
-    const [datos, suyo, otros] = await withValidSession(() =>
+    const [datos, suyo, otros, catalogo] = await withValidSession(() =>
       Promise.all([
         getConductor(businessId, id),
         delPerfil(businessId, "CONDUCTOR", id, verAsignaciones),
         verAsignaciones ? getVehiculos(businessId) : [],
+        getCatalogoDeFlota(businessId),
       ]),
     );
-    perfil = { ficha: { dueno: "CONDUCTOR", datos }, ...suyo, asignables: otros.map(vehiculoAsignable) };
+    perfil = { ficha: { dueno: "CONDUCTOR", datos }, catalogo, ...suyo, asignables: otros.map(vehiculoAsignable) };
   } catch (e) {
     // 400: lo que viene en la direccion ni siquiera es un id.
     if (e instanceof BackendError && (e.status === 404 || e.status === 400)) notFound();

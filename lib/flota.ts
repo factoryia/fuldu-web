@@ -1,11 +1,19 @@
 import type {
   AvisoDeFlota,
+  AvisoDeMantenimiento,
   CategoriaDeDocumento,
+  ClaseDeEquipo,
   Conductor,
   DocumentoDeFlota,
   DuenoDeDocumento,
+  EquipoInput,
   FotoDeFlota,
+  EstadoDePunto,
+  ListaDeFlota,
+  NivelDeCombustible,
+  ResultadoDePreoperacional,
   TipoDeDocumentoDeFlota,
+  TipoDeMantenimiento,
   Vehiculo,
 } from "@/types";
 
@@ -73,6 +81,8 @@ export const CATEGORIA: Record<CategoriaDeDocumento, string> = {
 export const CATEGORIA_DE_TIPO: Partial<Record<TipoDeDocumentoDeFlota, CategoriaDeDocumento>> = {
   EXAMEN_MEDICO: "EXAMENES",
   CURSO_SEGURIDAD_VIAL: "CURSOS",
+  CURSO: "CURSOS",
+  CARNE_CURSO: "CURSOS",
 };
 
 export const CATEGORIAS_DE_LICENCIA = ["A1", "A2", "B1", "B2", "B3", "C1", "C2", "C3"] as const;
@@ -95,6 +105,8 @@ export const DOCUMENTOS: Record<
     { tipo: "POLIZA_CONTRACTUAL", label: "Póliza contractual", vence: true },
     { tipo: "POLIZA_EXTRACONTRACTUAL", label: "Póliza extracontractual", vence: true },
     { tipo: "LICENCIA_TRANSITO", label: "Licencia de tránsito", vence: false },
+    { tipo: "CERTIFICADO_GPS", label: "Certificado del GPS", vence: false },
+    { tipo: "SOPORTE_COMBUSTIBLE", label: "Soporte de combustible", vence: false },
     { tipo: "OTRO", label: "Otro", vence: false },
   ],
   CONDUCTOR: [
@@ -102,8 +114,58 @@ export const DOCUMENTOS: Record<
     { tipo: "EXAMEN_MEDICO", label: "Examen médico", vence: true },
     { tipo: "CURSO_SEGURIDAD_VIAL", label: "Curso de seguridad vial", vence: false },
     { tipo: "CEDULA", label: "Documento de identidad", vence: false },
+    { tipo: "CURSO", label: "Otro curso", vence: false },
+    { tipo: "CARNE_CURSO", label: "Carné de un curso", vence: false },
     { tipo: "OTRO", label: "Otro", vence: false },
   ],
+};
+
+/** Los que tienen una luz propia en la ficha. Los del GPS, el combustible y los cursos se ven en su seccion. */
+export const enElSemaforo = (tipo: TipoDeDocumentoDeFlota) =>
+  !["OTRO", "CERTIFICADO_GPS", "SOPORTE_COMBUSTIBLE", "CURSO", "CARNE_CURSO"].includes(tipo);
+
+/** Su etiqueta sola no dice que es: el backend exige el nombre. */
+export const pideNombre = (tipo: TipoDeDocumentoDeFlota) => tipo === "OTRO" || tipo === "CURSO" || tipo === "CARNE_CURSO";
+
+/** El nombre con el que se guardo: la etiqueta de un carne es "Carné de" y el curso. */
+export const nombreDe = (d: Pick<DocumentoDeFlota, "tipo" | "etiqueta">) =>
+  d.tipo === "CARNE_CURSO" ? d.etiqueta.replace(/^Carné de /, "") : pideNombre(d.tipo) ? d.etiqueta : "";
+
+/** La misma fecha, tantos meses despues; el 31 cae en el ultimo dia si ese mes no lo tiene. */
+export function masMeses(iso: string, meses: number): string {
+  const [a, m, d] = iso.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(a, m - 1 + meses + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(a, m - 1 + meses, Math.min(d, ultimo))).toISOString().slice(0, 10);
+}
+
+export const LISTA_DE_FLOTA: Record<ListaDeFlota, string> = {
+  CURSO: "Cursos",
+  GPS: "Tipos de GPS",
+  COMBUSTIBLE: "Medios de combustible",
+};
+
+export const TIENE: Record<EquipoInput["tiene"], string> = { SI: "Sí", NO: "No", NO_APLICA: "No aplica" };
+
+export const ESTADO_EQUIPO: Record<EquipoInput["estado"], string> = {
+  ACTIVO: "Activo",
+  INACTIVO: "Inactivo",
+  EN_REVISION: "En revisión",
+  SUSPENDIDO: "Suspendido",
+  PERDIDO: "Perdido",
+  EN_TRAMITE: "En trámite",
+};
+
+export const ESTADOS_DE_EQUIPO: Record<ClaseDeEquipo, readonly EquipoInput["estado"][]> = {
+  GPS: ["ACTIVO", "INACTIVO", "EN_REVISION"],
+  COMBUSTIBLE: ["ACTIVO", "SUSPENDIDO", "PERDIDO", "EN_TRAMITE"],
+};
+
+export const COMBUSTIBLE: Record<NonNullable<EquipoInput["combustible"]>, string> = {
+  CORRIENTE: "Corriente",
+  DIESEL: "Diésel",
+  GNV: "Gas natural (GNV)",
+  ELECTRICO: "Eléctrico",
+  MIXTO: "Mixto",
 };
 
 /** "10 ene 2027". La fecha viene sin hora: se lee en UTC para que no se corra un dia. */
@@ -212,4 +274,67 @@ export function conductorAsignable(c: Conductor): Asignable {
     detalle: `${c.tipoDocumento} ${c.documento}${c.estado === "ACTIVO" ? "" : ` · ${ESTADO_CONDUCTOR[c.estado]}`}`,
     activo: c.estado === "ACTIVO",
   };
+}
+
+export const MANTENIMIENTO: Record<TipoDeMantenimiento, string> = {
+  REVISION_PREVENTIVA: "Revisión preventiva",
+  CAMBIO_ACEITE: "Cambio de aceite",
+  FILTROS: "Filtros",
+  LLANTAS: "Llantas",
+  FRENOS: "Frenos",
+  SUSPENSION: "Suspensión",
+  REFRIGERANTE: "Refrigerante",
+  ALINEACION: "Alineación",
+  REVISION_TECNICOMECANICA: "Revisión técnico-mecánica",
+  OTRO: "Otro",
+};
+
+export const pesos = (n: number) => `$${miles(n)}`;
+
+/** "Pasado por 3 días", "En 200 km", "Hoy". Con fecha y kilometraje, los dos. */
+export function cuandoToca(a: Pick<AvisoDeMantenimiento, "dias" | "kilometros">): string {
+  const partes: string[] = [];
+  const decir = (n: number, unidad: string) => (n < 0 ? `Pasado por ${unidad}` : `En ${unidad}`);
+  if (a.dias != null) {
+    const n = Math.abs(a.dias);
+    partes.push(a.dias === 0 ? "Hoy" : decir(a.dias, `${n} ${n === 1 ? "día" : "días"}`));
+  }
+  if (a.kilometros != null) {
+    partes.push(a.kilometros === 0 ? "Ya cumplió el kilometraje" : decir(a.kilometros, `${miles(Math.abs(a.kilometros))} km`));
+  }
+  return partes.join(" · ");
+}
+
+export const RESULTADO: Record<ResultadoDePreoperacional, { label: string; variant: "success" | "warning" | "danger" }> = {
+  APTO: { label: "Apto", variant: "success" },
+  APTO_CON_OBSERVACIONES: { label: "Apto con observaciones", variant: "warning" },
+  NO_APTO: { label: "No apto", variant: "danger" },
+};
+
+export const NIVEL_COMBUSTIBLE: Record<NivelDeCombustible, string> = {
+  VACIO: "Vacío",
+  CUARTO: "1/4",
+  MEDIO: "1/2",
+  TRES_CUARTOS: "3/4",
+  LLENO: "Lleno",
+};
+
+export const ESTADO_PUNTO: Record<EstadoDePunto, string> = { BUENO: "Bueno", MALO: "Malo", NO_APLICA: "No aplica" };
+
+/** "26 dic, 7:05 a. m.", en Colombia aunque el servidor este en otra zona. */
+export function fechaYHora(instante: string): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/Bogota",
+  }).format(new Date(instante));
+}
+
+/** Abre WhatsApp con el mensaje escrito; si el contacto no es un telefono, sin destinatario. */
+export function whatsappCon(texto: string, contacto: string | null): string {
+  const n = (contacto ?? "").replace(/\D/g, "");
+  const numero = n.length === 10 ? `57${n}` : n.length > 10 && n.length <= 15 ? n : "";
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }

@@ -4970,15 +4970,16 @@ async function enviarFormulario<T>(
   body: FormData,
   porDefecto: string,
   cabeceras: Record<string, string> = {},
+  auth = true,
 ): Promise<T> {
-  const session = await getSession();
-  if (!session) throw new BackendError(401, "no_session", "Sesion no iniciada");
+  const session = auth ? await getSession() : null;
+  if (auth && !session) throw new BackendError(401, "no_session", "Sesion no iniciada");
 
   let response: Response;
   try {
     response = await alBackend(`${BASE_URL}${path}`, {
       method: "POST",
-      headers: { ...cabeceras, Authorization: `Bearer ${session.token}` },
+      headers: session ? { ...cabeceras, Authorization: `Bearer ${session.token}` } : cabeceras,
       body,
       cache: "no-store",
     });
@@ -4999,7 +5000,7 @@ async function enviarFormulario<T>(
       error.message ?? porDefecto, reintentarEn(response));
   }
 
-  return (await response.json()) as T;
+  return (await sinCuerpoOJson(response)) as T;
 }
 
 /** Las publicaciones de las cuentas de Facebook e Instagram. */
@@ -7732,6 +7733,60 @@ export function terminarAsignacionDeFlota(businessId: string, id: string) {
   return request<void>(`${flota(businessId)}/asignaciones/${id}/terminar`, { method: "POST" });
 }
 
+/** El GPS y el combustible de un vehiculo. Lo que no se ha llenado no viene. */
+export function getEquipos(businessId: string, vehiculoId: string) {
+  return request<import("@/types").EquipoDeFlota[]>(`${flota(businessId)}/vehiculos/${encodeURIComponent(vehiculoId)}/equipos`);
+}
+
+export function saveEquipo(
+  businessId: string,
+  vehiculoId: string,
+  clase: import("@/types").ClaseDeEquipo,
+  datos: import("@/types").EquipoInput,
+) {
+  return request<import("@/types").EquipoDeFlota>(`${flota(businessId)}/vehiculos/${vehiculoId}/equipos/${clase}`, {
+    method: "PUT",
+    body: JSON.stringify(datos),
+  });
+}
+
+/** Tipos de GPS, medios de combustible y cursos. La primera vez el backend los llena. */
+export function getCatalogoDeFlota(businessId: string) {
+  return request<import("@/types").ElementoDeCatalogo[]>(`${flota(businessId)}/catalogo`);
+}
+
+/** Agrega (sin id) o cambia un elemento. */
+export function saveElementoDeFlota(
+  businessId: string,
+  id: string | null,
+  datos: Omit<import("@/types").ElementoDeCatalogo, "id">,
+) {
+  return request<import("@/types").ElementoDeCatalogo>(`${flota(businessId)}/catalogo${id ? `/${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function getMantenimientos(businessId: string) {
+  return request<import("@/types").Mantenimiento[]>(`${flota(businessId)}/mantenimientos`);
+}
+
+export function getAvisosDeMantenimiento(businessId: string) {
+  return request<import("@/types").AvisoDeMantenimiento[]>(`${flota(businessId)}/mantenimientos/avisos`);
+}
+
+/** Registra (sin id) o corrige un mantenimiento. */
+export function saveMantenimiento(businessId: string, id: string | null, datos: import("@/types").MantenimientoInput) {
+  return request<import("@/types").Mantenimiento>(`${flota(businessId)}/mantenimientos${id ? `/${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function deleteMantenimiento(businessId: string, id: string) {
+  return request<void>(`${flota(businessId)}/mantenimientos/${id}`, { method: "DELETE" });
+}
+
 /** Crea (sin id) o cambia la ficha. */
 export function saveFichaDeFlota(
   businessId: string,
@@ -7786,4 +7841,54 @@ export function deleteDocumentoDeFlota(
   documentoId: string,
 ) {
   return request<void>(`${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/documentos/${documentoId}`, { method: "DELETE" });
+}
+
+// ---------------------------------------------------------------- preoperacionales
+
+const preoperacionales = (businessId: string) => `${flota(businessId)}/preoperacionales`;
+
+export function getFormatoPreoperacional(businessId: string) {
+  return request<import("@/types").FormatoPreoperacional>(`${preoperacionales(businessId)}/formato`);
+}
+
+/** Sin fechas, los de los ultimos 30 dias. */
+export function getPreoperacionales(businessId: string, desde?: string, hasta?: string) {
+  const q = new URLSearchParams();
+  if (desde) q.set("desde", desde);
+  if (hasta) q.set("hasta", hasta);
+  return request<import("@/types").ResumenDePreoperacional[]>(`${preoperacionales(businessId)}${q.size ? `?${q}` : ""}`);
+}
+
+export function getPreoperacional(businessId: string, id: string) {
+  return request<import("@/types").Preoperacional>(`${preoperacionales(businessId)}/${encodeURIComponent(id)}`);
+}
+
+export function hacerPreoperacional(businessId: string, datos: FormData) {
+  return enviarFormulario<{ id: string }>(preoperacionales(businessId), datos, "No se pudo guardar el preoperacional");
+}
+
+export function getEnlacesDePreoperacional(businessId: string) {
+  return request<import("@/types").EnlaceDePreoperacional[]>(`${preoperacionales(businessId)}/enlaces`);
+}
+
+export function crearEnlaceDePreoperacional(businessId: string, datos: import("@/types").EnlaceDePreoperacionalInput) {
+  return request<import("@/types").EnlaceDePreoperacional>(`${preoperacionales(businessId)}/enlaces`, {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function deleteEnlaceDePreoperacional(businessId: string, id: string) {
+  return request<void>(`${preoperacionales(businessId)}/enlaces/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** Sin sesion: lo que autoriza es la llave del enlace. */
+export function verEnlaceDePreoperacional(token: string) {
+  return request<import("@/types").PaginaDePreoperacional>(`/api/preoperacional/${encodeURIComponent(token)}`, { auth: false });
+}
+
+export function hacerPreoperacionalPorEnlace(token: string, datos: FormData) {
+  return enviarFormulario<void>(
+    `/api/preoperacional/${encodeURIComponent(token)}`, datos, "No se pudo enviar la inspección", {}, false,
+  );
 }

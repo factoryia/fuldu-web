@@ -7240,6 +7240,10 @@ export type TipoDeDocumentoDeFlota =
   | "EXAMEN_MEDICO"
   | "CURSO_SEGURIDAD_VIAL"
   | "CEDULA"
+  | "CERTIFICADO_GPS"
+  | "SOPORTE_COMBUSTIBLE"
+  | "CURSO"
+  | "CARNE_CURSO"
   | FotoDeFlota
   | "OTRO";
 
@@ -7329,7 +7333,7 @@ export interface Conductor extends ConductorInput {
 /** Los datos que se pueden corregir de un documento; el archivo no cambia. */
 export interface DocumentoDeFlotaInput {
   tipo: TipoDeDocumentoDeFlota;
-  /** Solo en OTRO: como se llama. */
+  /** Solo en OTRO y en los cursos: como se llama. */
   nombre: string | null;
   numero: string | null;
   entidad: string | null;
@@ -7371,4 +7375,171 @@ export interface AvisoDeFlota {
   vence: string | null;
   dias: number | null;
   estado: "VENCIDO" | "FALTA" | "POR_VENCER";
+}
+
+export type ListaDeFlota = "GPS" | "COMBUSTIBLE" | "CURSO";
+
+/** Un elemento de las listas del negocio. No se borra, se apaga. */
+export interface ElementoDeCatalogo {
+  id: string;
+  clase: ListaDeFlota;
+  nombre: string;
+  codigo: string | null;
+  descripcion: string | null;
+  /** Solo de un curso: cada cuanto se repite. null si no vence. */
+  meses: number | null;
+  /** Solo de un curso: si ademas del certificado da carne. */
+  conCarne: boolean;
+  activo: boolean;
+  orden: number;
+}
+
+export type ClaseDeEquipo = "GPS" | "COMBUSTIBLE";
+
+export interface EquipoInput {
+  tiene: "SI" | "NO" | "NO_APLICA";
+  tipoId: string | null;
+  estado: "ACTIVO" | "INACTIVO" | "EN_REVISION" | "SUSPENDIDO" | "PERDIDO" | "EN_TRAMITE";
+  /** El IMEI del GPS o el numero del tag, chip o tarjeta. */
+  numero: string | null;
+  /** Cuando se instalo o se activo. */
+  desde: string | null;
+  observaciones: string | null;
+  /** Solo del GPS. */
+  proveedor: string | null;
+  plataforma: string | null;
+  /** Solo del combustible. */
+  placaAsociada: string | null;
+  cuenta: string | null;
+  centroCosto: string | null;
+  combustible: "CORRIENTE" | "DIESEL" | "GNV" | "ELECTRICO" | "MIXTO" | null;
+  limiteMensual: number | null;
+  limiteTanqueo: number | null;
+}
+
+/** El GPS de un vehiculo o el medio con el que paga el combustible. */
+export interface EquipoDeFlota extends EquipoInput {
+  vehiculoId: string;
+  clase: ClaseDeEquipo;
+}
+
+export type TipoDeMantenimiento =
+  | "REVISION_PREVENTIVA"
+  | "CAMBIO_ACEITE"
+  | "FILTROS"
+  | "LLANTAS"
+  | "FRENOS"
+  | "SUSPENSION"
+  | "REFRIGERANTE"
+  | "ALINEACION"
+  | "REVISION_TECNICOMECANICA"
+  | "OTRO";
+
+export interface MantenimientoInput {
+  vehiculoId: string;
+  fecha: string;
+  tipo: TipoDeMantenimiento;
+  kilometraje: number | null;
+  /** En pesos. */
+  costo: number | null;
+  taller: string | null;
+  observaciones: string | null;
+  /** Sin ella, la revision preventiva queda para dentro de dos meses. */
+  proximaFecha: string | null;
+  proximoKilometraje: number | null;
+}
+
+/** Un mantenimiento que ya se hizo, y cuando toca otra vez. */
+export interface Mantenimiento extends MantenimientoInput {
+  id: string;
+}
+
+/** Un vehiculo al que le toca mantenimiento, por fecha o por kilometraje. */
+export interface AvisoDeMantenimiento {
+  vehiculoId: string;
+  placa: string;
+  mantenimientoId: string;
+  tipo: TipoDeMantenimiento;
+  mantenimiento: string;
+  proximaFecha: string | null;
+  proximoKilometraje: number | null;
+  /** Los que quedan; negativo si ya paso. */
+  dias: number | null;
+  kilometros: number | null;
+  estado: "VENCIDO" | "PROXIMO";
+}
+
+export type EstadoDePunto = "BUENO" | "MALO" | "NO_APLICA";
+export type ResultadoDePreoperacional = "APTO" | "APTO_CON_OBSERVACIONES" | "NO_APTO";
+export type NivelDeCombustible = "VACIO" | "CUARTO" | "MEDIO" | "TRES_CUARTOS" | "LLENO";
+
+/** Que se revisa en un preoperacional. Lo manda el backend: es el mismo en el panel y en el enlace. */
+export interface FormatoPreoperacional {
+  codigo: string;
+  partes: {
+    clave: string;
+    nombre: string;
+    /** `pideFecha`: para estar bueno hay que decir hasta cuando sirve (el extintor). */
+    puntos: { clave: string; nombre: string; pideFecha: boolean }[];
+  }[];
+}
+
+/** Uno en la lista, sin sus puntos. */
+export interface ResumenDePreoperacional {
+  id: string;
+  vehiculoId: string;
+  /** null si lo hizo un tercero con un enlace. */
+  conductorId: string | null;
+  fecha: string;
+  kilometraje: number | null;
+  resultado: ResultadoDePreoperacional;
+  malos: number;
+  inspector: string;
+  porEnlace: boolean;
+  creado: string;
+}
+
+export interface Preoperacional extends Omit<ResumenDePreoperacional, "malos"> {
+  combustible: NivelDeCombustible;
+  observaciones: string | null;
+  inspectorDocumento: string;
+  /** Las direcciones de la firma y las fotos sirven unos minutos. */
+  firma: string;
+  respuestas: {
+    clave: string;
+    parte: string;
+    punto: string;
+    estado: EstadoDePunto;
+    nota: string | null;
+    vence: string | null;
+    foto: string | null;
+  }[];
+}
+
+export interface EnlaceDePreoperacionalInput {
+  vehiculoId: string;
+  horas: number;
+  destinatario: string | null;
+  contacto: string | null;
+  notas: string | null;
+}
+
+export interface EnlaceDePreoperacional extends Omit<EnlaceDePreoperacionalInput, "horas"> {
+  id: string;
+  vence: string;
+  creado: string;
+  /** El que se hizo con el; null mientras no se use. */
+  preoperacionalId: string | null;
+  /** Solo al crearlo: despues no hay como volver a verlo. */
+  token: string | null;
+}
+
+/** Lo que ve quien abre el enlace, sin cuenta. */
+export interface PaginaDePreoperacional {
+  negocio: string;
+  placa: string;
+  vehiculo: string;
+  destinatario: string | null;
+  vence: string;
+  formato: FormatoPreoperacional;
 }

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 
-/** Lo comun de las tres pantallas: el titulo, las pestanas y el error si no cargo. */
+/** Lo comun de sus pantallas: el titulo, las pestanas y el error si no cargo. */
 export function MarcoDeFlota({
   vehiculos,
   conductores,

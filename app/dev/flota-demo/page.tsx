@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 
 import { FlotaManager } from "@/components/flota/flota-manager";
+import { MantenimientosDeFlota } from "@/components/flota/mantenimientos";
+import { ListasDeFlota } from "@/components/flota/listas";
 import { MarcoDeFlota } from "@/components/flota/marco";
 import { Vencimientos } from "@/components/flota/vencimientos";
 import { PerfilDeFlota } from "@/components/flota/perfil";
 import { conductorAsignable, vehiculoAsignable } from "@/lib/flota";
-import type { AsignacionDeFlota, AvisoDeFlota, Conductor, DocumentoDeFlota, Vehiculo } from "@/types";
+import type { AsignacionDeFlota, AvisoDeFlota, AvisoDeMantenimiento, Conductor, DocumentoDeFlota, ElementoDeCatalogo, EquipoDeFlota, Mantenimiento, Vehiculo } from "@/types";
 
 export const metadata = { title: "Flota (demo)" };
 
@@ -51,6 +53,39 @@ const ASIGNACIONES: AsignacionDeFlota[] = [
   { id: "a2", vehiculoId: "1", conductorId: "12", desde: "2026-06-01", hasta: "2026-10-31", notas: null },
 ];
 
+const mantenimiento = (id: string, vehiculoId: string, tipo: Mantenimiento["tipo"], fecha: string, extra: Partial<Mantenimiento> = {}): Mantenimiento => ({
+  id, vehiculoId, tipo, fecha, kilometraje: null, costo: null, taller: null, observaciones: null, proximaFecha: null, proximoKilometraje: null, ...extra,
+});
+const MANTENIMIENTOS = [
+  mantenimiento("m1", "1", "REVISION_PREVENTIVA", "2026-11-10", { proximaFecha: "2027-01-10", taller: "Taller de ejemplo", costo: 120_000 }),
+  mantenimiento("m2", "1", "CAMBIO_ACEITE", "2026-07-02", { kilometraje: 43_000, proximoKilometraje: 48_000, costo: 350_000, observaciones: "Aceite sintético y filtro" }),
+  mantenimiento("m3", "2", "FRENOS", "2026-10-15", { kilometraje: 47_000, costo: 480_000, taller: "Taller de ejemplo" }),
+];
+const elemento = (id: string, clase: ElementoDeCatalogo["clase"], nombre: string, orden: number, meses: number | null = null): ElementoDeCatalogo => ({
+  id, clase, nombre, orden, meses, codigo: null, descripcion: null, conCarne: false, activo: true,
+});
+const CATALOGO = [
+  elemento("c1", "CURSO", "Curso básico", 1),
+  elemento("c2", "CURSO", "Manejo defensivo", 2, 12),
+  elemento("c3", "CURSO", "Sustancias peligrosas", 3, 24),
+  elemento("c4", "GPS", "GPS fijo instalado", 1),
+  elemento("c5", "COMBUSTIBLE", "Chip RFID", 1),
+];
+const EQUIPOS: EquipoDeFlota[] = [
+  {
+    vehiculoId: "1", clase: "GPS", tiene: "SI", tipoId: "c4", estado: "ACTIVO", numero: "350000000000001", desde: "2026-02-01", observaciones: null,
+    proveedor: "Rastreo de ejemplo", plataforma: "rastreo.example", placaAsociada: null, cuenta: null, centroCosto: null, combustible: null, limiteMensual: null, limiteTanqueo: null,
+  },
+  {
+    vehiculoId: "1", clase: "COMBUSTIBLE", tiene: "SI", tipoId: "c5", estado: "EN_TRAMITE", numero: "TAG-001", desde: null, observaciones: null,
+    proveedor: null, plataforma: null, placaAsociada: "ABC123", cuenta: "Cuenta de ejemplo", centroCosto: null, combustible: "DIESEL", limiteMensual: 2_000_000, limiteTanqueo: 300_000,
+  },
+];
+const AVISOS_DE_MANTENIMIENTO: AvisoDeMantenimiento[] = [
+  { vehiculoId: "1", placa: "ABC123", mantenimientoId: "m2", tipo: "CAMBIO_ACEITE", mantenimiento: "Cambio de aceite", proximaFecha: null, proximoKilometraje: 48_000, dias: null, kilometros: -200, estado: "VENCIDO" },
+  { vehiculoId: "1", placa: "ABC123", mantenimientoId: "m1", tipo: "REVISION_PREVENTIVA", mantenimiento: "Revisión preventiva", proximaFecha: "2027-01-10", proximoKilometraje: null, dias: 17, kilometros: null, estado: "PROXIMO" },
+];
+
 /**
  * La flota con datos inventados y sin backend. En produccion no existe.
  *
@@ -59,6 +94,8 @@ const ASIGNACIONES: AsignacionDeFlota[] = [
  *   /dev/flota-demo?vista=conductores    la de conductores
  *   /dev/flota-demo?vista=vehiculo       la ficha de un vehiculo
  *   /dev/flota-demo?vista=conductor      la de un conductor
+ *   /dev/flota-demo?vista=listas         los cursos, tipos de GPS y medios de combustible
+ *   /dev/flota-demo?vista=mantenimiento  el mantenimiento de toda la flota
  */
 export default async function FlotaDemoPage({ searchParams }: { searchParams: Promise<{ vista?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
@@ -75,16 +112,35 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
         ) : vista === "vehiculo" ? (
           <PerfilDeFlota
             {...perfil}
-            ficha={{ dueno: "VEHICULO", datos: VEHICULOS[0] }}
+            catalogo={CATALOGO}
+            ficha={{
+              dueno: "VEHICULO",
+              datos: VEHICULOS[0],
+              mantenimientos: MANTENIMIENTOS.filter((m) => m.vehiculoId === "1"),
+              avisosDeMantenimiento: AVISOS_DE_MANTENIMIENTO,
+              equipos: EQUIPOS,
+            }}
             documentos={DOCUMENTOS.filter((d) => d.duenoId === "1")}
             asignables={CONDUCTORES.map(conductorAsignable)}
           />
         ) : vista === "conductor" ? (
           <PerfilDeFlota
             {...perfil}
+            catalogo={CATALOGO}
             ficha={{ dueno: "CONDUCTOR", datos: CONDUCTORES[0] }}
             documentos={DOCUMENTOS.filter((d) => d.duenoId === "11")}
             asignables={VEHICULOS.map(vehiculoAsignable)}
+          />
+        ) : vista === "listas" ? (
+          <ListasDeFlota businessId="demo" catalogo={CATALOGO} puede={{ vehiculos: true, conductores: true }} />
+        ) : vista === "mantenimiento" ? (
+          <MantenimientosDeFlota
+            businessId="demo"
+            vehiculos={VEHICULOS}
+            mantenimientos={MANTENIMIENTOS}
+            avisos={AVISOS_DE_MANTENIMIENTO}
+            hoy={HOY}
+            puedeEditar
           />
         ) : (
           <Vencimientos avisos={AVISOS} />
