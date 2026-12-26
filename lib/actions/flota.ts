@@ -6,9 +6,13 @@ import {
   addDocumentoDeFlota,
   asignarConductor,
   BackendError,
+  cambiarVehiculoDeContrato,
   deleteDocumentoDeFlota,
   deleteMantenimiento,
+  deleteRequisitoDeServicio,
   getArchivoDeFlota,
+  getFaltasDeContrato,
+  saveComercialDeFlota,
   saveElementoDeFlota,
   saveEquipo,
   saveFichaDeFlota,
@@ -18,13 +22,17 @@ import {
 } from "@/lib/api";
 import type {
   ClaseDeEquipo,
+  ClienteDeTransporteInput,
   ConductorInput,
+  ContratoInput,
   DocumentoDeFlota,
   DocumentoDeFlotaInput,
   DuenoDeDocumento,
   ElementoDeCatalogo,
   EquipoInput,
+  FaltaDeContrato,
   MantenimientoInput,
+  RequisitoInput,
   VehiculoInput,
 } from "@/types";
 
@@ -159,6 +167,54 @@ export async function saveElementoAction(
   const r = await intentar("No se pudo guardar.", async () => {
     await saveElementoDeFlota(businessId, id, datos);
   });
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+async function guardarComercial(
+  businessId: string,
+  que: "clientes" | "contratos" | "requisitos",
+  id: string | null,
+  datos: ClienteDeTransporteInput | ContratoInput | RequisitoInput,
+): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo guardar.", async () => {
+    await saveComercialDeFlota(businessId, que, id, datos);
+  });
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function saveClienteDeTransporteAction(businessId: string, id: string | null, datos: ClienteDeTransporteInput) {
+  return guardarComercial(businessId, "clientes", id, datos);
+}
+
+export async function saveContratoAction(businessId: string, id: string | null, datos: ContratoInput) {
+  return guardarComercial(businessId, "contratos", id, datos);
+}
+
+export async function saveRequisitoAction(businessId: string, id: string | null, datos: RequisitoInput) {
+  return guardarComercial(businessId, "requisitos", id, datos);
+}
+
+export async function deleteRequisitoAction(businessId: string, id: string): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar("No se pudo quitar el requisito.", () => deleteRequisitoDeServicio(businessId, id));
+  if (r.ok) revalidatePath("/flota", "layout");
+  return r;
+}
+
+export async function getFaltasAction(businessId: string, contratoId: string): Promise<ResultadoDeFlota<FaltaDeContrato[]>> {
+  return intentar("No se pudo revisar si cumplen.", () => getFaltasDeContrato(businessId, contratoId));
+}
+
+export async function cambiarVehiculoDeContratoAction(
+  businessId: string,
+  contratoId: string,
+  vehiculoId: string,
+  poner: boolean,
+): Promise<ResultadoDeFlota<void>> {
+  const r = await intentar(poner ? "No se pudo agregar el vehículo." : "No se pudo quitar el vehículo.", () =>
+    cambiarVehiculoDeContrato(businessId, contratoId, vehiculoId, poner),
+  );
   if (r.ok) revalidatePath("/flota", "layout");
   return r;
 }

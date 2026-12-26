@@ -797,6 +797,38 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "Lista de flota cambiada",
     frase: (r) => `cambio en las listas de flota${sobre(r, " un elemento")}`,
   },
+  FLEET_CUSTOMER_CREATED: {
+    etiqueta: "Cliente de transporte creado",
+    frase: (r) => `creo el cliente de transporte${r.prefijo ? ` ${r.prefijo}` : ""}`,
+  },
+  FLEET_CUSTOMER_UPDATED: {
+    etiqueta: "Cliente de transporte cambiado",
+    frase: (r) => `cambio el cliente de transporte${r.prefijo ? ` ${r.prefijo}` : ""}`,
+  },
+  FLEET_CONTRACT_CREATED: {
+    etiqueta: "Contrato de transporte creado",
+    frase: (r) => `creo el ${r.prefijo ?? "contrato de transporte"}`,
+  },
+  FLEET_CONTRACT_UPDATED: {
+    etiqueta: "Contrato de transporte cambiado",
+    frase: (r) => `cambio el ${r.prefijo ?? "contrato de transporte"}`,
+  },
+  FLEET_CONTRACT_VEHICLE_ADDED: {
+    etiqueta: "Vehiculo puesto en un contrato",
+    frase: (r) => `puso ${r.prefijo ?? "un vehiculo en un contrato"}`,
+  },
+  FLEET_CONTRACT_VEHICLE_REMOVED: {
+    etiqueta: "Vehiculo quitado de un contrato",
+    frase: (r) => `quito ${r.prefijo ?? "un vehiculo de un contrato"}`,
+  },
+  FLEET_REQUIREMENT_CHANGED: {
+    etiqueta: "Requisito de servicio guardado",
+    frase: (r) => `guardo un requisito de servicio${r.prefijo ? ` de ${r.prefijo}` : ""}`,
+  },
+  FLEET_REQUIREMENT_REMOVED: {
+    etiqueta: "Requisito de servicio quitado",
+    frase: (r) => `quito un requisito de servicio${r.prefijo ? ` de ${r.prefijo}` : ""}`,
+  },
   FLEET_MAINTENANCE_REMOVED: {
     etiqueta: "Mantenimiento quitado",
     frase: (r) => `quito el mantenimiento${sobre(r, " de un vehiculo")}`,
@@ -1280,6 +1312,9 @@ const ENTIDAD_LABEL: Record<string, string> = {
   AGENT_TOOL: "Herramienta de agentes",
   FLEET_VEHICLE: "Vehiculo",
   FLEET_DRIVER: "Conductor",
+  FLEET_CUSTOMER: "Cliente de transporte",
+  FLEET_CONTRACT: "Contrato de transporte",
+  FLEET_REQUIREMENT: "Requisito de servicio",
 };
 
 export function etiquetaDeEntidad(tipo: string): string {

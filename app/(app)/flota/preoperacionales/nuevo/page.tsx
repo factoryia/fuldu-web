@@ -1,3 +1,4 @@
+import { verFlota } from "@/lib/pantallas";
 import {
   BackendError,
   getAsignacionesDeFlota,
@@ -19,7 +20,7 @@ export default async function NuevoPreoperacionalPage({ searchParams }: { search
   const businessId = (await getUser())?.businessId;
   if (!businessId || !(await businessHasModule(businessId, "FLEET"))) return <FlotaApagada />;
   await requirePage("PUT_VEHICULOS");
-  await requirePage("GET_CONDUCTORES");
+  const acceso = await requirePage("GET_CONDUCTORES");
   const { vehiculo } = await searchParams;
 
   let form: Parameters<typeof NuevoPreoperacional>[0] | null = null;
@@ -56,7 +57,7 @@ export default async function NuevoPreoperacionalPage({ searchParams }: { search
   }
 
   return (
-    <MarcoDeFlota vehiculos conductores error={error}>
+    <MarcoDeFlota {...verFlota(acceso)} error={error}>
       {form && <NuevoPreoperacional {...form} />}
     </MarcoDeFlota>
   );

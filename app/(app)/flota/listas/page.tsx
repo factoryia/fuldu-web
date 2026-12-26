@@ -1,6 +1,6 @@
 import { BackendError, getCatalogoDeFlota } from "@/lib/api";
 import { getAccess, requirePage } from "@/lib/access";
-import { FLOTA_GET } from "@/lib/pantallas";
+import { FICHAS_DE_FLOTA_GET, verFlota } from "@/lib/pantallas";
 import { can } from "@/lib/permissions";
 import { businessHasModule } from "@/lib/require-module";
 import { getUser } from "@/lib/session";
@@ -14,7 +14,7 @@ export const metadata = { title: "Listas de flota" };
 export default async function ListasPage() {
   const businessId = (await getUser())?.businessId;
   if (!businessId || !(await businessHasModule(businessId, "FLEET"))) return <FlotaApagada />;
-  await requirePage(...FLOTA_GET);
+  await requirePage(...FICHAS_DE_FLOTA_GET);
   const acceso = await getAccess();
 
   let catalogo: ElementoDeCatalogo[] = [];
@@ -26,7 +26,7 @@ export default async function ListasPage() {
   }
 
   return (
-    <MarcoDeFlota vehiculos={can(acceso, "GET_VEHICULOS")} conductores={can(acceso, "GET_CONDUCTORES")} error={error}>
+    <MarcoDeFlota {...verFlota(acceso)} error={error}>
       <ListasDeFlota
         businessId={businessId}
         catalogo={catalogo}

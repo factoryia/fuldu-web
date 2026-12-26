@@ -1,12 +1,13 @@
+import { redirect } from "next/navigation";
+
 import { BackendError, getVencimientosDeFlota } from "@/lib/api";
 import { getAccess, requirePage } from "@/lib/access";
-import { can } from "@/lib/permissions";
 import { businessHasModule } from "@/lib/require-module";
 import { getUser } from "@/lib/session";
 import { withValidSession } from "@/lib/session-guard";
 import { FlotaApagada, MarcoDeFlota } from "@/components/flota/marco";
 import { Vencimientos } from "@/components/flota/vencimientos";
-import { FLOTA_GET } from "@/lib/pantallas";
+import { FLOTA_GET, verFlota } from "@/lib/pantallas";
 import type { AvisoDeFlota } from "@/types";
 
 export const metadata = { title: "Flota" };
@@ -16,7 +17,9 @@ export default async function FlotaPage() {
   const businessId = (await getUser())?.businessId;
   if (!businessId || !(await businessHasModule(businessId, "FLEET"))) return <FlotaApagada />;
   await requirePage(...FLOTA_GET);
-  const acceso = await getAccess();
+  const ve = verFlota(await getAccess());
+  // El menu trae aqui a todos: quien solo ve lo comercial no tiene vencimientos que mirar.
+  if (!ve.vehiculos && !ve.conductores) redirect("/flota/contratos");
 
   let avisos: AvisoDeFlota[] = [];
   let error: string | null = null;
@@ -27,7 +30,7 @@ export default async function FlotaPage() {
   }
 
   return (
-    <MarcoDeFlota vehiculos={can(acceso, "GET_VEHICULOS")} conductores={can(acceso, "GET_CONDUCTORES")} error={error}>
+    <MarcoDeFlota {...ve} error={error}>
       <Vencimientos avisos={avisos} />
     </MarcoDeFlota>
   );

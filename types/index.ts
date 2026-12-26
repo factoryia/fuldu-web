@@ -7469,6 +7469,75 @@ export interface AvisoDeMantenimiento {
   estado: "VENCIDO" | "PROXIMO";
 }
 
+/** Quien contrata el transporte. No es el cliente de la tienda. */
+export interface ClienteDeTransporteInput {
+  tipoDocumento: "NIT" | "CEDULA" | "PASAPORTE";
+  documento: string;
+  nombre: string;
+  persona: "JURIDICA" | "NATURAL";
+  ciudad: string | null;
+  direccion: string | null;
+  telefono: string | null;
+  correo: string | null;
+  /** Con quien se coordina la operacion. */
+  contacto: string | null;
+  contactoTelefono: string | null;
+  notas: string | null;
+  activo: boolean;
+}
+export interface ClienteDeTransporte extends ClienteDeTransporteInput {
+  id: string;
+}
+
+export type TipoDeContrato = "EMPRESARIAL" | "ESCOLAR" | "GRUPO_ESPECIFICO" | "TURISMO" | "OCASIONAL";
+
+export interface ContratoInput {
+  clienteId: string;
+  numero: string;
+  tipo: TipoDeContrato;
+  origen: string;
+  destino: string;
+  ruta: string | null;
+  desde: string;
+  /** null si no tiene fin. */
+  hasta: string | null;
+  horario: string | null;
+  descripcion: string | null;
+  observaciones: string | null;
+  /** VENCIDO lo calcula el backend: es uno activo que ya paso su fecha. */
+  estado: "ACTIVO" | "INACTIVO" | "COMPLETADO" | "VENCIDO";
+}
+export interface Contrato extends ContratoInput {
+  id: string;
+  /** Los ids de sus vehiculos. */
+  vehiculos: string[];
+}
+
+export type ExigenciaDeServicio = "GPS" | "GPS_ESPECIFICO" | "COMBUSTIBLE" | "CURSO" | "CURSO_ESPECIFICO";
+
+/** Lo que se exige para un servicio. Es de un cliente, de un contrato o de un tipo de servicio: solo uno viene. */
+export interface RequisitoInput {
+  clienteId: string | null;
+  contratoId: string | null;
+  tipoServicio: TipoDeContrato | null;
+  exige: ExigenciaDeServicio;
+  /** El curso o el tipo de GPS, si pide uno en particular. */
+  elementoId: string | null;
+  /** Si no, solo advierte. */
+  bloquea: boolean;
+  mensaje: string | null;
+  activo: boolean;
+}
+export interface RequisitoDeServicio extends RequisitoInput {
+  id: string;
+}
+
+/** Un vehiculo de un contrato al que le falta algo de lo que se exige. */
+export interface FaltaDeContrato {
+  vehiculoId: string;
+  requisito: RequisitoDeServicio;
+}
+
 export type EstadoDePunto = "BUENO" | "MALO" | "NO_APLICA";
 export type ResultadoDePreoperacional = "APTO" | "APTO_CON_OBSERVACIONES" | "NO_APTO";
 export type NivelDeCombustible = "VACIO" | "CUARTO" | "MEDIO" | "TRES_CUARTOS" | "LLENO";

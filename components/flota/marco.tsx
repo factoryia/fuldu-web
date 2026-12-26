@@ -10,18 +10,20 @@ import { EmptyState } from "@/components/ui/empty-state";
 export function MarcoDeFlota({
   vehiculos,
   conductores,
+  contratos,
   error,
   children,
 }: {
   vehiculos: boolean;
   conductores: boolean;
+  contratos: boolean;
   error: string | null;
   children: React.ReactNode;
 }) {
   return (
     <PageContainer>
-      <PageHeader title="Flota" description="Vehículos, conductores y sus documentos al día." />
-      <PestanasDeFlota vehiculos={vehiculos} conductores={conductores} />
+      <PageHeader title="Flota" description="Vehículos, conductores y contratos al día." />
+      <PestanasDeFlota vehiculos={vehiculos} conductores={conductores} contratos={contratos} />
       {error ? <Alert variant="error">{error}</Alert> : children}
     </PageContainer>
   );
