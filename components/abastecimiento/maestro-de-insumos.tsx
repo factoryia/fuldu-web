@@ -7,7 +7,9 @@ import {
   guardarInsumoDelMaestroAction,
 } from "@/lib/actions/abastecimiento";
 import { CalendarioDeFrecuencia } from "@/components/abastecimiento/calendario-de-frecuencia";
+import { ConversionesPendientes } from "@/components/abastecimiento/conversiones-pendientes";
 import { SeccionesConPestanas } from "@/components/abastecimiento/secciones-con-pestanas";
+import { conversionDeRecepcion, llegaDelProveedor } from "@/lib/conversion-de-recepcion";
 import { soloCantidad, soloEntero } from "@/lib/pedido-de-abastecimiento";
 import { cn } from "@/lib/utils";
 import { Alert } from "@/components/ui/alert";
@@ -80,6 +82,7 @@ export function MaestroDeInsumos({
   sedesDelPos,
   puedeEditar,
   pestana,
+  faltaConversion = false,
 }: {
   businessId: string;
   insumos: InsumoDelMaestroConEntrega[];
@@ -88,6 +91,8 @@ export function MaestroDeInsumos({
   puedeEditar: boolean;
   /** La pestana con la que abre: insumos, sedes o calendario. */
   pestana?: string;
+  /** Abre con los de proveedor directo que no tienen conversion (la guia de «Recibir proveedor»). */
+  faltaConversion?: boolean;
 }) {
   const [categorias, setCategorias] = useState(categoriasIniciales);
   const [insumos, setInsumos] = useState(iniciales);
@@ -95,6 +100,7 @@ export function MaestroDeInsumos({
   const [modalidad, setModalidad] = useState<ModalidadDelInsumo | "">("");
   const [origen, setOrigen] = useState<"" | "PLANTA" | "PROVEEDOR">("");
   const [soloConNota, setSoloConNota] = useState(false);
+  const [sinConversion, setSinConversion] = useState(faltaConversion);
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
 
@@ -105,18 +111,24 @@ export function MaestroDeInsumos({
         (!modalidad || i.modalidad === modalidad) &&
         (!origen || i.origen === origen) &&
         (!soloConNota || !!i.nota) &&
+        (!sinConversion || (llegaDelProveedor(i) && conversionDeRecepcion(i) === null)) &&
         (!q || q.split(" ").every((w) => normalizar(`${i.nombre} ${i.seccion ?? ""}`).includes(w))),
     );
-  }, [insumos, busqueda, modalidad, origen, soloConNota]);
+  }, [insumos, busqueda, modalidad, origen, soloConNota, sinConversion]);
 
   const cuantos = useMemo(() => {
-    const c = { KARDEX: 0, MANUAL: 0, FRECUENCIA: 0, nota: 0 };
+    const c = { KARDEX: 0, MANUAL: 0, FRECUENCIA: 0, nota: 0, sinConversion: 0 };
     for (const { insumo: i } of insumos) {
       c[i.modalidad]++;
       if (i.nota) c.nota++;
+      if (llegaDelProveedor(i) && conversionDeRecepcion(i) === null) c.sinConversion++;
     }
     return c;
   }, [insumos]);
+
+  function reemplazar(i: InsumoDelMaestro) {
+    setInsumos((todos) => todos.map((x) => (x.insumo.id === i.id ? { ...x, insumo: i } : x)));
+  }
 
   function guardarCategoria(nombre: string, categoria: string) {
     setError(null);
@@ -195,49 +207,62 @@ export function MaestroDeInsumos({
                     <input type="checkbox" checked={soloConNota} onChange={(e) => setSoloConNota(e.target.checked)} />
                     Solo los que hay que confirmar ({cuantos.nota})
                   </label>
+                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={sinConversion}
+                      onChange={(e) => setSinConversion(e.target.checked)}
+                    />
+                    De proveedor, sin decir cuánto trae ({cuantos.sinConversion})
+                  </label>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-border bg-card">
-                  <table className="w-full min-w-[1100px] text-sm">
-                    <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-                      <tr>
-                        <th className="px-3 py-2 font-medium">Insumo</th>
-                        <th className="px-2 py-2 font-medium">Forma</th>
-                        <th className="px-2 py-2 font-medium">Origen</th>
-                        <th className="px-2 py-2 text-center font-medium" colSpan={2}>
-                          AAA máx / mín
-                        </th>
-                        <th className="px-2 py-2 text-center font-medium" colSpan={2}>
-                          AA máx / mín
-                        </th>
-                        <th className="px-2 py-2 text-center font-medium" colSpan={2}>
-                          A máx / mín
-                        </th>
-                        <th className="px-2 py-2 font-medium">Frecuencia</th>
-                        <th className="px-2 py-2 font-medium">Bodega</th>
-                        <th className="px-2 py-2" />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filas.map((f) => (
-                        <FilaDelMaestro
-                          key={f.insumo.id}
-                          businessId={businessId}
-                          fila={f}
-                          puedeEditar={puedeEditar}
-                          alGuardar={(i) =>
-                            setInsumos((todos) =>
-                              todos.map((x) => (x.insumo.id === i.id ? { ...x, insumo: i } : x)),
-                            )
-                          }
-                        />
-                      ))}
-                    </tbody>
-                  </table>
-                  {filas.length === 0 && (
-                    <p className="px-4 py-8 text-center text-sm text-muted-foreground">Ningún insumo con ese filtro.</p>
-                  )}
-                </div>
+                {sinConversion ? (
+                  <ConversionesPendientes
+                    businessId={businessId}
+                    insumos={filas.map((f) => f.insumo)}
+                    puedeEditar={puedeEditar}
+                    alGuardar={reemplazar}
+                  />
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-border bg-card">
+                    <table className="w-full min-w-[1100px] text-sm">
+                      <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                        <tr>
+                          <th className="px-3 py-2 font-medium">Insumo</th>
+                          <th className="px-2 py-2 font-medium">Forma</th>
+                          <th className="px-2 py-2 font-medium">Origen</th>
+                          <th className="px-2 py-2 text-center font-medium" colSpan={2}>
+                            AAA máx / mín
+                          </th>
+                          <th className="px-2 py-2 text-center font-medium" colSpan={2}>
+                            AA máx / mín
+                          </th>
+                          <th className="px-2 py-2 text-center font-medium" colSpan={2}>
+                            A máx / mín
+                          </th>
+                          <th className="px-2 py-2 font-medium">Frecuencia</th>
+                          <th className="px-2 py-2 font-medium">Bodega</th>
+                          <th className="px-2 py-2" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filas.map((f) => (
+                          <FilaDelMaestro
+                            key={f.insumo.id}
+                            businessId={businessId}
+                            fila={f}
+                            puedeEditar={puedeEditar}
+                            alGuardar={reemplazar}
+                          />
+                        ))}
+                      </tbody>
+                    </table>
+                    {filas.length === 0 && (
+                      <p className="px-4 py-8 text-center text-sm text-muted-foreground">Ningún insumo con ese filtro.</p>
+                    )}
+                  </div>
+                )}
               </section>
             ),
           },
