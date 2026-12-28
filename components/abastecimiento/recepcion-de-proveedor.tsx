@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowLeft, Camera, Download, FileText, Trash2, Upload } from "lucide-react";
 
 import {
@@ -12,6 +13,11 @@ import { hojaDeLaCompra, nombreDeLaHoja } from "@/lib/compra-para-digitar";
 import { soloNumeros } from "@/lib/pedido-de-abastecimiento";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import {
+  GuiaDeRecepcion,
+  listoParaRecibir,
+  type PreparacionDeRecepcion,
+} from "@/components/abastecimiento/guia-de-recepcion";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -1195,35 +1201,93 @@ function AgregarLinea({
 }
 
 /**
- * La pantalla de Abastecimiento con «Recibir proveedor» al lado del pedido:
- * solo para quien puede recibir en alguna sede (REC-03). Sin sedes, el pedido
- * queda solo y sin pestanas.
+ * La pantalla de Abastecimiento con «Recibir proveedor» al lado del pedido: para
+ * quien puede recibir en alguna sede (REC-03) y para quien lo configura, que ve
+ * lo que falta. A los demas, sin sedes, el pedido les queda solo y sin pestanas.
  */
 export function ConRecibirProveedor({
   businessId,
   sedes,
+  preparacion = null,
+  inicial,
   children,
 }: {
   businessId: string;
   sedes: SedeDeRecepcion[];
+  /** Solo para quien edita Abastecimiento; null si no lo es o no se pudo leer. */
+  preparacion?: PreparacionDeRecepcion | null;
+  /** El `ver` de la direccion: «recibir» abre en esa pestana. */
+  inicial?: string;
   /** Lo de siempre: el pedido de la sede. */
   children: React.ReactNode;
 }) {
-  const [pestana, setPestana] = useState<"pedido" | "recibir">("pedido");
-  if (sedes.length === 0) return <>{children}</>;
+  const [pestana, setPestana] = useState<"pedido" | "recibir">(
+    inicial === "recibir" ? "recibir" : "pedido",
+  );
+  if (sedes.length === 0 && !preparacion) return <>{children}</>;
+
+  function cambiar(id: string) {
+    setPestana(id as "pedido" | "recibir");
+    // En la direccion, para volver aqui con «atras» despues de resolver un paso.
+    const params = new URLSearchParams(window.location.search);
+    params.set("ver", id);
+    window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
+  }
+
   return (
     <div className="space-y-4">
       <Tabs
+        className="pt-4"
         tabs={[
           { id: "pedido", label: "Pedido de la sede" },
           { id: "recibir", label: "Recibir proveedor" },
         ]}
         active={pestana}
-        onChange={(id) => setPestana(id as "pedido" | "recibir")}
+        onChange={cambiar}
       />
       {/* El pedido no se desmonta: lo contado no se pierde al ir a recibir. */}
       <div hidden={pestana !== "pedido"}>{children}</div>
-      {pestana === "recibir" && <RecepcionDeProveedorDeSede businessId={businessId} sedes={sedes} />}
+      {pestana === "recibir" && (
+        <>
+          {preparacion && <LoQueFalta preparacion={preparacion} recibe={sedes.length > 0} />}
+          {sedes.length > 0 && <RecepcionDeProveedorDeSede businessId={businessId} sedes={sedes} />}
+        </>
+      )}
     </div>
+  );
+}
+
+function LoQueFalta({
+  preparacion,
+  recibe,
+}: {
+  preparacion: PreparacionDeRecepcion;
+  /** Si quien entra puede recibir en alguna sede. */
+  recibe: boolean;
+}) {
+  const sinConversion = preparacion.productos?.sinConversion ?? 0;
+  if (!listoParaRecibir(preparacion)) return <GuiaDeRecepcion preparacion={preparacion} />;
+  return (
+    <>
+      {!recibe && (
+        <Alert title="Todo está listo, pero tú no recibes en ninguna sede">
+          Recibe quien tiene asignada una sede activa. Asígnala en{" "}
+          <Link href="/stock?ver=pedidos" className="underline underline-offset-4">
+            Stock, en «Pedidos»
+          </Link>
+          .
+        </Alert>
+      )}
+      {sinConversion > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {sinConversion === 1
+            ? "A 1 producto le falta decir cuánto trae."
+            : `A ${sinConversion} productos les falta decir cuánto traen.`}{" "}
+          <Link href="/stock/maestro?conversion=falta" className="underline underline-offset-4">
+            Completar productos
+          </Link>
+        </p>
+      )}
+    </>
   );
 }

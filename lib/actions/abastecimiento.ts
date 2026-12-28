@@ -445,6 +445,7 @@ export async function guardarInsumoDelMaestroAction(
   try {
     const datos = await guardarInsumoDelMaestro(businessId, insumo);
     revalidatePath("/stock/maestro");
+    revalidatePath("/abastecimiento");
     return { ok: true, datos };
   } catch (e) {
     return { ok: false, message: motivo(e) };
@@ -655,6 +656,9 @@ export async function guardarProveedorDeRecepcionAction(
     () => guardarProveedorDeRecepcion(businessId, proveedor, id),
     "No se pudo guardar el proveedor.",
   );
-  if (r.ok) revalidatePath("/stock");
+  if (r.ok) {
+    revalidatePath("/stock");
+    revalidatePath("/abastecimiento");
+  }
   return r;
 }
