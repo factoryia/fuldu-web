@@ -182,7 +182,7 @@ export function ServicioDetalle({
         </Tarjeta>
       )}
 
-      {siguiente && <div className="sticky bottom-0 -mx-1 bg-background px-1 py-3">{siguiente}</div>}
+      {siguiente && <div className="sticky bottom-3 [&>*]:shadow-lg">{siguiente}</div>}
       {abierto === "iniciar" && <IniciarServicio businessId={businessId} servicio={s} onCerrar={() => setAbierto(null)} />}
       {abierto === "finalizar" && <FinalizarServicio businessId={businessId} servicio={s} onCerrar={() => setAbierto(null)} />}
     </article>
