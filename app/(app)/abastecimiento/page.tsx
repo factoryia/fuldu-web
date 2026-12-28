@@ -9,9 +9,13 @@ import {
   getMiSedeDeAbastecimiento,
   getMisSedesDeRecepcion,
   getPedidoSugerido,
+  getProveedoresDeRecepcion,
+  getSedesDeRecepcion,
 } from "@/lib/api";
 import { getUser } from "@/lib/session";
-import { requirePage } from "@/lib/access";
+import { getAccess, requirePage } from "@/lib/access";
+import { conversionDeRecepcion, llegaDelProveedor } from "@/lib/conversion-de-recepcion";
+import { can } from "@/lib/permissions";
 import { withValidSession } from "@/lib/session-guard";
 import { businessHasModule } from "@/lib/require-module";
 import { PageContainer } from "@/components/layout/page-container";
@@ -20,9 +24,11 @@ import { Alert } from "@/components/ui/alert";
 import { CaminoDePasos } from "@/components/abastecimiento/camino-de-pasos";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AbastecimientoDeSede } from "@/components/abastecimiento/abastecimiento-de-sede";
+import type { PreparacionDeRecepcion } from "@/components/abastecimiento/guia-de-recepcion";
 import { ConRecibirProveedor } from "@/components/abastecimiento/recepcion-de-proveedor";
 import type {
   InsumoDelMaestro,
+  InsumoDelMaestroConEntrega,
   PedidoSugerido,
   SedePos,
   SedeDeRecepcion,
@@ -41,7 +47,12 @@ function sedePorDefecto(sedes: SedePos[]): SedePos | undefined {
  * maximo se justifica y el pedido llega a Control. Solo lo activa la plataforma
  * (modulo SUPPLY).
  */
-export default async function AbastecimientoPage() {
+export default async function AbastecimientoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ver?: string }>;
+}) {
+  const { ver } = await searchParams;
   const user = await getUser();
   const businessId = user?.businessId;
 
@@ -72,6 +83,9 @@ export default async function AbastecimientoPage() {
   )
     .then((m) => m.sedes)
     .catch(() => []);
+  // Quien configura la recepcion ve la pestana siempre, con lo que falta.
+  const configuraRecepcion = can(await getAccess(), "PUT_ABASTECIMIENTO");
+  let preparacion: PreparacionDeRecepcion | null = null;
   try {
     const { configurado } = await withValidSession(() =>
       getAbastecimientoEstado(businessId),
@@ -93,9 +107,30 @@ export default async function AbastecimientoPage() {
       sinSede = !mia.administra && sedes.length === 0;
       // El calendario de los de frecuencia y las secciones del conteo: si el
       // maestro no carga, el pedido igual sale.
-      const maestro = await withValidSession(() =>
-        getMaestroDeInsumos(businessId),
-      ).catch(() => []);
+      const [leido, quePreparo] = await Promise.all([
+        withValidSession(() => getMaestroDeInsumos(businessId)).catch(
+          (): InsumoDelMaestroConEntrega[] | null => null,
+        ),
+        // Si no se puede leer, no se dice que falta algo que quiza ya esta.
+        configuraRecepcion
+          ? Promise.all([
+              withValidSession(() => getSedesDeRecepcion(businessId)),
+              withValidSession(() => getProveedoresDeRecepcion(businessId)),
+            ]).catch(() => null)
+          : null,
+      ]);
+      const maestro = leido ?? [];
+      if (quePreparo) {
+        const directos = maestro.map((x) => x.insumo).filter(llegaDelProveedor);
+        preparacion = {
+          sedes: quePreparo[0].length,
+          proveedores: quePreparo[1].filter((p) => p.enabled).length,
+          productos: leido && {
+            total: directos.length,
+            sinConversion: directos.filter((i) => conversionDeRecepcion(i) === null).length,
+          },
+        };
+      }
       frecuencias = maestro
         .map((x) => x.insumo)
         .filter((i) => i.modalidad === "FRECUENCIA");
@@ -131,7 +166,12 @@ export default async function AbastecimientoPage() {
         }
       />
       <CaminoDePasos actual="abastecimiento" />
-      <ConRecibirProveedor businessId={businessId} sedes={sedesQueRecibe}>
+      <ConRecibirProveedor
+        businessId={businessId}
+        sedes={sedesQueRecibe}
+        preparacion={preparacion}
+        inicial={ver}
+      >
         {error ? (
           <Alert variant="error">{error}</Alert>
         ) : sinSede ? (

@@ -31,9 +31,9 @@ export const metadata = { title: "Maestro de insumos" };
 export default async function MaestroPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ver?: string }>;
+  searchParams: Promise<{ ver?: string; conversion?: string }>;
 }) {
-  const { ver } = await searchParams;
+  const { ver, conversion } = await searchParams;
   const user = await getUser();
   const businessId = user?.businessId;
   if (!businessId || !(await businessHasModule(businessId, "SUPPLY"))) {
@@ -81,6 +81,7 @@ export default async function MaestroPage({
           sedesDelPos={sedes.filter((s) => !/planta|bodega/i.test(s.sede)).map((s) => s.sede)}
           puedeEditar={can(acceso, "PUT_ABASTECIMIENTO")}
           pestana={ver}
+          faltaConversion={conversion === "falta"}
         />
       )}
     </PageContainer>
