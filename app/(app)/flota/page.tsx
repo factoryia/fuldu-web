@@ -18,8 +18,10 @@ export default async function FlotaPage() {
   if (!businessId || !(await businessHasModule(businessId, "FLEET"))) return <FlotaApagada />;
   await requirePage(...FLOTA_GET);
   const ve = verFlota(await getAccess());
-  // El menu trae aqui a todos: quien solo ve lo comercial no tiene vencimientos que mirar.
-  if (!ve.vehiculos && !ve.conductores) redirect("/flota/contratos");
+  // El menu trae aqui a todos: quien no ve las fichas no tiene vencimientos que mirar.
+  if (!ve.vehiculos && !ve.conductores) {
+    redirect(ve.programacion ? "/flota/programacion" : ve.contratos ? "/flota/contratos" : "/flota/mis-servicios");
+  }
 
   let avisos: AvisoDeFlota[] = [];
   let error: string | null = null;

@@ -59,8 +59,8 @@ describe("NavLinks", () => {
     expect(hrefs).not.toContain("/admin");
   });
 
-  it("Flota abre con cualquiera de sus tres permisos", () => {
-    for (const permiso of ["GET_VEHICULOS", "GET_CONDUCTORES", "GET_CONTRATOS"]) {
+  it("Flota abre con cualquiera de sus permisos", () => {
+    for (const permiso of ["GET_VEHICULOS", "GET_CONDUCTORES", "GET_CONTRATOS", "GET_PROGRAMACION", "GET_MIS_SERVICIOS"]) {
       render(<NavLinks role="AGENT" permissions={[permiso]} modules={["FLEET"]} />);
       expect(enlaces()).toContain("/flota");
       cleanup();

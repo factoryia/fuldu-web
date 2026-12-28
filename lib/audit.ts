@@ -829,6 +829,42 @@ const ACCION: Record<string, Accion> = {
     etiqueta: "Requisito de servicio quitado",
     frase: (r) => `quito un requisito de servicio${r.prefijo ? ` de ${r.prefijo}` : ""}`,
   },
+  FLEET_SERVICE_PLANNED: {
+    etiqueta: "Servicio programado",
+    frase: (r) => `programo el servicio${r.prefijo ? ` ${r.prefijo}` : ""}`,
+  },
+  FLEET_SERVICE_UPDATED: {
+    etiqueta: "Servicio cambiado",
+    frase: (r) => `cambio el servicio${r.prefijo ? ` ${r.prefijo}` : ""}`,
+  },
+  FLEET_SERVICE_CANCELLED: {
+    etiqueta: "Servicio cancelado",
+    frase: (r) => `cancelo el servicio${r.prefijo ? ` ${r.prefijo}` : ""}`,
+  },
+  FLEET_SERVICE_STARTED: {
+    etiqueta: "Servicio iniciado",
+    frase: (r) => `inicio el servicio${r.prefijo ? ` ${r.prefijo}` : ""}`,
+  },
+  FLEET_SERVICE_COMPLETED: {
+    etiqueta: "Servicio finalizado",
+    frase: (r) => `finalizo el servicio${r.prefijo ? ` ${r.prefijo}` : ""}`,
+  },
+  FLEET_SERVICE_OVERRIDDEN: {
+    etiqueta: "Asignado sin cumplir un requisito",
+    frase: (r) => `asigno un servicio sin cumplir todo${sobre(r, "")}`,
+  },
+  FLEET_MONTHLY_CREATED: {
+    etiqueta: "Asignacion mensual creada",
+    frase: (r) => `asigno por todo el mes ${r.prefijo ?? "un vehiculo"}`,
+  },
+  FLEET_MONTHLY_UPDATED: {
+    etiqueta: "Asignacion mensual cambiada",
+    frase: (r) => `cambio la asignacion mensual${r.prefijo ? ` de ${r.prefijo}` : ""}`,
+  },
+  FLEET_MONTHLY_REMOVED: {
+    etiqueta: "Asignacion mensual quitada",
+    frase: (r) => `quito la asignacion mensual${r.prefijo ? ` de ${r.prefijo}` : ""}`,
+  },
   FLEET_MAINTENANCE_REMOVED: {
     etiqueta: "Mantenimiento quitado",
     frase: (r) => `quito el mantenimiento${sobre(r, " de un vehiculo")}`,
@@ -1315,6 +1351,8 @@ const ENTIDAD_LABEL: Record<string, string> = {
   FLEET_CUSTOMER: "Cliente de transporte",
   FLEET_CONTRACT: "Contrato de transporte",
   FLEET_REQUIREMENT: "Requisito de servicio",
+  FLEET_SERVICE: "Servicio de transporte",
+  FLEET_MONTHLY: "Asignacion mensual",
 };
 
 export function etiquetaDeEntidad(tipo: string): string {
