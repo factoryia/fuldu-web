@@ -189,6 +189,8 @@ describe("Flota", () => {
     usuario = asesor();
     permitidos = new Set(["GET_MIS_SERVICIOS"]);
     await expect(abrir(() => import("./flota/page"))).rejects.toThrow("redirect /flota/mis-servicios");
+    // Al iniciar sesion todo asesor va a la bandeja.
+    await expect(abrir(() => import("./inbox/layout"))).rejects.toThrow("redirect /flota/mis-servicios");
     // Mirar no alcanza para hacer el preoperacional.
     await expect(abrir(() => import("./flota/servicios/[id]/preoperacional/page"))).rejects.toBeInstanceOf(SinAcceso);
     expect(pedidos).not.toHaveBeenCalled();
