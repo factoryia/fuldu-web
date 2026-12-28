@@ -192,7 +192,7 @@ export function RecepcionDeProveedorDeSede({
 
   if (abierta) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 max-sm:pb-[calc(6rem+env(safe-area-inset-bottom))]">
         <Button variant="ghost" size="sm" onClick={() => setAbierta(null)}>
           <ArrowLeft aria-hidden /> Volver a las recepciones
         </Button>
@@ -283,13 +283,19 @@ export function RecepcionDeProveedorDeSede({
                 if (elegido) void subir(elegido);
               }}
             />
-            <Button size="lg" className="flex-1" disabled={!sede} onClick={() => foto.current?.click()}>
+            {/* En celular, apilados y a todo el ancho; el de la foto, bien alto. */}
+            <Button
+              size="lg"
+              className="flex-1 max-sm:h-14 max-sm:w-full max-sm:flex-none max-sm:text-base max-sm:[&_svg]:size-5"
+              disabled={!sede}
+              onClick={() => foto.current?.click()}
+            >
               <Camera aria-hidden /> Tomar foto de la factura
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="flex-1"
+              className="flex-1 max-sm:h-12 max-sm:w-full max-sm:flex-none max-sm:text-base"
               disabled={!sede}
               onClick={() => archivo.current?.click()}
             >
@@ -958,13 +964,15 @@ function Encabezado({
           onChange={(e) => setNumero(e.target.value)}
         />
       </div>
-      <div className="space-y-1.5">
+      <div className="min-w-0 space-y-1.5">
         <label htmlFor="fecha-de-factura" className="text-sm font-medium">
           Fecha
         </label>
         <Input
           id="fecha-de-factura"
           type="date"
+          // En iOS la fecha se sale del recuadro si conserva su apariencia nativa.
+          className="max-sm:block max-sm:min-w-0 max-sm:max-w-full max-sm:appearance-none"
           value={fecha}
           onChange={(e) => setFecha(e.target.value)}
         />
@@ -1031,13 +1039,14 @@ function Linea({
 
       {edita ? (
         <form
-          className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_8rem_auto]"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_8rem_auto]"
           onSubmit={(e) => {
             e.preventDefault();
             guardar(l.itemId);
           }}
         >
           <SelectNative
+            className="max-sm:col-span-2"
             aria-label={`Insumo de la línea ${n}`}
             value={l.itemId ?? ""}
             disabled={bloqueado}
@@ -1051,23 +1060,29 @@ function Linea({
               </option>
             ))}
           </SelectNative>
-          <Input
-            aria-label={`Cantidad de la línea ${n}${l.invoiceUnit ? ` en ${l.invoiceUnit}` : ""}`}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder={l.invoiceUnit ?? "Cantidad"}
-            value={cantidad}
-            onChange={(e) => setCantidad(soloNumeros(e.target.value))}
-          />
-          <Input
-            aria-label={`Precio unitario de la línea ${n}`}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="Precio"
-            value={precio}
-            onChange={(e) => setPrecio(soloNumeros(e.target.value))}
-          />
-          <div className="flex gap-1">
+          <label className="min-w-0 max-sm:space-y-1 sm:contents">
+            <span className="block text-xs text-muted-foreground sm:hidden">Cantidad</span>
+            <Input
+              aria-label={`Cantidad de la línea ${n}${l.invoiceUnit ? ` en ${l.invoiceUnit}` : ""}`}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder={l.invoiceUnit ?? "Cantidad"}
+              value={cantidad}
+              onChange={(e) => setCantidad(soloNumeros(e.target.value))}
+            />
+          </label>
+          <label className="min-w-0 max-sm:space-y-1 sm:contents">
+            <span className="block text-xs text-muted-foreground sm:hidden">Precio</span>
+            <Input
+              aria-label={`Precio unitario de la línea ${n}`}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="Precio"
+              value={precio}
+              onChange={(e) => setPrecio(soloNumeros(e.target.value))}
+            />
+          </label>
+          <div className="flex gap-1 max-sm:col-span-2">
             {cambio && (
               <Button type="submit" variant="outline" loading={ocupado} disabled={bloqueado}>
                 Guardar
@@ -1157,8 +1172,9 @@ function AgregarLinea({
       }}
     >
       <p className="text-sm font-medium">Agregar una línea</p>
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_8rem_auto]">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_8rem_auto]">
         <SelectNative
+          className="max-sm:col-span-2"
           aria-label="Insumo de la línea nueva"
           value={insumo}
           onChange={(e) => setInsumo(e.target.value)}
@@ -1171,23 +1187,30 @@ function AgregarLinea({
             </option>
           ))}
         </SelectNative>
-        <Input
-          aria-label="Cantidad de la línea nueva"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder={unidad ?? "Cantidad"}
-          value={cantidad}
-          onChange={(e) => setCantidad(soloNumeros(e.target.value))}
-        />
-        <Input
-          aria-label="Precio unitario de la línea nueva"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="Precio"
-          value={precio}
-          onChange={(e) => setPrecio(soloNumeros(e.target.value))}
-        />
+        <label className="min-w-0 max-sm:space-y-1 sm:contents">
+          <span className="block text-xs text-muted-foreground sm:hidden">Cantidad</span>
+          <Input
+            aria-label="Cantidad de la línea nueva"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder={unidad ?? "Cantidad"}
+            value={cantidad}
+            onChange={(e) => setCantidad(soloNumeros(e.target.value))}
+          />
+        </label>
+        <label className="min-w-0 max-sm:space-y-1 sm:contents">
+          <span className="block text-xs text-muted-foreground sm:hidden">Precio</span>
+          <Input
+            aria-label="Precio unitario de la línea nueva"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="Precio"
+            value={precio}
+            onChange={(e) => setPrecio(soloNumeros(e.target.value))}
+          />
+        </label>
         <Button
+          className="max-sm:col-span-2"
           type="submit"
           variant="outline"
           loading={ocupado}
