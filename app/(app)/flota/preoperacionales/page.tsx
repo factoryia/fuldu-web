@@ -1,6 +1,7 @@
 import { BackendError, getEnlacesDePreoperacional, getPreoperacionales, getVehiculos } from "@/lib/api";
 import { getAccess, requirePage } from "@/lib/access";
 import { hoyEnColombia } from "@/lib/flota";
+import { verFlota } from "@/lib/pantallas";
 import { can } from "@/lib/permissions";
 import { businessHasModule } from "@/lib/require-module";
 import { getUser } from "@/lib/session";
@@ -50,7 +51,7 @@ export default async function PreoperacionalesPage({
   }
 
   return (
-    <MarcoDeFlota vehiculos conductores error={error}>
+    <MarcoDeFlota {...verFlota(acceso)} error={error}>
       <Preoperacionales
         businessId={businessId}
         vehiculos={vehiculos}

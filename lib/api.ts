@@ -7787,6 +7787,46 @@ export function deleteMantenimiento(businessId: string, id: string) {
   return request<void>(`${flota(businessId)}/mantenimientos/${id}`, { method: "DELETE" });
 }
 
+const contratos = (businessId: string) => `${flota(businessId)}/contratos`;
+
+export function getClientesDeTransporte(businessId: string) {
+  return request<import("@/types").ClienteDeTransporte[]>(`${flota(businessId)}/clientes`);
+}
+
+export function getContratos(businessId: string) {
+  return request<import("@/types").Contrato[]>(contratos(businessId));
+}
+
+export function getRequisitosDeServicio(businessId: string) {
+  return request<import("@/types").RequisitoDeServicio[]>(`${flota(businessId)}/requisitos`);
+}
+
+/** Que le falta a cada vehiculo del contrato para cumplir lo que se le exige. */
+export function getFaltasDeContrato(businessId: string, id: string) {
+  return request<import("@/types").FaltaDeContrato[]>(`${contratos(businessId)}/${id}/faltas`);
+}
+
+/** Crea (sin id) o cambia uno de los tres. */
+export function saveComercialDeFlota(
+  businessId: string,
+  que: "clientes" | "contratos" | "requisitos",
+  id: string | null,
+  datos: import("@/types").ClienteDeTransporteInput | import("@/types").ContratoInput | import("@/types").RequisitoInput,
+) {
+  return request<{ id: string }>(`${flota(businessId)}/${que}${id ? `/${id}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function cambiarVehiculoDeContrato(businessId: string, id: string, vehiculoId: string, poner: boolean) {
+  return request<void>(`${contratos(businessId)}/${id}/vehiculos/${vehiculoId}`, { method: poner ? "PUT" : "DELETE" });
+}
+
+export function deleteRequisitoDeServicio(businessId: string, id: string) {
+  return request<void>(`${flota(businessId)}/requisitos/${id}`, { method: "DELETE" });
+}
+
 /** Crea (sin id) o cambia la ficha. */
 export function saveFichaDeFlota(
   businessId: string,

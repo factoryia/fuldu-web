@@ -4,6 +4,7 @@ import { BackendError, getCatalogoDeFlota, getConductor, getVehiculos } from "@/
 import { getAccess, requirePage } from "@/lib/access";
 import { vehiculoAsignable, hoyEnColombia } from "@/lib/flota";
 import { delPerfil } from "@/lib/flota-perfil";
+import { verFlota } from "@/lib/pantallas";
 import { can } from "@/lib/permissions";
 import { businessHasModule } from "@/lib/require-module";
 import { getUser } from "@/lib/session";
@@ -40,7 +41,7 @@ export default async function ConductorPage({ params }: { params: Promise<{ id: 
   }
 
   return (
-    <MarcoDeFlota vehiculos={can(acceso, "GET_VEHICULOS")} conductores={can(acceso, "GET_CONDUCTORES")} error={error}>
+    <MarcoDeFlota {...verFlota(acceso)} error={error}>
       {perfil && (
         <PerfilDeFlota
           // Pasar a otra ficha empieza de cero: ni pestana ni formulario de la anterior.

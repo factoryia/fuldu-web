@@ -1,3 +1,4 @@
+import { verFlota } from "@/lib/pantallas";
 import { notFound } from "next/navigation";
 
 import { BackendError, getPreoperacional, getVehiculos } from "@/lib/api";
@@ -15,7 +16,7 @@ export default async function PreoperacionalPage({ params }: { params: Promise<{
   const businessId = (await getUser())?.businessId;
   if (!businessId || !(await businessHasModule(businessId, "FLEET"))) return <FlotaApagada />;
   await requirePage("GET_VEHICULOS");
-  await requirePage("GET_CONDUCTORES");
+  const acceso = await requirePage("GET_CONDUCTORES");
   const { id } = await params;
 
   let preoperacional: Preoperacional | null = null;
@@ -32,7 +33,7 @@ export default async function PreoperacionalPage({ params }: { params: Promise<{
   }
 
   return (
-    <MarcoDeFlota vehiculos conductores error={error}>
+    <MarcoDeFlota {...verFlota(acceso)} error={error}>
       {preoperacional && (
         <PreoperacionalDetalle
           preoperacional={preoperacional}

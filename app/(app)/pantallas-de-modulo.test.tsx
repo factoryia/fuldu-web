@@ -109,6 +109,9 @@ const PANTALLAS: ReadonlyArray<[string, string, () => Promise<{ default: (p: typ
   ["/flota/vehiculos", "GET_VEHICULOS", () => import("./flota/vehiculos/page")],
   ["/flota/mantenimiento", "GET_VEHICULOS", () => import("./flota/mantenimiento/page")],
   ["/flota/conductores", "GET_CONDUCTORES", () => import("./flota/conductores/page")],
+  ["/flota/clientes", "GET_CONTRATOS", () => import("./flota/clientes/page")],
+  ["/flota/contratos", "GET_CONTRATOS", () => import("./flota/contratos/page")],
+  ["/flota/requisitos", "GET_CONTRATOS", () => import("./flota/requisitos/page")],
   ["/publicaciones", "GET_PUBLICACIONES", () => import("./publicaciones/page")],
   ["/publicaciones/[postRef]", "GET_PUBLICACIONES", () => import("./publicaciones/[postRef]/page")],
 ];
@@ -164,6 +167,19 @@ describe("Flota", () => {
     await abrir(() => import("./flota/page"));
 
     expect(pedidos.mock.calls).toEqual([["getVencimientosDeFlota", "b1"]]);
+  });
+
+  it("con solo el de contratos, el menu lleva a los contratos y no se piden los vehiculos", async () => {
+    usuario = asesor();
+    permitidos = new Set(["GET_CONTRATOS"]);
+    await expect(abrir(() => import("./flota/page"))).rejects.toThrow("redirect /flota/contratos");
+    await expect(abrir(() => import("./flota/listas/page"))).rejects.toBeInstanceOf(SinAcceso);
+    expect(pedidos).not.toHaveBeenCalled();
+
+    respuestas.getClientesDeTransporte = [];
+    respuestas.getContratos = [];
+    await abrir(() => import("./flota/contratos/page"));
+    expect(pedidos.mock.calls.map(([que]) => que)).toEqual(["getClientesDeTransporte", "getContratos"]);
   });
 
   it("los preoperacionales piden los dos permisos: dicen quien reviso que vehiculo", async () => {

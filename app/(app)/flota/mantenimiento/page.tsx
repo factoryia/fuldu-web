@@ -1,6 +1,7 @@
 import { BackendError, getAvisosDeMantenimiento, getMantenimientos, getVehiculos } from "@/lib/api";
 import { getAccess, requirePage } from "@/lib/access";
 import { hoyEnColombia } from "@/lib/flota";
+import { verFlota } from "@/lib/pantallas";
 import { can } from "@/lib/permissions";
 import { businessHasModule } from "@/lib/require-module";
 import { getUser } from "@/lib/session";
@@ -30,7 +31,7 @@ export default async function MantenimientoPage() {
   }
 
   return (
-    <MarcoDeFlota vehiculos={can(acceso, "GET_VEHICULOS")} conductores={can(acceso, "GET_CONDUCTORES")} error={error}>
+    <MarcoDeFlota {...verFlota(acceso)} error={error}>
       <MantenimientosDeFlota
         businessId={businessId}
         vehiculos={vehiculos}

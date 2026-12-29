@@ -3,15 +3,19 @@ import type {
   AvisoDeMantenimiento,
   CategoriaDeDocumento,
   ClaseDeEquipo,
+  ClienteDeTransporteInput,
   Conductor,
+  ContratoInput,
   DocumentoDeFlota,
   DuenoDeDocumento,
   EquipoInput,
+  ExigenciaDeServicio,
   FotoDeFlota,
   EstadoDePunto,
   ListaDeFlota,
   NivelDeCombustible,
   ResultadoDePreoperacional,
+  TipoDeContrato,
   TipoDeDocumentoDeFlota,
   TipoDeMantenimiento,
   Vehiculo,
@@ -337,4 +341,50 @@ export function whatsappCon(texto: string, contacto: string | null): string {
   const n = (contacto ?? "").replace(/\D/g, "");
   const numero = n.length === 10 ? `57${n}` : n.length > 10 && n.length <= 15 ? n : "";
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
+
+export const DOCUMENTO_DE_CLIENTE: Record<ClienteDeTransporteInput["tipoDocumento"], string> = {
+  NIT: "NIT",
+  CEDULA: "Cédula",
+  PASAPORTE: "Pasaporte",
+};
+
+export const PERSONA: Record<ClienteDeTransporteInput["persona"], string> = { JURIDICA: "Jurídica", NATURAL: "Natural" };
+
+export const TIPO_CONTRATO: Record<TipoDeContrato, string> = {
+  EMPRESARIAL: "Empresarial",
+  ESCOLAR: "Escolar",
+  GRUPO_ESPECIFICO: "Grupo específico",
+  TURISMO: "Turismo",
+  OCASIONAL: "Ocasional",
+};
+
+export const ESTADO_CONTRATO: Record<
+  ContratoInput["estado"],
+  { label: string; variant: "success" | "neutral" | "danger" }
+> = {
+  ACTIVO: { label: "Activo", variant: "success" },
+  INACTIVO: { label: "Inactivo", variant: "neutral" },
+  COMPLETADO: { label: "Completado", variant: "neutral" },
+  VENCIDO: { label: "Vencido", variant: "danger" },
+};
+
+export const EXIGE: Record<ExigenciaDeServicio, string> = {
+  GPS: "GPS activo (cualquiera)",
+  GPS_ESPECIFICO: "GPS de un tipo específico",
+  COMBUSTIBLE: "Tag de combustible activo",
+  CURSO: "Curso (cualquiera)",
+  CURSO_ESPECIFICO: "Curso específico",
+};
+
+/** De que lista sale lo especifico. */
+export const LISTA_DE_EXIGENCIA: Partial<Record<ExigenciaDeServicio, ListaDeFlota>> = {
+  GPS_ESPECIFICO: "GPS",
+  CURSO_ESPECIFICO: "CURSO",
+};
+
+/** Lo escrito en un formulario; un campo vacio es null. */
+export function camposDe(formulario: HTMLFormElement): (campo: string) => string | null {
+  const datos = new FormData(formulario);
+  return (campo) => String(datos.get(campo) ?? "").trim() || null;
 }

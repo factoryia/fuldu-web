@@ -1,13 +1,16 @@
 import { notFound } from "next/navigation";
 
+import { ClientesDeFlota } from "@/components/flota/clientes";
+import { ContratosDeFlota } from "@/components/flota/contratos";
 import { FlotaManager } from "@/components/flota/flota-manager";
 import { MantenimientosDeFlota } from "@/components/flota/mantenimientos";
 import { ListasDeFlota } from "@/components/flota/listas";
 import { MarcoDeFlota } from "@/components/flota/marco";
+import { RequisitosDeFlota } from "@/components/flota/requisitos";
 import { Vencimientos } from "@/components/flota/vencimientos";
 import { PerfilDeFlota } from "@/components/flota/perfil";
 import { conductorAsignable, vehiculoAsignable } from "@/lib/flota";
-import type { AsignacionDeFlota, AvisoDeFlota, AvisoDeMantenimiento, Conductor, DocumentoDeFlota, ElementoDeCatalogo, EquipoDeFlota, Mantenimiento, Vehiculo } from "@/types";
+import type { AsignacionDeFlota, AvisoDeFlota, AvisoDeMantenimiento, ClienteDeTransporte, Conductor, Contrato, DocumentoDeFlota, ElementoDeCatalogo, EquipoDeFlota, Mantenimiento, RequisitoDeServicio, Vehiculo } from "@/types";
 
 export const metadata = { title: "Flota (demo)" };
 
@@ -86,6 +89,25 @@ const AVISOS_DE_MANTENIMIENTO: AvisoDeMantenimiento[] = [
   { vehiculoId: "1", placa: "ABC123", mantenimientoId: "m1", tipo: "REVISION_PREVENTIVA", mantenimiento: "Revisión preventiva", proximaFecha: "2027-01-10", proximoKilometraje: null, dias: 17, kilometros: null, estado: "PROXIMO" },
 ];
 
+const cliente = (id: string, nombre: string, extra: Partial<ClienteDeTransporte> = {}): ClienteDeTransporte => ({
+  id, nombre, tipoDocumento: "NIT", documento: `900.000.00${id}-0`, persona: "JURIDICA", ciudad: "Neiva", direccion: "Calle 1 # 2-3", telefono: null,
+  correo: null, contacto: "Contacto de Ejemplo", contactoTelefono: "3000000000", notas: null, activo: true, ...extra,
+});
+const CLIENTES = [cliente("1", "Colegio de Ejemplo"), cliente("2", "Empresa de Ejemplo S.A.S."), cliente("3", "Persona de Ejemplo", { tipoDocumento: "CEDULA", persona: "NATURAL", activo: false })];
+const contrato = (id: string, clienteId: string, tipo: Contrato["tipo"], extra: Partial<Contrato> = {}): Contrato => ({
+  id, clienteId, tipo, numero: `000${id}`, origen: "Neiva", destino: "Rivera", ruta: null, desde: "2026-02-01", hasta: "2026-12-31", horario: "Lunes a viernes, 6:00 a. m.",
+  descripcion: null, observaciones: null, estado: "ACTIVO", vehiculos: [], ...extra,
+});
+const CONTRATOS = [contrato("1", "1", "ESCOLAR", { vehiculos: ["1", "2"] }), contrato("2", "2", "EMPRESARIAL", { hasta: null, destino: "Bogotá" }), contrato("3", "3", "TURISMO", { hasta: "2026-06-30", estado: "VENCIDO" })];
+const requisito = (id: string, extra: Partial<RequisitoDeServicio>): RequisitoDeServicio => ({
+  id, clienteId: null, contratoId: null, tipoServicio: null, exige: "GPS", elementoId: null, bloquea: true, mensaje: null, activo: true, ...extra,
+});
+const REQUISITOS = [
+  requisito("1", { clienteId: "1", exige: "GPS_ESPECIFICO", elementoId: "c4", mensaje: "El colegio pide GPS fijo" }),
+  requisito("2", { clienteId: "2", exige: "CURSO_ESPECIFICO", elementoId: "c2", bloquea: false }),
+  requisito("3", { tipoServicio: "ESCOLAR" }),
+];
+
 /**
  * La flota con datos inventados y sin backend. En produccion no existe.
  *
@@ -96,6 +118,7 @@ const AVISOS_DE_MANTENIMIENTO: AvisoDeMantenimiento[] = [
  *   /dev/flota-demo?vista=conductor      la de un conductor
  *   /dev/flota-demo?vista=listas         los cursos, tipos de GPS y medios de combustible
  *   /dev/flota-demo?vista=mantenimiento  el mantenimiento de toda la flota
+ *   /dev/flota-demo?vista=clientes       quien contrata (tambien contratos y requisitos)
  */
 export default async function FlotaDemoPage({ searchParams }: { searchParams: Promise<{ vista?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
@@ -104,7 +127,7 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
   const perfil = { businessId: "demo", hoy: HOY, fotos: [], asignaciones: ASIGNACIONES, puedeEditar: true, puedeAsignar: true };
   return (
     <div className="flex h-dvh">
-      <MarcoDeFlota vehiculos conductores error={null}>
+      <MarcoDeFlota vehiculos conductores contratos error={null}>
         {vista === "vehiculos" ? (
           <FlotaManager {...comun} lista={{ dueno: "VEHICULO", fichas: VEHICULOS }} />
         ) : vista === "conductores" ? (
@@ -142,6 +165,12 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
             hoy={HOY}
             puedeEditar
           />
+        ) : vista === "clientes" ? (
+          <ClientesDeFlota businessId="demo" clientes={CLIENTES} puede={{ crear: true, editar: true }} />
+        ) : vista === "contratos" ? (
+          <ContratosDeFlota businessId="demo" contratos={CONTRATOS} clientes={CLIENTES} vehiculos={VEHICULOS} puede={{ crear: true, editar: true }} />
+        ) : vista === "requisitos" ? (
+          <RequisitosDeFlota businessId="demo" requisitos={REQUISITOS} clientes={CLIENTES} contratos={CONTRATOS} catalogo={CATALOGO} puedeEditar />
         ) : (
           <Vencimientos avisos={AVISOS} />
         )}
