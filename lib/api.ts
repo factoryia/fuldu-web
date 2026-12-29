@@ -7883,6 +7883,101 @@ export function deleteDocumentoDeFlota(
   return request<void>(`${flota(businessId)}/${RUTA_DE_FLOTA[dueno]}/documentos/${documentoId}`, { method: "DELETE" });
 }
 
+// ---------------------------------------------------------------- servicios del transporte
+
+const servicios = (businessId: string) => `${flota(businessId)}/servicios`;
+const mensuales = (businessId: string) => `${flota(businessId)}/mensuales`;
+
+/** Hasta tres meses por consulta. */
+export function getServicios(businessId: string, desde: string, hasta: string) {
+  return request<import("@/types").Servicio[]>(`${servicios(businessId)}?${new URLSearchParams({ desde, hasta })}`);
+}
+
+export function getServicio(businessId: string, id: string) {
+  return request<import("@/types").Servicio>(`${servicios(businessId)}/${encodeURIComponent(id)}`);
+}
+
+export function getOpcionesDeServicio(businessId: string) {
+  return request<import("@/types").OpcionesDeServicio>(`${servicios(businessId)}/opciones`);
+}
+
+export function getMisServicios(businessId: string) {
+  return request<import("@/types").AgendaDeConductor>(`${servicios(businessId)}/mios`);
+}
+
+export function saveServicio(businessId: string, id: string | null, datos: import("@/types").ServicioInput) {
+  return request<import("@/types").Servicio>(`${servicios(businessId)}${id ? `/${encodeURIComponent(id)}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+/** Que no se cumple, antes de guardar. */
+export function revisarServicio(
+  businessId: string,
+  id: string | null,
+  datos: Pick<import("@/types").ServicioInput, "contratoId" | "fecha" | "horaSalida" | "horaFin" | "vehiculoId" | "conductorId">,
+) {
+  return request<import("@/types").PuntoDeRevision[]>(`${servicios(businessId)}/revision`, {
+    method: "POST",
+    body: JSON.stringify({ ...datos, id }),
+  });
+}
+
+export function cancelarServicio(businessId: string, id: string) {
+  return request<void>(`${servicios(businessId)}/${encodeURIComponent(id)}/cancelar`, { method: "POST" });
+}
+
+export function iniciarServicio(
+  businessId: string,
+  id: string,
+  datos: { kilometraje: number; combustible: import("@/types").CombustibleDeServicio; notas: string | null },
+) {
+  return request<import("@/types").Servicio>(`${servicios(businessId)}/${encodeURIComponent(id)}/iniciar`, {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function hacerPreoperacionalDeServicio(businessId: string, id: string, datos: FormData) {
+  return enviarFormulario<import("@/types").Servicio>(
+    `${servicios(businessId)}/${encodeURIComponent(id)}/preoperacional`, datos, "No se pudo guardar el preoperacional",
+  );
+}
+
+export function finalizarServicio(businessId: string, id: string, datos: FormData) {
+  return enviarFormulario<import("@/types").Servicio>(
+    `${servicios(businessId)}/${encodeURIComponent(id)}/finalizar`, datos, "No se pudo finalizar el servicio",
+  );
+}
+
+export function getMensuales(businessId: string) {
+  return request<import("@/types").AsignacionMensual[]>(mensuales(businessId));
+}
+
+/** Las tres dicen cuantos servicios crearon o quitaron. */
+export function saveMensual(businessId: string, id: string | null, datos: import("@/types").AsignacionMensualInput) {
+  return request<{ servicios: number }>(`${mensuales(businessId)}${id ? `/${encodeURIComponent(id)}` : ""}`, {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function regenerarMensual(businessId: string, id: string) {
+  return request<{ servicios: number }>(`${mensuales(businessId)}/${encodeURIComponent(id)}/regenerar`, { method: "POST" });
+}
+
+export function deleteMensual(businessId: string, id: string) {
+  return request<{ servicios: number }>(`${mensuales(businessId)}/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function revisarMensual(businessId: string, id: string | null, datos: import("@/types").AsignacionMensualInput) {
+  return request<import("@/types").PuntoDeRevision[]>(
+    `${mensuales(businessId)}/revision${id ? `?id=${encodeURIComponent(id)}` : ""}`,
+    { method: "POST", body: JSON.stringify(datos) },
+  );
+}
+
 // ---------------------------------------------------------------- preoperacionales
 
 const preoperacionales = (businessId: string) => `${flota(businessId)}/preoperacionales`;

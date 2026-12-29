@@ -112,6 +112,9 @@ const PANTALLAS: ReadonlyArray<[string, string, () => Promise<{ default: (p: typ
   ["/flota/clientes", "GET_CONTRATOS", () => import("./flota/clientes/page")],
   ["/flota/contratos", "GET_CONTRATOS", () => import("./flota/contratos/page")],
   ["/flota/requisitos", "GET_CONTRATOS", () => import("./flota/requisitos/page")],
+  ["/flota/programacion", "GET_PROGRAMACION", () => import("./flota/programacion/page")],
+  ["/flota/mensual", "GET_PROGRAMACION", () => import("./flota/mensual/page")],
+  ["/flota/mis-servicios", "GET_MIS_SERVICIOS", () => import("./flota/mis-servicios/page")],
   ["/publicaciones", "GET_PUBLICACIONES", () => import("./publicaciones/page")],
   ["/publicaciones/[postRef]", "GET_PUBLICACIONES", () => import("./publicaciones/[postRef]/page")],
 ];
@@ -180,6 +183,25 @@ describe("Flota", () => {
     respuestas.getContratos = [];
     await abrir(() => import("./flota/contratos/page"));
     expect(pedidos.mock.calls.map(([que]) => que)).toEqual(["getClientesDeTransporte", "getContratos"]);
+  });
+
+  it("el conductor entra a su agenda, y un servicio abre para el o para quien programa", async () => {
+    usuario = asesor();
+    permitidos = new Set(["GET_MIS_SERVICIOS"]);
+    await expect(abrir(() => import("./flota/page"))).rejects.toThrow("redirect /flota/mis-servicios");
+    // Al iniciar sesion todo asesor va a la bandeja.
+    await expect(abrir(() => import("./inbox/layout"))).rejects.toThrow("redirect /flota/mis-servicios");
+    // Mirar no alcanza para hacer el preoperacional.
+    await expect(abrir(() => import("./flota/servicios/[id]/preoperacional/page"))).rejects.toBeInstanceOf(SinAcceso);
+    expect(pedidos).not.toHaveBeenCalled();
+
+    for (const permiso of ["GET_MIS_SERVICIOS", "GET_PROGRAMACION"]) {
+      permitidos = new Set([permiso]);
+      const r = await abrir(() => import("./flota/servicios/[id]/page")).then(() => null, (e: unknown) => e);
+      expect(r).not.toBeInstanceOf(SinAcceso);
+    }
+    permitidos = new Set(["GET_CONTRATOS"]);
+    await expect(abrir(() => import("./flota/servicios/[id]/page"))).rejects.toBeInstanceOf(SinAcceso);
   });
 
   it("los preoperacionales piden los dos permisos: dicen quien reviso que vehiculo", async () => {

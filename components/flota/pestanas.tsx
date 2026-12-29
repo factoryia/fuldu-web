@@ -5,19 +5,23 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-/** Las pantallas de la flota. Son enlaces: cada una tiene su direccion y su permiso. */
-export function PestanasDeFlota({
-  vehiculos,
-  conductores,
-  contratos,
-}: {
+/** Que partes ve quien entra (`verFlota`). */
+export interface PartesDeFlota {
   vehiculos: boolean;
   conductores: boolean;
   contratos: boolean;
-}) {
+  programacion: boolean;
+  misServicios: boolean;
+}
+
+/** Las pantallas de la flota. Son enlaces: cada una tiene su direccion y su permiso. */
+export function PestanasDeFlota({ vehiculos, conductores, contratos, programacion, misServicios }: PartesDeFlota) {
   const pathname = usePathname();
   const pestanas = [
     { href: "/flota", label: "Vencimientos", ver: vehiculos || conductores },
+    { href: "/flota/mis-servicios", label: "Mis servicios", ver: misServicios },
+    { href: "/flota/programacion", label: "Programación", ver: programacion },
+    { href: "/flota/mensual", label: "Asignación mensual", ver: programacion },
     { href: "/flota/vehiculos", label: "Vehículos", ver: vehiculos },
     { href: "/flota/conductores", label: "Conductores", ver: conductores },
     // Dice quien reviso que vehiculo: hacen falta los dos permisos.
@@ -29,8 +33,9 @@ export function PestanasDeFlota({
     { href: "/flota/listas", label: "Listas", ver: vehiculos || conductores },
   ].filter((p) => p.ver);
 
-  // La ficha de uno sigue siendo de su lista.
-  const actual = (href: string) => pathname === href || (href !== "/flota" && pathname.startsWith(`${href}/`));
+  // La ficha de uno sigue siendo de su lista. La de un servicio, de la que lo trajo.
+  const lista = pathname.startsWith("/flota/servicios/") ? (programacion ? "/flota/programacion" : "/flota/mis-servicios") : pathname;
+  const actual = (href: string) => lista === href || (href !== "/flota" && lista.startsWith(`${href}/`));
 
   return (
     <nav aria-label="Flota" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">

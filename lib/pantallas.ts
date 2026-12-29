@@ -39,8 +39,12 @@ export const ABASTECIMIENTO_GET = [
 /** Vencimientos y listas de la flota: la ficha de un conductor son datos personales, por eso el permiso va aparte. */
 export const FICHAS_DE_FLOTA_GET = ["GET_VEHICULOS", "GET_CONDUCTORES"] as const satisfies readonly Permission[];
 
-/** Flota entera: lo comercial (clientes, contratos y requisitos) tiene el suyo. */
-export const FLOTA_GET = [...FICHAS_DE_FLOTA_GET, "GET_CONTRATOS"] as const satisfies readonly Permission[];
+/** Un servicio lo abre quien programa, o su conductor. */
+export const SERVICIO_GET = ["GET_PROGRAMACION", "GET_MIS_SERVICIOS"] as const satisfies readonly Permission[];
+export const SERVICIO_PUT = ["PUT_PROGRAMACION", "PUT_MIS_SERVICIOS"] as const satisfies readonly Permission[];
+
+/** Flota entera: lo comercial (clientes, contratos y requisitos) y los servicios tienen los suyos. */
+export const FLOTA_GET = [...FICHAS_DE_FLOTA_GET, "GET_CONTRATOS", ...SERVICIO_GET] as const satisfies readonly Permission[];
 
 /** Que partes de la flota ve: de aqui salen sus pestanas. */
 export function verFlota(acceso: Access) {
@@ -48,6 +52,9 @@ export function verFlota(acceso: Access) {
     vehiculos: can(acceso, "GET_VEHICULOS"),
     conductores: can(acceso, "GET_CONDUCTORES"),
     contratos: can(acceso, "GET_CONTRATOS"),
+    programacion: can(acceso, "GET_PROGRAMACION"),
+    // Quien ve los de todos no necesita su agenda.
+    misServicios: can(acceso, "GET_MIS_SERVICIOS") && !can(acceso, "GET_PROGRAMACION"),
   };
 }
 

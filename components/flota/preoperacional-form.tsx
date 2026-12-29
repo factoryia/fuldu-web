@@ -40,7 +40,10 @@ export function queFalta(punto: Punto, m: Marca | undefined, fecha: string): str
   return null;
 }
 
-/** En el panel se elige el vehiculo y el conductor; con un enlace el vehiculo ya viene y quien inspecciona se escribe. */
+/**
+ * En el panel se elige el vehiculo y el conductor; desde un servicio ya vienen, y la fecha es hoy; con un enlace el
+ * vehiculo ya viene y quien inspecciona se escribe.
+ */
 export type QuienInspecciona =
   | {
       en: "panel";
@@ -50,6 +53,7 @@ export type QuienInspecciona =
       /** El conductor que maneja cada vehiculo, para proponerlo. */
       conductorDe: Readonly<Record<string, string>>;
     }
+  | { en: "servicio"; vehiculo: string; conductor: string }
   | { en: "enlace"; nombre: string };
 
 /** El preoperacional por pasos: los datos, cada parte del vehiculo y la firma. */
@@ -115,7 +119,7 @@ export function PreoperacionalForm({
       const faltan = formato.partes[n - 1].puntos.filter((p) => queFalta(p, marcas[p.clave], datos.fecha)).length;
       return faltan === 0 ? null : faltan === 1 ? "Queda un punto por completar." : `Quedan ${faltan} puntos por completar.`;
     }
-    if (quien.en === "panel" && !datos.resultado) return "Elige el resultado.";
+    if (quien.en !== "enlace" && !datos.resultado) return "Elige el resultado.";
     if (malos.length > 0 && datos.resultado === "APTO") return "Con puntos malos no puede quedar apto sin observaciones.";
     return firma ? null : "Falta la firma.";
   }
@@ -158,7 +162,8 @@ export function PreoperacionalForm({
       JSON.stringify({
         ...resto,
         kilometraje: kilometraje.trim() ? Number(kilometraje) : null,
-        ...(quien.en === "panel" ? { vehiculoId, conductorId, fecha, resultado } : { nombre, documento }),
+        ...(quien.en === "enlace" ? { nombre, documento } : { resultado }),
+        ...(quien.en === "panel" && { vehiculoId, conductorId, fecha }),
         marcas: Object.entries(marcas).map(([clave, m]) => ({
           clave,
           estado: m.estado,
@@ -237,6 +242,10 @@ export function PreoperacionalForm({
                 <Input className="h-10" type="date" max={hoy} value={datos.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
               </Field>
             </>
+          ) : quien.en === "servicio" ? (
+            <p className="text-sm sm:col-span-2">
+              <span className="font-semibold">{quien.vehiculo}</span> · {quien.conductor}
+            </p>
           ) : (
             <>
               <Field label="Tu nombre completo *" htmlFor="preop-nombre">
@@ -311,7 +320,7 @@ export function PreoperacionalForm({
               </>
             )}
           </section>
-          {quien.en === "panel" && (
+          {quien.en !== "enlace" && (
             <fieldset>
               <legend className="mb-1.5 text-sm font-medium">Resultado *</legend>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -353,7 +362,7 @@ export function PreoperacionalForm({
           Atrás
         </Button>
         <Button type="submit" loading={enviando}>
-          {paso < ultimo ? "Siguiente" : quien.en === "panel" ? "Guardar preoperacional" : "Enviar inspección"}
+          {paso < ultimo ? "Siguiente" : quien.en === "enlace" ? "Enviar inspección" : "Guardar preoperacional"}
         </Button>
       </div>
     </form>

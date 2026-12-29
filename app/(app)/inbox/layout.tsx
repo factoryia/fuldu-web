@@ -4,7 +4,8 @@ import { Inbox } from "lucide-react";
 
 import { currentConversationAccess } from "@/lib/api";
 import { getSupportSession, getUser } from "@/lib/session";
-import { requirePage } from "@/lib/access";
+import { getAccess, requirePage } from "@/lib/access";
+import { can } from "@/lib/permissions";
 import { ChatsBajoPermiso } from "@/components/inbox/chats-bajo-permiso";
 import type { ConversationAccess } from "@/types";
 import { InboxCatalogProvider } from "@/components/inbox/inbox-catalog";
@@ -53,6 +54,10 @@ export default async function InboxLayout({ children }: { children: React.ReactN
       </div>
     );
   }
+
+  // Un conductor entra por aqui, como cualquier asesor: lo suyo es su agenda.
+  const acceso = await getAccess();
+  if (!can(acceso, "GET_CHATS") && can(acceso, "GET_MIS_SERVICIOS")) redirect("/flota/mis-servicios");
 
   // Leer la bandeja tambien es un permiso (GET_CHATS, permisos v2): sin el, a /sin-acceso.
   await requirePage("GET_CHATS");

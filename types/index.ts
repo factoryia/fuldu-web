@@ -7538,6 +7538,124 @@ export interface FaltaDeContrato {
   requisito: RequisitoDeServicio;
 }
 
+export type EstadoDeServicio = "PLANIFICADO" | "ASIGNADO" | "EN_CURSO" | "COMPLETADO" | "CANCELADO";
+export type CombustibleDeServicio = "GASOLINA" | "DIESEL" | "GAS" | "ELECTRICO";
+
+export interface ServicioInput {
+  contratoId: string;
+  fecha: string;
+  /** "07:00"; el backend las devuelve con segundos. */
+  horaSalida: string;
+  /** Si es antes que la salida, termina al dia siguiente. */
+  horaFin: string | null;
+  origen: string;
+  origenDireccion: string | null;
+  destino: string;
+  destinoDireccion: string | null;
+  ruta: string | null;
+  pasajeros: number | null;
+  pasajerosDescripcion: string | null;
+  observaciones: string | null;
+  vehiculoId: string | null;
+  conductorId: string | null;
+  /** Quien programa ya vio lo que no se cumple y lo asigna asi. */
+  acepta: boolean;
+}
+
+/** Lo minimo para programar: no hace falta permiso sobre las fichas completas. */
+export interface VehiculoDeServicio {
+  id: string;
+  placa: string;
+  numeroInterno: string | null;
+  nombre: string;
+}
+export interface ConductorDeServicio {
+  id: string;
+  nombre: string;
+  documento: string;
+}
+export interface ContratoDeServicio {
+  id: string;
+  numero: string;
+  tipo: TipoDeContrato;
+  cliente: string;
+  clienteDocumento: string;
+  origen: string;
+  destino: string;
+  ruta: string | null;
+  desde: string;
+  hasta: string | null;
+  horario: string | null;
+  vehiculos: string[];
+}
+export interface OpcionesDeServicio {
+  contratos: ContratoDeServicio[];
+  vehiculos: VehiculoDeServicio[];
+  conductores: ConductorDeServicio[];
+}
+
+/** Un viaje de un contrato: lo planeado, y despues como empezo y como termino. */
+export interface Servicio extends Omit<ServicioInput, "vehiculoId" | "conductorId" | "acepta"> {
+  id: string;
+  numero: string;
+  estado: EstadoDeServicio;
+  contrato: string;
+  cliente: string;
+  contacto: string;
+  contactoTelefono: string | null;
+  vehiculo: VehiculoDeServicio | null;
+  conductor: ConductorDeServicio | null;
+  /** Si salio de una asignacion mensual. */
+  mensualId: string | null;
+  preoperacional: { id: string; fecha: string; resultado: ResultadoDePreoperacional; kilometraje: number | null } | null;
+  inicio: { cuando: string; kilometraje: number; combustible: CombustibleDeServicio; notas: string | null } | null;
+  cierre: (Omit<CierreInput, "galones"> & { cuando: string; galones: number | null }) | null;
+}
+
+export interface CierreInput {
+  kilometraje: number;
+  galones: number | null;
+  origen: string;
+  origenDetalle: string | null;
+  destino: string;
+  destinoDetalle: string | null;
+  recibe: string;
+  recibeDocumento: string;
+  notas: string | null;
+}
+
+export interface AgendaDeConductor {
+  /** null si ninguna ficha de conductor tiene el correo de quien entra. */
+  conductor: string | null;
+  servicios: Servicio[];
+}
+
+/** Algo que se reviso antes de asignar. */
+export interface PuntoDeRevision {
+  mensaje: string;
+  cumple: boolean;
+  bloquea: boolean;
+}
+
+/** Un vehiculo fijo para un contrato todo un mes. */
+export interface AsignacionMensualInput {
+  contratoId: string;
+  vehiculoId: string;
+  conductorId: string | null;
+  /** Su primer dia: "2026-12-01". */
+  mes: string;
+  /** De la semana, de 1 (lunes) a 7 (domingo). */
+  dias: number[];
+  horaSalida: string;
+  horaFin: string | null;
+  sinFestivos: boolean;
+  notas: string | null;
+  acepta: boolean;
+}
+export interface AsignacionMensual extends Omit<AsignacionMensualInput, "acepta"> {
+  id: string;
+}
+
 export type EstadoDePunto = "BUENO" | "MALO" | "NO_APLICA";
 export type ResultadoDePreoperacional = "APTO" | "APTO_CON_OBSERVACIONES" | "NO_APTO";
 export type NivelDeCombustible = "VACIO" | "CUARTO" | "MEDIO" | "TRES_CUARTOS" | "LLENO";

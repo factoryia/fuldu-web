@@ -6,11 +6,15 @@ import { FlotaManager } from "@/components/flota/flota-manager";
 import { MantenimientosDeFlota } from "@/components/flota/mantenimientos";
 import { ListasDeFlota } from "@/components/flota/listas";
 import { MarcoDeFlota } from "@/components/flota/marco";
+import { MensualesDeFlota } from "@/components/flota/mensuales";
+import { MisServicios } from "@/components/flota/mis-servicios";
+import { ProgramacionDeFlota } from "@/components/flota/programacion";
 import { RequisitosDeFlota } from "@/components/flota/requisitos";
+import { ServicioDetalle } from "@/components/flota/servicio-detalle";
 import { Vencimientos } from "@/components/flota/vencimientos";
 import { PerfilDeFlota } from "@/components/flota/perfil";
 import { conductorAsignable, vehiculoAsignable } from "@/lib/flota";
-import type { AsignacionDeFlota, AvisoDeFlota, AvisoDeMantenimiento, ClienteDeTransporte, Conductor, Contrato, DocumentoDeFlota, ElementoDeCatalogo, EquipoDeFlota, Mantenimiento, RequisitoDeServicio, Vehiculo } from "@/types";
+import type { AsignacionDeFlota, AsignacionMensual, OpcionesDeServicio, Servicio, AvisoDeFlota, AvisoDeMantenimiento, ClienteDeTransporte, Conductor, Contrato, DocumentoDeFlota, ElementoDeCatalogo, EquipoDeFlota, Mantenimiento, RequisitoDeServicio, Vehiculo } from "@/types";
 
 export const metadata = { title: "Flota (demo)" };
 
@@ -108,6 +112,40 @@ const REQUISITOS = [
   requisito("3", { tipoServicio: "ESCOLAR" }),
 ];
 
+const OPCIONES: OpcionesDeServicio = {
+  contratos: CONTRATOS.slice(0, 2).map((c, i) => ({
+    ...c, cliente: CLIENTES[i].nombre, clienteDocumento: CLIENTES[i].documento,
+  })),
+  vehiculos: VEHICULOS.slice(0, 3).map((v) => ({ id: v.id, placa: v.placa, numeroInterno: v.numeroInterno, nombre: `${v.marca} ${v.linea} ${v.modelo}` })),
+  conductores: CONDUCTORES.slice(0, 2).map((c) => ({ id: c.id, nombre: `${c.nombres} ${c.apellidos}`, documento: c.documento })),
+};
+const servicio = (n: number, fecha: string, extra: Partial<Servicio> = {}): Servicio => ({
+  id: `s${n}`, numero: `SRV-2026-000${n}`, estado: "ASIGNADO", contratoId: "1", contrato: "0001", cliente: "Colegio de Ejemplo", contacto: "Contacto de Ejemplo",
+  contactoTelefono: "3000000000", fecha, horaSalida: "06:00:00", horaFin: "07:30:00", origen: "Neiva", origenDireccion: "Calle 1 # 2-3", destino: "Rivera",
+  destinoDireccion: "Portería principal", ruta: "Por la vía al sur", pasajeros: 14, pasajerosDescripcion: "Estudiantes de primaria", observaciones: null,
+  vehiculo: OPCIONES.vehiculos[0], conductor: OPCIONES.conductores[0], mensualId: "m1", preoperacional: null, inicio: null, cierre: null, ...extra,
+});
+const PREOPERACIONAL: Servicio["preoperacional"] = { id: "p1", fecha: HOY, resultado: "APTO", kilometraje: 48_200 };
+const INICIO: Servicio["inicio"] = { cuando: "2026-12-24T11:05:00Z", kilometraje: 48_200, combustible: "DIESEL", notas: null };
+const SERVICIOS = [
+  servicio(1, HOY, {
+    estado: "COMPLETADO", preoperacional: PREOPERACIONAL, inicio: INICIO,
+    cierre: {
+      cuando: "2026-12-24T12:40:00Z", kilometraje: 48_231, galones: 1.5, origen: "Neiva", origenDetalle: null, destino: "Rivera", destinoDetalle: "Portería principal",
+      recibe: "Persona de Ejemplo", recibeDocumento: "1000000", notas: "Sin novedad",
+    },
+  }),
+  servicio(2, HOY, { horaSalida: "12:30:00", horaFin: "14:00:00", estado: "EN_CURSO", preoperacional: PREOPERACIONAL, inicio: INICIO, origen: "Rivera", destino: "Neiva" }),
+  servicio(3, HOY, { horaSalida: "16:00:00", horaFin: null, mensualId: null, contratoId: "2", contrato: "0002", cliente: "Empresa de Ejemplo S.A.S.", destino: "Bogotá", vehiculo: OPCIONES.vehiculos[1], conductor: OPCIONES.conductores[1] }),
+  servicio(4, "2026-12-28", { horaSalida: "22:00:00", horaFin: "02:00:00", mensualId: null, estado: "PLANIFICADO", vehiculo: null, conductor: null, pasajeros: null }),
+  servicio(5, "2026-12-29"),
+  servicio(6, "2026-12-30", { estado: "CANCELADO" }),
+];
+const MENSUALES: AsignacionMensual[] = [
+  { id: "m1", contratoId: "1", vehiculoId: "1", conductorId: "11", mes: "2026-12-01", dias: [1, 2, 3, 4, 5], horaSalida: "06:00:00", horaFin: "07:30:00", sinFestivos: true, notas: "Ruta de la mañana" },
+  { id: "m2", contratoId: "2", vehiculoId: "2", conductorId: null, mes: "2026-12-01", dias: [6, 7], horaSalida: "08:00:00", horaFin: null, sinFestivos: false, notas: null },
+];
+
 /**
  * La flota con datos inventados y sin backend. En produccion no existe.
  *
@@ -119,6 +157,7 @@ const REQUISITOS = [
  *   /dev/flota-demo?vista=listas         los cursos, tipos de GPS y medios de combustible
  *   /dev/flota-demo?vista=mantenimiento  el mantenimiento de toda la flota
  *   /dev/flota-demo?vista=clientes       quien contrata (tambien contratos y requisitos)
+ *   /dev/flota-demo?vista=programacion   los servicios (tambien mensual, mis-servicios y servicio)
  */
 export default async function FlotaDemoPage({ searchParams }: { searchParams: Promise<{ vista?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
@@ -127,7 +166,7 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
   const perfil = { businessId: "demo", hoy: HOY, fotos: [], asignaciones: ASIGNACIONES, puedeEditar: true, puedeAsignar: true };
   return (
     <div className="flex h-dvh">
-      <MarcoDeFlota vehiculos conductores contratos error={null}>
+      <MarcoDeFlota vehiculos conductores contratos programacion misServicios={false} error={null}>
         {vista === "vehiculos" ? (
           <FlotaManager {...comun} lista={{ dueno: "VEHICULO", fichas: VEHICULOS }} />
         ) : vista === "conductores" ? (
@@ -165,6 +204,23 @@ export default async function FlotaDemoPage({ searchParams }: { searchParams: Pr
             hoy={HOY}
             puedeEditar
           />
+        ) : vista === "programacion" ? (
+          <ProgramacionDeFlota
+            businessId="demo"
+            servicios={SERVICIOS}
+            opciones={OPCIONES}
+            mensuales={MENSUALES}
+            desde={HOY}
+            hasta="2026-12-31"
+            hoy={HOY}
+            puede={{ crear: true, editar: true }}
+          />
+        ) : vista === "mensual" ? (
+          <MensualesDeFlota businessId="demo" asignaciones={MENSUALES} opciones={OPCIONES} hoy={HOY} puede={{ crear: true, editar: true }} />
+        ) : vista === "mis-servicios" ? (
+          <MisServicios agenda={{ conductor: "Ana Ejemplo", servicios: SERVICIOS.filter((s) => s.conductor?.id === "11" && s.estado !== "CANCELADO") }} hoy={HOY} />
+        ) : vista === "servicio" ? (
+          <ServicioDetalle businessId="demo" servicio={SERVICIOS[1]} hoy={HOY} puedeMover puedeRepetir verPreoperacional />
         ) : vista === "clientes" ? (
           <ClientesDeFlota businessId="demo" clientes={CLIENTES} puede={{ crear: true, editar: true }} />
         ) : vista === "contratos" ? (
