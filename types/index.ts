@@ -5584,6 +5584,21 @@ export interface ProductCategoryNode {
 }
 
 /**
+ * Un producto en Tienda > Categorias. `category` es su texto: puede venir de la
+ * carga original y no ser ninguna del arbol; entonces `categoryId` es null.
+ */
+export interface ProductoConCategoria {
+  id: string;
+  sku: string;
+  title: string;
+  brand: string | null;
+  published: boolean;
+  priceCents: number;
+  categoryId: string | null;
+  category: string | null;
+}
+
+/**
  * Un grupo de productos que arma el negocio: Navidad, Mas vendidos... No es la
  * categoria (que dice QUE es el producto y es una sola): un producto puede
  * estar en varias colecciones.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FolderTree, Plus, Trash2 } from "lucide-react";
 
@@ -111,7 +112,7 @@ export function CategoriasAdmin({
     <AdminScroll>
       <AdminPageHeader
         title="Categorias"
-        description="Organiza el catalogo en categorias y subcategorias (por ejemplo Maquillaje → Base, Contorno). En el producto eliges la hoja; en la tienda, al tocar el padre se ven sus hijos."
+        description="Organiza el catalogo en categorias y subcategorias (por ejemplo Maquillaje → Base, Contorno). Entra a una para asociar, cambiar o retirar sus productos."
         actions={categorias.length > 0 ? crearRaiz : null}
         toolbar={
           categorias.length > 0 ? (
@@ -152,7 +153,7 @@ export function CategoriasAdmin({
                   disabled={!puedeEditar || pending}
                   onSave={(n) => renombrar(raiz.id, n, null)}
                 />
-                <span className="text-xs text-muted-foreground">{raiz.products} productos</span>
+                <ProductosDe categoria={raiz} />
                 <div className="ml-auto flex gap-2">
                   {puedeEditar && (
                     <>
@@ -187,7 +188,7 @@ export function CategoriasAdmin({
                         disabled={!puedeEditar || pending}
                         onSave={(n) => renombrar(h.id, n, raiz.id)}
                       />
-                      <span className="text-xs text-muted-foreground">{h.products}</span>
+                      <ProductosDe categoria={h} />
                       {puedeEditar && (
                         <AdminButton
                           variant="ghost"
@@ -243,6 +244,18 @@ export function CategoriasAdmin({
         </Dialog>
       )}
     </AdminScroll>
+  );
+}
+
+function ProductosDe({ categoria }: { categoria: ProductCategoryNode }) {
+  return (
+    <Link
+      href={`/admin/categorias/${categoria.id}`}
+      aria-label={`Ver los productos de ${categoria.name}`}
+      className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+    >
+      {categoria.products} {categoria.products === 1 ? "producto" : "productos"}
+    </Link>
   );
 }
 

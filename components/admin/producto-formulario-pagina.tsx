@@ -21,12 +21,14 @@ import { Input } from "@/components/ui/input";
 import { GaleriaDeFotos } from "@/components/ui/galeria-de-fotos";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { SelectNative } from "@/components/ui/select-native";
+import { CategoriaDelProducto } from "@/components/admin/categoria-del-producto";
 import { AtributosEditor } from "@/components/admin/ficha-de-producto";
 import { FichaTecnicaDelProducto } from "@/components/admin/ficha-tecnica-del-producto";
 import {
   PRODUCT_UNIT_LABEL,
   type DisponibilidadDePromociones,
   type Product,
+  type ProductCategoryNode,
   type ProductCollection,
   type ProductUnit,
 } from "@/types";
@@ -44,7 +46,8 @@ export function ProductoFormularioPagina({
   modo,
   sugerencias = { marcas: [], nombres: [], valores: {} },
   colecciones = [],
-  categorias = [],
+  arbolDeCategorias = [],
+  categoriaId = null,
   disponibilidad = null,
   puedeCambiarStock = true,
   costo = "cambiar",
@@ -56,8 +59,10 @@ export function ProductoFormularioPagina({
   sugerencias?: { marcas: string[]; nombres: string[]; valores: Record<string, string[]> };
   /** Las colecciones del negocio, para marcar en cuales esta este producto. */
   colecciones?: ProductCollection[];
-  /** Las categorias que ya usa el catalogo, para no escribirlas distinto. */
-  categorias?: string[];
+  /** Las categorias de Tienda > Categorias, con sus subcategorias. */
+  arbolDeCategorias?: ProductCategoryNode[];
+  /** La del producto, si varias se llaman igual. */
+  categoriaId?: string | null;
   /** Si el negocio puede activar promociones; null si no se pudo saber. */
   disponibilidad?: DisponibilidadDePromociones | null;
   /**
@@ -410,12 +415,17 @@ export function ProductoFormularioPagina({
               <Field
                 label="Categoria"
                 htmlFor="category"
-                hint="Una sola por producto. Si tienes subcategorias (Base bajo Maquillaje), elige la hoja."
+                hint="Una sola por producto, y dentro de ella una subcategoria si la tiene."
               >
-                <CategoriaDelProducto inicial={producto?.category ?? ""} categorias={categorias} />
+                <CategoriaDelProducto
+                  businessId={businessId}
+                  inicial={producto?.category ?? ""}
+                  inicialId={categoriaId}
+                  arbol={arbolDeCategorias}
+                />
                 <p className="mt-1 text-xs text-muted-foreground">
                   <Link href="/admin/categorias" className="underline underline-offset-2 hover:text-foreground">
-                    Gestionar arbol de categorias
+                    Gestionar categorias
                   </Link>
                 </p>
               </Field>
@@ -474,67 +484,5 @@ export function ProductoFormularioPagina({
         </div>
       </form>
     </AdminScroll>
-  );
-}
-
-const OTRA_CATEGORIA = "__otra__";
-
-/**
- * La categoria del producto: se elige de una lista con TODAS las del catalogo, o se escribe una nueva. Antes era un
- * texto con sugerencias (datalist) y el navegador solo sugeria las que se parecian a lo ya escrito: con "Neveras" en
- * el campo, la flecha solo ofrecia "Neveras" y no se podia cambiar sin borrar el texto (Punto Hogar, 20 dic 2026).
- */
-function CategoriaDelProducto({ inicial, categorias }: { inicial: string; categorias: string[] }) {
-  const opciones = Array.from(new Set([...categorias, inicial].map((c) => c.trim()).filter(Boolean))).sort((a, b) =>
-    a.localeCompare(b, "es", { sensitivity: "base" }),
-  );
-  const [categoria, setCategoria] = useState(inicial.trim());
-  const [escribiendo, setEscribiendo] = useState(opciones.length === 0);
-  const [nueva, setNueva] = useState("");
-
-  if (escribiendo) {
-    return (
-      <div className="flex gap-2">
-        <Input
-          id="category"
-          name="category"
-          placeholder="Nombre de la categoria nueva"
-          value={nueva}
-          onChange={(e) => setNueva(e.target.value)}
-          autoFocus={opciones.length > 0}
-          className="admin-control h-10"
-        />
-        {opciones.length > 0 && (
-          <AdminButton type="button" variant="secondary" className="shrink-0" onClick={() => setEscribiendo(false)}>
-            Elegir de la lista
-          </AdminButton>
-        )}
-      </div>
-    );
-  }
-  return (
-    <>
-      <input type="hidden" name="category" value={categoria} />
-      <SelectNative
-        id="category"
-        value={categoria}
-        onChange={(e) => {
-          if (e.target.value === OTRA_CATEGORIA) {
-            setNueva("");
-            setEscribiendo(true);
-          } else {
-            setCategoria(e.target.value);
-          }
-        }}
-      >
-        <option value="">Sin categoria</option>
-        {opciones.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-        <option value={OTRA_CATEGORIA}>+ Otra categoria...</option>
-      </SelectNative>
-    </>
   );
 }

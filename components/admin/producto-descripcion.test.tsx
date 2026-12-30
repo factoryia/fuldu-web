@@ -9,6 +9,7 @@ import type { Product } from "@/types";
  * que se envia) y el detalle del producto (que se lea con su formato y sin lo
  * que no se permite).
  */
+vi.mock("@/lib/actions/categorias", () => ({ crearCategoriaAction: vi.fn() }));
 vi.mock("@/lib/actions/productos", () => ({
   guardarProductoAction: vi.fn(),
   leerFichaTecnicaAction: vi.fn(),

@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  assignProductsToCategory,
   BackendError,
   createProductCategory,
   deleteProductCategory,
+  removeProductsFromCategory,
   updateProductCategory,
 } from "@/lib/api";
 import type { ProductCategoryNode } from "@/types";
@@ -16,7 +18,7 @@ export interface CategoriaState {
 }
 
 function revalidar() {
-  revalidatePath("/admin/categorias");
+  revalidatePath("/admin/categorias", "layout");
   revalidatePath("/admin/productos");
 }
 
@@ -70,6 +72,35 @@ export async function borrarCategoriaAction(
     await deleteProductCategory(businessId, categoryId);
   } catch (e) {
     return { error: mensaje(e, "No se pudo borrar.") };
+  }
+  revalidar();
+  return {};
+}
+
+/** Asocia productos a una categoria (o los pasa a otra: cada producto esta en una sola). */
+export async function asociarProductosAction(
+  businessId: string,
+  categoryId: string,
+  productIds: string[],
+): Promise<{ error?: string }> {
+  try {
+    await assignProductsToCategory(businessId, categoryId, productIds);
+  } catch (e) {
+    return { error: mensaje(e, "No se pudieron asociar los productos.") };
+  }
+  revalidar();
+  return {};
+}
+
+export async function retirarProductosAction(
+  businessId: string,
+  categoryId: string,
+  productIds: string[],
+): Promise<{ error?: string }> {
+  try {
+    await removeProductsFromCategory(businessId, categoryId, productIds);
+  } catch (e) {
+    return { error: mensaje(e, "No se pudieron retirar los productos.") };
   }
   revalidar();
   return {};

@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 
-import { getProductFacets, getPromotionAvailability, listCollections } from "@/lib/api";
+import { getProductFacets, getPromotionAvailability, listCollections, listProductCategories } from "@/lib/api";
 import { sugerenciasDeFacetas } from "@/lib/productos-ficha";
 import { getUser } from "@/lib/session";
 import { requirePage } from "@/lib/access";
@@ -20,7 +20,7 @@ export default async function NuevoProductoPage() {
   // Las marcas, atributos y categorias que ya usa el catalogo, para sugerirlos
   // (de las facetas, no del catalogo entero). Si falla, el formulario sirve
   // igual sin sugerencias.
-  const [facetas, colecciones, disponibilidad] = await Promise.all([
+  const [facetas, colecciones, disponibilidad, arbol] = await Promise.all([
     withValidSession(() => getProductFacets(businessId)).catch((e) => {
       unstable_rethrow(e);
       return SIN_FACETAS;
@@ -34,6 +34,10 @@ export default async function NuevoProductoPage() {
       unstable_rethrow(e);
       return null;
     }),
+    withValidSession(() => listProductCategories(businessId)).catch((e) => {
+      unstable_rethrow(e);
+      return [];
+    }),
   ]);
   return (
     <ProductoFormularioPagina
@@ -42,7 +46,7 @@ export default async function NuevoProductoPage() {
       modo="crear"
       sugerencias={sugerenciasDeFacetas(facetas)}
       colecciones={colecciones}
-      categorias={facetas.categories}
+      arbolDeCategorias={arbol}
       disponibilidad={disponibilidad}
       costo={can(acceso, "GET_COSTOS_PRODUCTOS") && can(acceso, "PUT_COSTOS_PRODUCTOS") ? "cambiar" : "nada"}
     />
