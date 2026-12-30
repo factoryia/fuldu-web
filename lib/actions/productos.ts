@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  assignProductsToCategory,
   BackendError,
   createProduct,
   deleteProduct,
@@ -291,9 +292,22 @@ export async function guardarProductoAction(
     return { error: "No se pudo guardar. Intenta de nuevo." };
   }
 
+  // El nombre de la categoria ya la enlaza. El id solo viene cuando dos se
+  // llaman igual en ramas distintas ("Kits"), y entonces dice cual de las dos.
+  const categoryId = texto(formData, "categoryId");
+  let avisoDeLaCategoria: string | null = null;
+  if (categoryId) {
+    try {
+      await assignProductsToCategory(businessId, categoryId, [guardado.id]);
+    } catch (e) {
+      avisoDeLaCategoria = `El producto se guardo, pero revisa su subcategoria: ${e instanceof BackendError ? e.message : "no se pudo asignar."}`;
+    }
+  }
+
   // El archivo de la ficha tecnica, despues de guardar por lo mismo que las
   // fotos. Si falla se sigue con lo demas y se avisa al final.
-  const avisoDeLaFicha = await guardarArchivoDeFicha(businessId, guardado.id, formData);
+  const avisoDelArchivo = await guardarArchivoDeFicha(businessId, guardado.id, formData);
+  const avisoDeLaFicha = [avisoDeLaCategoria, avisoDelArchivo].filter(Boolean).join(" ") || null;
   const conLaFicha = (aviso: string) => (avisoDeLaFicha ? `${aviso} ${avisoDeLaFicha}` : aviso);
 
   // La foto va DESPUES de guardar: al crear todavia no hay id al que pegarla.

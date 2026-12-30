@@ -1,6 +1,13 @@
 import { unstable_rethrow } from "next/navigation";
 
-import { getProductFacets, getPromotionAvailability, listCollections } from "@/lib/api";
+import {
+  getProductFacets,
+  getPromotionAvailability,
+  listCollections,
+  listProductCategories,
+  listProductsWithCategory,
+} from "@/lib/api";
+import { idsConEseNombre } from "@/lib/categorias";
 import { cargarProducto } from "@/lib/admin/cargar-producto";
 import { sugerenciasDeFacetas } from "@/lib/productos-ficha";
 import { withValidSession } from "@/lib/session-guard";
@@ -25,7 +32,7 @@ export default async function EditarProductoPage({ params }: { params: Promise<{
   const { id } = await params;
   const businessId = user!.businessId!;
 
-  const [producto, facetas, colecciones, disponibilidad] = await Promise.all([
+  const [producto, facetas, colecciones, disponibilidad, arbol] = await Promise.all([
     cargarProducto(businessId, id),
     // Sin sugerencias el formulario sirve igual.
     withValidSession(() => getProductFacets(businessId)).catch((e) => {
@@ -41,7 +48,17 @@ export default async function EditarProductoPage({ params }: { params: Promise<{
       unstable_rethrow(e);
       return null;
     }),
+    withValidSession(() => listProductCategories(businessId)).catch((e) => {
+      unstable_rethrow(e);
+      return [];
+    }),
   ]);
+
+  // El producto trae el nombre de su categoria. Si dos se llaman igual, hay que mirar en cual esta.
+  const repetida = idsConEseNombre(arbol, producto.category ?? "").length > 1;
+  const categoriaId = repetida
+    ? ((await withValidSession(() => listProductsWithCategory(businessId))).find((p) => p.id === id)?.categoryId ?? null)
+    : null;
 
   return (
     <ProductoFormularioPagina
@@ -54,7 +71,8 @@ export default async function EditarProductoPage({ params }: { params: Promise<{
       }
       sugerencias={sugerenciasDeFacetas(facetas)}
       colecciones={colecciones}
-      categorias={facetas.categories}
+      arbolDeCategorias={arbol}
+      categoriaId={categoriaId}
       disponibilidad={disponibilidad}
     />
   );

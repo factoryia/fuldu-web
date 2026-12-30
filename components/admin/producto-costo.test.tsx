@@ -9,6 +9,7 @@ import type { Product } from "@/types";
  * como texto y no viaja en el formulario (un campo vacio que no se puede leer
  * borraria el costo al guardar); sin GET_ no aparece.
  */
+vi.mock("@/lib/actions/categorias", () => ({ crearCategoriaAction: vi.fn() }));
 vi.mock("@/lib/actions/productos", () => ({
   guardarProductoAction: vi.fn(),
   leerFichaTecnicaAction: vi.fn(),

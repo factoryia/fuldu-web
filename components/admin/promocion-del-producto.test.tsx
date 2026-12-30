@@ -14,6 +14,7 @@ import type { DisponibilidadDePromociones, Product, ProductPromotion, PromotionI
  */
 const guardar = vi.fn();
 const simular = vi.fn();
+vi.mock("@/lib/actions/categorias", () => ({ crearCategoriaAction: vi.fn() }));
 vi.mock("@/lib/actions/productos", () => ({
   guardarProductoAction: (...a: unknown[]) => guardar(...a),
   leerFichaTecnicaAction: vi.fn(),

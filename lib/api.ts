@@ -232,6 +232,7 @@ import type {
   CatalogPriorities,
   CatalogPriorityLevel,
   ProductCategoryNode,
+  ProductoConCategoria,
   ProductCollection,
   ProductInput,
   ProductImport,
@@ -3694,6 +3695,27 @@ export function updateProductCategory(
 
 export function deleteProductCategory(businessId: string, categoryId: string) {
   return request<void>(`/api/businesses/${businessId}/categories/${categoryId}`, { method: "DELETE" });
+}
+
+/** Todo el catalogo con la categoria de cada producto, sin fotos. */
+export function listProductsWithCategory(businessId: string) {
+  return request<ProductoConCategoria[]>(`/api/businesses/${businessId}/categories/products`);
+}
+
+/** Pone los productos en la categoria, saliendo de la que tuvieran. */
+export function assignProductsToCategory(businessId: string, categoryId: string, productIds: string[]) {
+  return request<{ changed: number }>(`/api/businesses/${businessId}/categories/${categoryId}/products`, {
+    method: "POST",
+    body: JSON.stringify({ productIds }),
+  });
+}
+
+/** Los retira: de una subcategoria pasan a su principal; de una principal, a sin categoria. */
+export function removeProductsFromCategory(businessId: string, categoryId: string, productIds: string[]) {
+  return request<{ changed: number }>(`/api/businesses/${businessId}/categories/${categoryId}/products/remove`, {
+    method: "POST",
+    body: JSON.stringify({ productIds }),
+  });
 }
 
 // ---------- Colecciones ----------

@@ -8,6 +8,7 @@ import type { Product } from "@/types";
  * guardado vuelva al campo para editarlo o borrarlo) y el detalle (que el
  * equipo vea lo que el agente va a usar, o que no hay nada).
  */
+vi.mock("@/lib/actions/categorias", () => ({ crearCategoriaAction: vi.fn() }));
 vi.mock("@/lib/actions/productos", () => ({
   guardarProductoAction: vi.fn(),
   leerFichaTecnicaAction: vi.fn(),

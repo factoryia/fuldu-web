@@ -1,16 +1,17 @@
 import { notFound } from "next/navigation";
 
 import { ProductoFormularioPagina } from "@/components/admin/producto-formulario-pagina";
+import { CategoriaProductos } from "@/components/admin/categoria-productos";
+import { CategoriasAdmin } from "@/components/admin/categorias-admin";
 import { ProductosAdmin } from "@/components/admin/productos-admin";
 import { ColeccionesAdmin } from "@/components/admin/colecciones-admin";
 import { ProductoDetalleAdmin } from "@/components/admin/producto-detalle-admin";
 import { ColeccionEditor } from "@/components/admin/coleccion-editor";
 import {
-  categoriasDelCatalogo,
   facetasDe,
   sugerenciasDeFicha,
 } from "@/lib/productos-ficha";
-import type { Product } from "@/types";
+import type { Product, ProductCategoryNode } from "@/types";
 
 export const metadata = { title: "Productos (demo)" };
 
@@ -34,6 +35,19 @@ const p = (title: string, extra: Partial<Product> = {}): Product => ({
   attributes: [],
   ...extra,
 });
+
+const categoria = (name: string, children: ProductCategoryNode[] = []): ProductCategoryNode => ({
+  id: name,
+  name,
+  slug: name.toLowerCase(),
+  parentId: null,
+  position: 0,
+  products: 1,
+  createdAt: "2026-12-29",
+  children,
+});
+
+const ARBOL = [categoria("Calzado", [categoria("Tenis"), categoria("Botas")]), categoria("Alimentos")];
 
 const PRODUCTOS: Product[] = [
   p("Tenis Air Max", {
@@ -126,6 +140,30 @@ export default async function ProductosDemoPage({
   const { vista } = await searchParams;
   COLECCIONES[0].productIds = [PRODUCTOS[0].id, PRODUCTOS[2].id];
   COLECCIONES[1].productIds = [PRODUCTOS[2].id];
+  if (vista === "categorias") return <CategoriasAdmin businessId="demo" categorias={ARBOL} puedeEditar />;
+  if (vista === "categoria") {
+    return (
+      <CategoriaProductos
+        businessId="demo"
+        categoriaId="Calzado"
+        arbol={ARBOL}
+        productos={PRODUCTOS.map((x, i) => {
+          const hoja = ["Tenis", "Tenis", "Calzado", null][i % 4];
+          return {
+            id: x.id,
+            sku: x.sku,
+            title: x.title,
+            brand: x.brand,
+            published: x.published,
+            priceCents: x.priceCents,
+            categoryId: hoja,
+            category: hoja ?? "Bodega 2023",
+          };
+        })}
+        puedeEditar
+      />
+    );
+  }
   if (vista === "form") {
     return (
       <ProductoFormularioPagina
@@ -134,7 +172,7 @@ export default async function ProductosDemoPage({
         modo="editar"
         sugerencias={sugerenciasDeFicha(PRODUCTOS)}
         colecciones={COLECCIONES}
-        categorias={categoriasDelCatalogo(PRODUCTOS)}
+        arbolDeCategorias={ARBOL}
       />
     );
   }
@@ -185,7 +223,7 @@ export default async function ProductosDemoPage({
         modo="editar"
         sugerencias={sugerenciasDeFicha(PRODUCTOS)}
         colecciones={COLECCIONES}
-        categorias={categoriasDelCatalogo(PRODUCTOS)}
+        arbolDeCategorias={ARBOL}
       />
     );
   }
