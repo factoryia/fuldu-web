@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  anotarSaldoDeCuentaDeIa,
   BackendError,
   assignBusinessPlan,
   disconnectChannelAsPlatform,
@@ -384,5 +385,29 @@ export async function setCupoIaAction(planId: string, usd: number | null): Promi
   }
 
   revalidatePath(`/superadmin/planes/${planId}`);
+  return { savedAt: Date.now() };
+}
+
+/**
+ * Anota el saldo que una cuenta de OpenAI tiene ahora y el minimo para avisar.
+ * Desde este momento se le resta lo que se vaya midiendo.
+ */
+export async function anotarSaldoDeIaAction(
+  cuenta: string,
+  saldoUsd: number,
+  minimoUsd: number,
+): Promise<FichaState> {
+  if (!Number.isFinite(saldoUsd) || saldoUsd < 0 || !Number.isFinite(minimoUsd) || minimoUsd < 0) {
+    return { error: "El saldo y el minimo tienen que ser numeros de dolares, cero o mas." };
+  }
+
+  try {
+    await anotarSaldoDeCuentaDeIa(cuenta, saldoUsd, minimoUsd);
+  } catch (e) {
+    if (e instanceof BackendError) return { error: e.message };
+    return { error: "No se pudo anotar el saldo. Intenta de nuevo." };
+  }
+
+  revalidatePath("/superadmin/ia");
   return { savedAt: Date.now() };
 }

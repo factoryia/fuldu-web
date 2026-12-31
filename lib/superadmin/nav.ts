@@ -8,6 +8,7 @@ import {
   Megaphone,
   ScrollText,
   ShieldUser,
+  Wallet,
   Webhook,
   Wrench,
 } from "lucide-react";
@@ -76,6 +77,9 @@ export const SUPERADMIN_NAV: readonly SuperAdminNavItem[] = [
      plataforma y como lo clasifica. Se administra de vez en cuando, como
      Campanas: vale para todos los negocios a la vez. */
   { href: "/superadmin/herramientas", label: "Herramientas", icon: Wrench, grupo: "administracion" },
+  /* El saldo estimado de las cuentas de OpenAI: se anota al recargar y de ahi
+     sale el correo que avisa antes de que se acabe. */
+  { href: "/superadmin/ia", label: "Cuentas de IA", icon: Wallet, grupo: "administracion" },
   /* Webhooks es diagnostico: se mira cuando un canal conectado no trae
      mensajes, para saber si Meta nos manda algo antes de buscar en el codigo. */
   { href: "/superadmin/webhooks", label: "Webhooks", icon: Webhook, grupo: "administracion" },

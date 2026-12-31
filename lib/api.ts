@@ -6567,6 +6567,36 @@ export function setCupoIaDelPlan(planId: string, usd: number | null) {
   });
 }
 
+/**
+ * El saldo estimado de una cuenta de OpenAI: la de la plataforma o la de un
+ * negocio con cuenta propia. Es un estimado -lo anotado menos lo medido desde
+ * entonces-, porque OpenAI no deja leer el saldo real.
+ */
+export type CuentaDeIa = {
+  /** "PLATAFORMA" o el id del negocio. */
+  cuenta: string;
+  nombre: string;
+  /** false mientras nadie haya anotado el saldo: no hay estimado que mostrar. */
+  anotada: boolean;
+  saldoUsd: number;
+  anotadoEn: string | null;
+  gastadoUsd: number;
+  estimadoUsd: number;
+  minimoUsd: number;
+  baja: boolean;
+};
+
+export function getCuentasDeIa() {
+  return request<CuentaDeIa[]>("/api/platform/ia/cuentas");
+}
+
+export function anotarSaldoDeCuentaDeIa(cuenta: string, saldoUsd: number, minimoUsd: number) {
+  return request<CuentaDeIa[]>(`/api/platform/ia/cuentas/${encodeURIComponent(cuenta)}`, {
+    method: "PUT",
+    body: JSON.stringify({ saldoUsd, minimoUsd }),
+  });
+}
+
 /** Dolares de IA al mes que trae cada plan. El que no aparece no tiene tope. */
 export function getCuposIaDePlanes(businessId: string) {
   return request<Record<string, number>>(`/api/businesses/${businessId}/consumo-ia/planes`);
